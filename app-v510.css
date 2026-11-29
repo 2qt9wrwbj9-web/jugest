@@ -651,3 +651,39 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .topbar,.bottom-nav{background:#101c30}
 .trend-row,.roster-preview span,.roster-preview small{background:var(--surface);border-color:var(--line);color:var(--ink-2)}
 .mini-danger{background:var(--error-soft);border-color:#734452;color:var(--error)}
+
+/* Design Foundry — interaction polish. */
+.notification-popover{background:var(--surface);color:var(--ink);border-radius:20px;box-shadow:0 16px 42px #03091485;backdrop-filter:none;-webkit-backdrop-filter:none}
+.notification-head b{font-size:15px;font-weight:650}
+.notification-head small,.notification-item small{font-size:11px}
+.notification-item b,.notification-empty b{font-size:13px;font-weight:600}
+.notification-empty small,.notification-dismiss-hint{font-size:11px;line-height:1.55}
+.notification-badge{background:#d74665;border-color:#101c30;color:#fff;font-size:9px}
+.sheet-head h2{font-weight:650;letter-spacing:-.015em}
+.sheet-head .close-btn{font-weight:650}
+.search:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px #4b7bff24}
+.search input:focus-visible{outline:none}
+.store-row-main b{font-size:14px;font-weight:600}
+.store-row-main small{font-size:12px;line-height:1.45}
+.store-badge{font-size:10px;font-weight:600}
+.store-row{border-radius:10px;transition:background-color var(--fast),transform var(--fast)}
+.store-row:active{transform:scale(.985);background:var(--surface-2)}
+@media(max-width:600px){
+ .sheet{top:auto;bottom:0;width:min(100%,540px);max-height:calc(100dvh - 75px - env(safe-area-inset-top));padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;border-bottom:0;animation:foundry-sheet-up var(--sheet) var(--motion-ease) both}
+ .store-list{min-height:min(180px,28dvh)}
+}
+@keyframes foundry-sheet-up{from{transform:translate(-50%,32px);opacity:.85}to{transform:translate(-50%,0);opacity:1}}
+.observed-unified-highlights span{font-size:12px}
+.observed-unified-odds span{font-size:12px}
+.observed-unified-labels span{font-size:10px}
+.observed-unified-concentration{font-size:11px}
+.observed-unified-concentration>p{font-size:12px;line-height:1.6}
+.observed-unified-labels strong{font-size:12px}
+.observed-fields label{font-size:13px}
+.observed-fields input,.observed-fields select{min-height:48px}
+.observed-error{line-height:1.55}
+.observed-page details>summary{cursor:pointer}
+.observed-page details[open]>summary{color:var(--accent)}
+@media(max-width:359px){.observed-unified-labels strong,.observed-unified-labels span{font-size:10px}.observed-unified-concentration{font-size:10px}}
+@media(min-width:1000px){.notification-popover{right:max(12px,calc((100vw - 840px)/2 + 12px))}}
+@media(prefers-reduced-motion:reduce){.sheet,.sheet-scrim,.notification-popover{animation:none}.store-row,.home-shortcuts button{transition:none}.store-row:active,.home-shortcuts button:active,.primary-btn:active,.primary-cta:active,.action:active{transform:none}}
