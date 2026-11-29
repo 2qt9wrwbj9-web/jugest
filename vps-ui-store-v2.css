@@ -273,3 +273,21 @@
 .sv2-overview .sv2-action[data-action="store-trend"]{background:var(--feature-blue-soft);color:var(--feature-blue);border-color:#405a7d}
 .sv2-tabs button.active,.sv2-subnav button.active{background:linear-gradient(135deg,#25405f,#20334d);box-shadow:inset 0 1px 0 #b6d3ff14}
 .sv2-collector .sv2-inline-action{color:var(--feature-cyan)}
+
+/* Populated store-data screen: local compact rules must honor the dark theme. */
+.sv2-workspace.store-data-screen .sv2-data-title{color:var(--ink)}
+.sv2-workspace.store-data-screen>.data-toolbar>span{color:var(--muted)}
+.sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis>.vps-audit-kpi,
+.sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis>.vps-audit-kpi:nth-child(n){
+ background:var(--surface);border-color:var(--line);color:var(--ink)
+}
+.sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis .vps-audit-kpi small,
+.sv2-workspace.store-data-screen .sv2-kpi-denominator{color:var(--muted)}
+.sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis .vps-audit-kpi b{color:var(--ink);letter-spacing:-.015em}
+.sv2-workspace.store-data-screen .sv2-tools-unified .vps-machine-filter-panel{
+ background:var(--surface);border-color:var(--line);box-shadow:0 12px 28px #03091480
+}
+.sv2-workspace.store-data-screen .vps-machine-filter>summary b{color:var(--feature-blue,var(--accent))}
+.sv2-workspace.store-data-screen .vps-setting-legend{border-color:var(--line-strong)}
+/* Legend labels only: retain all four swatches and all matrix cell colors/thresholds. */
+.sv2-workspace.store-data-screen .vps-setting-legend span{color:#080e1b!important;font-weight:700}
