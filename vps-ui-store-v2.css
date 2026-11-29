@@ -254,3 +254,22 @@
 .sv2-plan-settings summary{color:var(--accent)}
 .sv2-verify-toolbar span,.sv2-machine-detail-stat small,.sv2-machine-sortbar{color:var(--muted)}
 @media(max-width:359px){.sv2-store-select{font-size:23px}.sv2-kpi b,.sv2-verify-stat strong{font-size:16px}}
+
+/* Design Foundry — distinguish workflows, not positive/negative outcomes. */
+.sv2-overview .sv2-card:first-of-type{
+ background:linear-gradient(135deg,#203b50,#182c40 50%,var(--surface));
+ border-color:#3e6172;box-shadow:inset 0 1px 0 #b9e9f415,0 8px 24px #03091435;
+}
+.sv2-overview .sv2-card:first-of-type .sv2-card-head b{color:var(--feature-cyan)}
+.sv2-overview .sv2-card:has(>.sv2-action[data-action="store-plan"]){
+ background:linear-gradient(140deg,#252d47,var(--surface) 75%);border-color:#484364;
+}
+.sv2-overview .sv2-card:has(>.sv2-action[data-action="store-plan"]) .sv2-card-head b{color:var(--feature-violet)}
+.sv2-overview .sv2-card:has(>.sv2-action[data-action="store-trend"]){
+ background:linear-gradient(140deg,#263345,var(--surface) 75%);border-color:#42546c;
+}
+.sv2-overview .sv2-card:has(>.sv2-action[data-action="store-trend"]) .sv2-card-head b{color:var(--feature-blue)}
+.sv2-overview .sv2-action[data-action="store-plan"]{background:var(--feature-violet-soft);color:var(--feature-violet);border-color:#4c456e}
+.sv2-overview .sv2-action[data-action="store-trend"]{background:var(--feature-blue-soft);color:var(--feature-blue);border-color:#405a7d}
+.sv2-tabs button.active,.sv2-subnav button.active{background:linear-gradient(135deg,#25405f,#20334d);box-shadow:inset 0 1px 0 #b6d3ff14}
+.sv2-collector .sv2-inline-action{color:var(--feature-cyan)}

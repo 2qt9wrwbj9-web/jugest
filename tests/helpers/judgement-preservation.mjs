@@ -114,6 +114,10 @@ function restoreUiRefresh(file,source){
  }else if(file==='index.html'){
   for(const {original,reviewed} of UI_REFRESH.indexColorEdits)source=replace(source,reviewed,original);
  }else if(file==='app-v510.css'){
+  const color=source.indexOf('\n/* Design Foundry — premium chromatic surfaces.');
+  assert.ok(color>=0,'Foundry color styles missing');
+  assert.equal(hash(source.slice(color)),UI_REFRESH.foundryColorSha256,'Unreviewed Foundry color styles');
+  source=source.slice(0,color);
   const foundry=source.indexOf('\n/* Design Foundry — interaction polish.');
   assert.ok(foundry>=0,'Foundry styles missing');
   assert.equal(hash(source.slice(foundry)),UI_REFRESH.foundryCssSha256,'Unreviewed Foundry styles');

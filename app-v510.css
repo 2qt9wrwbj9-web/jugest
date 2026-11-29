@@ -687,3 +687,54 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 @media(max-width:359px){.observed-unified-labels strong,.observed-unified-labels span{font-size:10px}.observed-unified-concentration{font-size:10px}}
 @media(min-width:1000px){.notification-popover{right:max(12px,calc((100vw - 840px)/2 + 12px))}}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet-scrim,.notification-popover{animation:none}.store-row,.home-shortcuts button{transition:none}.store-row:active,.home-shortcuts button:active,.primary-btn:active,.primary-cta:active,.action:active{transform:none}}
+
+/* Design Foundry — premium chromatic surfaces. Feature identity, never result value. */
+:host{
+ --feature-blue:#91b8ff;--feature-cyan:#65d9ed;--feature-violet:#c1afff;--feature-champagne:#e6c7a4;
+ --feature-blue-soft:#21385c;--feature-cyan-soft:#183943;--feature-violet-soft:#302b50;--feature-champagne-soft:#3b302e;
+ --button-bg:linear-gradient(112deg,#405ed8 0%,#285cc0 52%,#176e95 100%);
+}
+.topbar{border-bottom-color:#344762;box-shadow:0 3px 18px #040a1628}
+.brand img{filter:drop-shadow(0 3px 8px #527dff35)}
+.bottom-nav{border-top-color:#344762}
+.home-workspace .next-card{
+ background:linear-gradient(130deg,#23395d 0%,#1e304b 48%,#172e3e 100%);
+ border-color:#47617d;box-shadow:inset 0 1px 0 #b4d9ff19,0 12px 30px #030a173d;
+}
+.next-card>.section-label{color:#b7d1f8}
+.primary-btn,.primary-cta,.action.primary,.task-hub .action-grid .action.primary,.observed-parallel-actions .primary-btn{
+ box-shadow:inset 0 1px 0 #d5e8ff28,0 5px 16px #101c4c50;
+}
+.home-shortcuts button[data-action="home-judgement"],.bottom-nav button[data-workspace="judgement"]{--feature:var(--feature-blue);--feature-soft:var(--feature-blue-soft)}
+.home-shortcuts button[data-action="home-store"],.bottom-nav button[data-workspace="store"]{--feature:var(--feature-cyan);--feature-soft:var(--feature-cyan-soft)}
+.home-shortcuts button[data-action="records-log"],.bottom-nav button[data-workspace="records"]{--feature:var(--feature-champagne);--feature-soft:var(--feature-champagne-soft)}
+.bottom-nav button[data-workspace="live"]{--feature:var(--feature-violet);--feature-soft:var(--feature-violet-soft)}
+.bottom-nav button[data-workspace="data"]{--feature:var(--feature-blue);--feature-soft:var(--feature-blue-soft)}
+.bottom-nav button[data-workspace="home"]{--feature:var(--accent-2);--feature-soft:var(--accent-soft)}
+.home-shortcuts button{
+ background:linear-gradient(145deg,var(--feature-soft,#21385c),var(--surface) 68%);
+ border-color:color-mix(in srgb,var(--feature,#91b8ff) 27%,var(--line));
+ box-shadow:inset 0 1px 0 #ffffff0b;
+}
+.home-shortcuts button>span{background:var(--feature-soft);color:var(--feature);border:1px solid color-mix(in srgb,var(--feature) 25%,transparent)}
+.bottom-nav button.on{color:var(--feature,var(--accent))}
+.bottom-nav button.on .nav-icon{color:var(--feature,var(--accent-2));background:var(--feature-soft,var(--accent-soft));box-shadow:inset 0 1px 0 #ffffff0d}
+.home-recent{box-shadow:none}
+.home-data>button{color:var(--feature-blue)}
+.observed-page .observed-unified-card{
+ background:linear-gradient(155deg,#1b2e46 0%,#17263b 28%,var(--surface) 70%);
+ border-color:#3a506d;box-shadow:inset 0 1px 0 #a4cdf41c,0 8px 24px #03091440;
+}
+.observed-page .observed-unified-card>h2{color:var(--ink)}
+.observed-unified-highlights>div:first-child{background:transparent}
+.observed-unified-highlights>div:last-child{background:transparent}
+.observed-unified-highlights>div:last-child strong{color:var(--ink)}
+.observed-unified-distribution-head h3{color:var(--ink-2)}
+.observed-page .observed-factor-details>summary{color:var(--feature-blue);font-weight:600}
+.observed-page .observed-card{border-color:#354a68}
+.observed-modes button.on{background:linear-gradient(135deg,#29436c,#253956);box-shadow:inset 0 1px 0 #bed6ff16}
+.task-hub .action-grid{box-shadow:inset 0 1px 0 #ffffff0a}
+.task-hub .action[data-action="records-calendar"],.task-hub .action[data-action="records-strategy"]{color:var(--feature-champagne)}
+.task-hub .action[data-action="live-rev"],.task-hub .action[data-action="live-hana-pickup"]{color:var(--feature-violet)}
+.task-hub .action[data-action="data-sync"],.task-hub .action[data-action="data-import"]{color:var(--feature-cyan)}
+@media(hover:hover) and (pointer:fine){.home-shortcuts button:hover{background:var(--feature-soft)}}
