@@ -107,9 +107,16 @@ const UI_REFRESH=JSON.parse(readFileSync(new URL('./ui-refresh-phase1.json',impo
 function restoreUiRefresh(file,source){
  const hash=s=>createHash('sha256').update(s).digest('hex');
  if(file==='app-v510.js'){
+  for(const {original,reviewed} of UI_REFRESH.darkJsEdits)source=replace(source,reviewed,original);
   for(const {original,reviewed} of UI_REFRESH.jsEdits)source=replace(source,reviewed,original);
   assert.equal(hash(source),UI_REFRESH.originalJsSha256,'Unreviewed change outside UI refresh');
+ }else if(file==='index.html'){
+  for(const {original,reviewed} of UI_REFRESH.indexColorEdits)source=replace(source,reviewed,original);
  }else if(file==='app-v510.css'){
+  const dark=source.indexOf('\n/* C — dark analytics.');
+  assert.ok(dark>=0,'C design styles missing');
+  assert.equal(hash(source.slice(dark)),UI_REFRESH.darkSuffixSha256,'Unreviewed C design styles');
+  source=source.slice(0,dark);
   const marker='\n/* Independent UI refresh — phase 1: shared visual and interaction language.';
   const at=source.indexOf(marker);
   assert.ok(at>=0,'UI refresh styles missing');

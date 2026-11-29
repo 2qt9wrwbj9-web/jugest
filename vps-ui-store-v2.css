@@ -228,3 +228,29 @@
 .sv2-verify-toolbar button{color:var(--accent);background:var(--surface);border-color:var(--sv2-line);border-radius:8px;min-height:44px;font-weight:600}
 @media(max-width:359px){.sv2-store-select{font-size:21px}.sv2-kpi,.sv2-verify-stat{padding-inline:6px}}
 @media(prefers-reduced-motion:reduce){.sv2-action,.sv2-inline-action,.sv2-tabs button,.sv2-subnav button,.sv2-machine-chevron{transition:none}}
+
+/* C palette: retain all store metrics, heatmap semantics and actions. */
+.sv2-workspace{--sv2-line:var(--line);--sv2-muted:var(--muted);--sv2-ink:var(--ink)}
+.sv2-store-select{font-size:27px;letter-spacing:-.025em}
+.sv2-tabs,.sv2-subnav{background:#101b2e;border-radius:15px;padding:4px}
+.sv2-tabs button,.sv2-subnav button{border-radius:11px}
+.sv2-tabs button.active,.sv2-subnav button.active{background:var(--accent-soft);color:var(--ink);outline:none}
+.sv2-kpis,.sv2-verify-kpis{padding:12px 0;margin:12px 0 18px}
+.sv2-kpi b,.sv2-verify-stat strong{font-size:19px;line-height:1.3}
+.sv2-overview .sv2-card:first-of-type{background:linear-gradient(135deg,#20385e,#17253c 72%);border:1px solid #36537a;border-radius:22px;padding:19px;box-shadow:var(--panel-shadow)}
+.sv2-card,.sv2-verify-card,.sv2-plan-settings{background:var(--surface);border-color:var(--line);border-radius:20px;box-shadow:var(--panel-shadow)}
+.sv2-overview .sv2-card:not(:first-of-type){background:var(--surface);border:1px solid var(--line);border-radius:20px;margin:12px 0;padding:16px}
+.sv2-card-head b{font-size:15px}
+.sv2-action{background:var(--surface-2);border-color:var(--line);color:var(--accent);border-radius:13px}
+.sv2-overview .sv2-card:first-of-type .sv2-action{background:var(--button-bg);border-color:transparent;color:#fff;box-shadow:0 5px 18px #315ee52a}
+.sv2-collector{color:var(--ink);border-color:var(--line)}
+.sv2-machine-table-scroll,.sv2-machine-mobile-list,.sv2-machine-mobile-row,.sv2-machine-mobile-detail,.sv2-machine-table td:first-child{background:var(--surface);border-color:var(--line)}
+.sv2-machine-table th,.sv2-machine-table th:first-child,.sv2-machine-mobile-head{background:var(--surface-2);color:var(--muted)}
+.sv2-machine-table td,.sv2-machine-mobile-name,.sv2-machine-mobile-value,.sv2-machine-detail-stat b{color:var(--ink)}
+.sv2-machine-table th,.sv2-machine-table td,.sv2-machine-detail-stat{border-color:var(--line)}
+.sv2-machine-mobile-value.sv2-positive,.sv2-machine-detail-stat b.sv2-positive{color:var(--success)}
+.sv2-machine-mobile-value.sv2-negative,.sv2-machine-detail-stat b.sv2-negative{color:var(--error)}
+.sv2-machine-sortbar select{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
+.sv2-plan-settings summary{color:var(--accent)}
+.sv2-verify-toolbar span,.sv2-machine-detail-stat small,.sv2-machine-sortbar{color:var(--muted)}
+@media(max-width:359px){.sv2-store-select{font-size:23px}.sv2-kpi b,.sv2-verify-stat strong{font-size:16px}}
