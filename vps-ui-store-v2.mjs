@@ -11,7 +11,15 @@ function bridge(){return globalThis.JUGEST_CORE_BRIDGE||null}
 function screenKind(){const s=app?.state;if(!s||s.workspace!=='store'||app?._pachinkoStoreSelected)return '';return ({hub:'overview',data:'data',trend:'trend',analysis:'trend',plan:'plan',model:'verify',replay:'verify'})[s.screen]||''}
 function isPachinko(screen){return app?._pachinkoStoreSelected||screen?.classList?.contains('pachinko-store-overview')||screen?.classList?.contains('pachinko-data-screen')}
 function activeScreen(){return root?.querySelector('#view > section.workspace')||root?.querySelector('section.workspace')||null}
-function style(){if(!root||root.querySelector('[data-store-v2-style]'))return;const l=document.createElement('link');l.rel='stylesheet';l.href='./vps-ui-store-v2.css';l.dataset.storeV2Style='';root.append(l)}
+function style(){
+ if(!root)return false;
+ const existing=root.querySelector('[data-store-v2-style]');
+ if(existing)return existing.dataset.ready==='1';
+ const l=document.createElement('link');l.rel='stylesheet';l.href='./vps-ui-store-v2.css';l.dataset.storeV2Style='';
+ l.addEventListener('load',()=>{l.dataset.ready='1';schedule()},{once:true});
+ // Keep the existing screen if the stylesheet is not available.
+ root.append(l);return false;
+}
 function collectorStatus(o){const c=o?.collector||{};
  if(c.errorCode)return {label:'取得要確認',warn:true,description:`エラー ${c.errorCode} / 欠損 ${Number(c.missingDays)||0}日`};
  if(c.registered&&c.enabled)return {label:'自動取得 ON',warn:false,description:`Collector最新 ${c.latestDate||'未取得'}`};
@@ -232,13 +240,13 @@ function compact(screen,kind,shop,o){
 }
 function reconcile(){
  if(!root||!app)return;const kind=screenKind(),screen=activeScreen();if(!kind||!screen||isPachinko(screen))return;
- style();const shop=String(app.state.activeStore||''),o=bridge()?.getStoreOverview?.(shop)||{};
+ if(!style())return;const shop=String(app.state.activeStore||''),o=bridge()?.getStoreOverview?.(shop)||{};
  if(kind==='overview'){if(screen.dataset.sv2Attached)return;screen.dataset.sv2Attached='1';overview(screen,shop,o)}
  else if(kind==='verify'){if(!screen.dataset.sv2Attached)verificationScreen(screen,shop,o)}
  else compact(screen,kind,shop,o);
 }
 function schedule(){if(pending)return;pending=true;(globalThis.requestAnimationFrame||globalThis.setTimeout)(()=>{pending=false;try{reconcile()}catch(e){console.error('JUGEST Store UI v2:',e)}},0)}
-function attach(candidate){if(app===candidate&&root===candidate?.shadowRoot)return !!root;observer?.disconnect();app=candidate;root=candidate?.shadowRoot||null;if(!root)return false;observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true});root.addEventListener('input',event=>{if(!event.target?.matches?.('[data-vps-matrix-search]'))return;const summary=event.target.closest('[data-vps-store-data-summary]'),counts=summary?.querySelector('[data-vps-matrix-match-count]');if(counts)counts.hidden=!String(event.target.value||'').trim()},true);root.addEventListener('change',event=>{const select=event.target;if(!select?.matches?.('[data-sv2-machine-sort]'))return;const list=select.closest('.vps-audit-machines'),rows=list?.querySelector('.sv2-machine-mobile-rows');if(!rows||!Array.isArray(list._sv2MachineRecords))return;const opened=rows.querySelector('.sv2-machine-mobile-row[open]');const index=opened?Number(opened.dataset.machineIndex):null;rows.innerHTML=mobileMachineRows(list._sv2MachineRecords,select.value,index)},true);root.addEventListener('click',event=>{const trendButton=event.target?.closest?.('[data-trend-run]');if(trendButton&&app?.state?.screen==='trend'&&remoteTrendCache(app?.state?.activeStore||'')){event.preventDefault();event.stopImmediatePropagation();void runRemoteTrend();return}const button=event.target?.closest?.('[data-sv2-verify-refresh]');if(!button)return;const screen=button.closest('section.sv2-verify');if(screen){verificationReader.clear(app?.state?.activeStore||'');loadVerification(screen,app?.state?.activeStore||'',{force:true})}},true);schedule();return true}
+function attach(candidate){if(app===candidate&&root===candidate?.shadowRoot)return !!root;observer?.disconnect();app=candidate;root=candidate?.shadowRoot||null;if(!root)return false;style();observer=new MutationObserver(schedule);observer.observe(root,{childList:true,subtree:true});root.addEventListener('input',event=>{if(!event.target?.matches?.('[data-vps-matrix-search]'))return;const summary=event.target.closest('[data-vps-store-data-summary]'),counts=summary?.querySelector('[data-vps-matrix-match-count]');if(counts)counts.hidden=!String(event.target.value||'').trim()},true);root.addEventListener('change',event=>{const select=event.target;if(!select?.matches?.('[data-sv2-machine-sort]'))return;const list=select.closest('.vps-audit-machines'),rows=list?.querySelector('.sv2-machine-mobile-rows');if(!rows||!Array.isArray(list._sv2MachineRecords))return;const opened=rows.querySelector('.sv2-machine-mobile-row[open]');const index=opened?Number(opened.dataset.machineIndex):null;rows.innerHTML=mobileMachineRows(list._sv2MachineRecords,select.value,index)},true);root.addEventListener('click',event=>{const trendButton=event.target?.closest?.('[data-trend-run]');if(trendButton&&app?.state?.screen==='trend'&&remoteTrendCache(app?.state?.activeStore||'')){event.preventDefault();event.stopImmediatePropagation();void runRemoteTrend();return}const button=event.target?.closest?.('[data-sv2-verify-refresh]');if(!button)return;const screen=button.closest('section.sv2-verify');if(screen){verificationReader.clear(app?.state?.activeStore||'');loadVerification(screen,app?.state?.activeStore||'',{force:true})}},true);schedule();return true}
 function boot(){if(attach(document.querySelector('jugest-app')))return;globalThis.setTimeout(boot,60)}
 if(typeof document!=='undefined')boot();
 export const __test={collectorStatus,latestSummary,nav,dateShort,machineMetricNumber,sortedMachineRecords,mobileMachineRows};

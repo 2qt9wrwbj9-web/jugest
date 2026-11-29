@@ -101,7 +101,27 @@ function withoutMy6Additions(file,source){
  }
  return source;
 }
+// UI refresh phase 1: undo only exact reviewed visual changes. The legacy
+// protected hashes, runtime and mathematical blocks remain enforced.
+const UI_REFRESH=JSON.parse(readFileSync(new URL('./ui-refresh-phase1.json',import.meta.url),'utf8'));
+function restoreUiRefresh(file,source){
+ const hash=s=>createHash('sha256').update(s).digest('hex');
+ if(file==='app-v510.js'){
+  for(const {original,reviewed} of UI_REFRESH.jsEdits)source=replace(source,reviewed,original);
+  assert.equal(hash(source),UI_REFRESH.originalJsSha256,'Unreviewed change outside UI refresh');
+ }else if(file==='app-v510.css'){
+  const marker='\n/* Independent UI refresh — phase 1: shared visual and interaction language.';
+  const at=source.indexOf(marker);
+  assert.ok(at>=0,'UI refresh styles missing');
+  // The original file ends with a newline; the appended block begins with a newline.
+  assert.equal(hash(source.slice(at)),UI_REFRESH.cssSuffixSha256,'Unreviewed UI refresh styles');
+  source=source.slice(0,at);
+  assert.equal(hash(source),UI_REFRESH.originalCssSha256,'Unreviewed change outside UI refresh');
+ }
+ return source;
+}
 export function withoutJudgementAdditions(file,source){
+ source=restoreUiRefresh(file,source);
  // The approved name manifest covers the whole head. Remove our independently
  // reviewed script insertion first, so that exact-name checks still see it.
  if(file==='index.html')source=replace(source,'<script src="./group-judge.js"></script><script src="./group-judge-view.js"></script>');

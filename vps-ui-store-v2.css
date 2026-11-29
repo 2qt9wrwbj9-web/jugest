@@ -182,3 +182,49 @@
  .sv2-workspace.store-data-screen .sv2-tools-unified .vps-matrix-density select{width:65px}
  .sv2-workspace.store-data-screen .sv2-tools-unified .vps-machine-filter>summary{padding:5px;font-size:10px;gap:3px}
 }
+
+/* Independent UI refresh — match the app shell without changing store data semantics. */
+.sv2-workspace{--sv2-line:var(--line,#dce2e5);--sv2-muted:var(--muted,#596b77);--sv2-ink:var(--ink,#182630)}
+.sv2-header{margin:4px 0 16px;gap:12px}
+.sv2-kicker{display:none}
+.sv2-store-select{font-weight:650;line-height:1.4;font-size:24px;min-height:44px}
+.sv2-store-select i{color:var(--accent)}
+.sv2-status strong{font-size:11px;font-weight:600;color:var(--success)}
+.sv2-status strong.warn{color:var(--warning)}
+.sv2-status small{font-size:10px}
+.sv2-tabs,.sv2-subnav{background:var(--surface-2);border:1px solid var(--sv2-line);border-radius:8px;gap:2px;padding:3px;margin-bottom:16px}
+.sv2-tabs button,.sv2-subnav button{min-height:40px;border-radius:6px;font-weight:600;color:var(--sv2-muted)}
+.sv2-tabs button.active,.sv2-subnav button.active{background:var(--surface);color:var(--accent);box-shadow:none;outline:1px solid var(--line-strong);outline-offset:-1px}
+.sv2-kpis,.sv2-verify-kpis{gap:0;border-block:1px solid var(--sv2-line);padding:8px 0;margin:12px 0 16px}
+.sv2-kpi,.sv2-verify-stat{border:0;border-right:1px solid var(--sv2-line);border-radius:0;background:transparent;padding:8px 10px}
+.sv2-kpi:last-child,.sv2-verify-stat:last-child{border-right:0}
+.sv2-kpi small,.sv2-verify-stat small{font-size:10px;font-weight:500}
+.sv2-kpi b,.sv2-verify-stat strong{font-weight:650;color:var(--sv2-ink);letter-spacing:0}
+.sv2-overview .sv2-card{padding:14px 0;margin:0;border:0;border-bottom:1px solid var(--sv2-line);border-radius:0;background:transparent}
+.sv2-overview .sv2-card:first-of-type{margin:0 0 8px;padding:16px;border:1px solid var(--sv2-line);border-radius:12px;background:var(--surface)}
+.sv2-card-head{margin-bottom:8px;align-items:baseline}
+.sv2-card-head b{font-size:14px;font-weight:650;line-height:1.45}
+.sv2-card-head small{font-size:11px}
+.sv2-note{font-size:12px;line-height:1.65}
+.sv2-mini-grid small{font-size:10px}
+.sv2-mini-grid b,.sv2-overview-row strong{font-size:16px;font-weight:650}
+.sv2-action{justify-content:space-between;border:1px solid var(--sv2-line);background:var(--surface);color:var(--accent);border-radius:8px;min-height:44px;padding:10px 12px;font-size:12px;font-weight:600}
+.sv2-overview .sv2-card:first-of-type .sv2-action{background:var(--accent);color:#fff;border-color:var(--accent)}
+.sv2-inline-action{color:var(--accent);font-weight:600;min-height:44px}
+.sv2-action,.sv2-inline-action,.sv2-tabs button,.sv2-subnav button{transition:background-color var(--fast,110ms),color var(--fast,110ms),transform var(--fast,110ms)}
+.sv2-action:active,.sv2-inline-action:active,.sv2-tabs button:active{transform:scale(.985)}
+.sv2-collector{margin:12px 0;padding:8px 0;border:0;border-block:1px solid var(--sv2-line);border-radius:0;background:transparent}
+.sv2-collector b{font-size:12px;font-weight:650}
+.sv2-collector small{font-size:11px}
+.sv2-rank{background:transparent;color:var(--sv2-muted);font-weight:650}
+.sv2-machine-table-scroll,.sv2-machine-mobile-list,.sv2-verify-card,.sv2-plan-settings{border-color:var(--sv2-line);border-radius:8px}
+.sv2-machine-table th,.sv2-machine-table th:first-child,.sv2-machine-mobile-head{background:var(--surface-2);color:var(--sv2-muted);font-weight:600}
+.sv2-machine-table td,.sv2-machine-mobile-name,.sv2-machine-mobile-value,.sv2-machine-detail-stat b{font-weight:600}
+.sv2-machine-mobile-row[open]{background:var(--accent-soft)}
+.sv2-machine-mobile-row[open] .sv2-machine-chevron{color:var(--accent)}
+.sv2-workspace.intelligence-screen .analysis-vps-contract{border-color:var(--sv2-line);background:var(--surface-2);border-radius:8px}
+.sv2-workspace.intelligence-screen .analysis-kpis{gap:0}
+.sv2-workspace.intelligence-screen .analysis-kpis>div{border-radius:0}
+.sv2-verify-toolbar button{color:var(--accent);background:var(--surface);border-color:var(--sv2-line);border-radius:8px;min-height:44px;font-weight:600}
+@media(max-width:359px){.sv2-store-select{font-size:21px}.sv2-kpi,.sv2-verify-stat{padding-inline:6px}}
+@media(prefers-reduced-motion:reduce){.sv2-action,.sv2-inline-action,.sv2-tabs button,.sv2-subnav button,.sv2-machine-chevron{transition:none}}

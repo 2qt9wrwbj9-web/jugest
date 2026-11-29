@@ -163,7 +163,7 @@ try{
    const warningReport=await host.locator('[data-observed-group-report]').textContent();
    assert.match(warningReport,/台番なし（1行目）：差枚の逆算に警告があります。/);
    assert.doesNotMatch(warningReport,new RegExp(`台${warningId}：差枚の逆算に警告があります。`),'never blame the healthy numbered row');
-   const warningSummary=host.locator('[data-observed-group-report] summary').filter({hasText:'注意点を確認'});
+   const warningSummary=host.locator('[data-observed-group-report] summary').filter({hasText:'入力についての注意'});
    if(!await warningSummary.evaluate(e=>e.parentElement.open))await warningSummary.click();
    if(delivery==='patched'&&width===390){await warningSummary.scrollIntoViewIfNeeded();await page.screenshot({path:path.join(evidence,`${name}-${delivery}-${width}-warning.png`),scale:'css'});}
    await openEditor();await field('tableNo',0).fill('<img src=x onerror=alert(1)>');
