@@ -9,7 +9,14 @@ const rate=(games,count)=>count>0?`1/${number(games/count)}`:'0回';
 const pair=(label,value)=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
 function fields(row,machines){
  const x=row.input,id=esc(row.id);
- return `<div class="observed-fields" data-observed-row="${id}"><label>機種<select data-observed-field="machine"><option value="">選択してください</option>${machines.map(m=>`<option value="${esc(m.key)}" ${x.machine===m.key?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>${[['tableNo','台番（任意）'],['games','通常G'],['bb','BB'],['rb','RB'],['diff','差枚（任意）']].map(([key,label])=>`<label>${label}<input type="text" inputmode="${key==='diff'?'text':'numeric'}" data-observed-field="${key}" value="${esc(x[key])}" autocomplete="off" ${row.errors[key]?`aria-invalid="true" aria-describedby="observed-${id}-${key}"`:''}>${row.errors[key]?`<small id="observed-${id}-${key}" class="observed-error">${esc(row.errors[key])}</small>`:''}</label>`).join('')}</div>${Object.entries(row.errors).filter(([key])=>!['machine','games','bb','rb','diff'].includes(key)).map(([,message])=>`<p class="observed-error" role="alert">${esc(message)}</p>`).join('')}${row.errors.machine?`<p class="observed-error" role="alert">${esc(row.errors.machine)}</p>`:''}`;
+ const errorId=key=>`observed-${id}-${key}`;
+ const invalid=key=>row.errors[key]?` aria-invalid="true" aria-describedby="${errorId(key)}"`:'';
+ const error=key=>row.errors[key]?`<small id="${errorId(key)}" class="observed-error">${esc(row.errors[key])}</small>`:'';
+ const inputs=[['games','通常ゲーム数','G'],['bb','ビッグ回数','BB'],['rb','レギュラー回数','RB'],['tableNo','台番号','任意'],['diff','差枚','任意']];
+ return `<div class="observed-fields" data-observed-row="${id}">
+   <label class="field-machine"><span>機種</span><select data-observed-field="machine"${invalid('machine')}><option value="">選択してください</option>${machines.map(m=>`<option value="${esc(m.key)}" ${x.machine===m.key?'selected':''}>${esc(m.name)}</option>`).join('')}</select>${error('machine')}</label>
+   ${inputs.map(([key,label,hint])=>`<label class="field-${key}"><span>${label} <small>${hint}</small></span><input type="text" inputmode="${key==='diff'?'text':'numeric'}" enterkeyhint="${key==='diff'?'done':'next'}" data-observed-field="${key}" value="${esc(x[key])}" autocomplete="off"${invalid(key)}>${error(key)}</label>`).join('')}
+  </div>${Object.entries(row.errors).filter(([key])=>!['machine','games','bb','rb','diff','tableNo'].includes(key)).map(([,message])=>`<p class="observed-error" role="alert">${esc(message)}</p>`).join('')}`;
 }
 // Display aliases only; the existing machine keys and judgement inputs are unchanged.
 const shortNames=Object.freeze({my:'マイV',my6:'マイⅥ',im:'アイム',go:'ゴー3',fk:'ファン2',hp:'ハッピー',gg:'ガールズ',mr:'ミスター',um:'ウルミラ'});
@@ -137,7 +144,7 @@ function factorPanel(result){
 }
 function result(result,{debug=false}={}){
  const x=result.input;
- return `<section class="observed-result" data-observed-result>
+ return `<section class="observed-result" data-observed-result tabindex="-1">
  <section class="panel observed-factor-card observed-unified-card" data-observed-unified>
   <h2>${esc(result.machineName)}${x.tableNo?` · 台${esc(x.tableNo)}`:''}</h2>
   ${unifiedSummary(result)}

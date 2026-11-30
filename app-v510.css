@@ -738,3 +738,29 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .task-hub .action[data-action="live-rev"],.task-hub .action[data-action="live-hana-pickup"]{color:var(--feature-violet)}
 .task-hub .action[data-action="data-sync"],.task-hub .action[data-action="data-import"]{color:var(--feature-cyan)}
 @media(hover:hover) and (pointer:fine){.home-shortcuts button:hover{background:var(--feature-soft)}}
+
+/* Desktop workspace layout uses the current C palette and feature colors. */
+.ui-feedback:not(:empty){position:fixed;z-index:95;bottom:calc(80px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90vw;padding:10px 16px;border-radius:10px;background:var(--surface);color:var(--ink);border:1px solid var(--feature-cyan);pointer-events:none}
+.compare-inputs label{display:grid;gap:4px;min-width:0;color:var(--muted)}
+.compare-inputs input{width:100%;min-width:0;box-sizing:border-box;font-size:16px}
+.compare-screen .ranking-row{display:grid;grid-template-columns:32px 1fr}
+.ranking-values{grid-column:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:5px 0;gap:8px}
+.ranking-values dt{font-size:12px;color:var(--muted)}.ranking-values dd{margin:0;color:var(--ink);font-variant-numeric:tabular-nums}
+.ranking-values .sort-metric dd{color:var(--feature-violet);font-weight:750}
+.observed-fields label>span small{color:var(--muted)}
+@media(min-width:1000px){
+ :host{width:100%;max-width:none;--rail:172px}
+ .app-shell{padding-left:var(--rail);box-sizing:border-box}
+ .topbar{left:var(--rail);right:0;transform:none;width:auto}
+ .bottom-nav{left:0;top:0;bottom:0;right:auto;transform:none;width:var(--rail);height:auto;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:18px 10px;border:0;border-right:1px solid var(--line);box-sizing:border-box}
+ .bottom-nav button{flex:none;display:flex;flex-direction:row;gap:12px;justify-content:flex-start;min-height:48px;font-size:14px;padding:6px 12px}
+ .view{box-sizing:border-box;margin-inline:auto;width:100%;max-width:1180px}
+ .observed-page:has(>.observed-card),.compare-screen{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:12px 24px;align-items:start}
+ :where(.observed-page:has(>.observed-card),.compare-screen)>*{grid-column:1/-1}
+ .observed-page>.observed-card{grid-column:1;grid-row:5;margin-top:0}
+ .compare-screen>.compare-list{grid-column:1;grid-row:6}
+ .observed-page>[data-observed-detail],.observed-page>.observed-help{grid-column:2;grid-row:5}
+ .compare-screen>.ranking-panel{grid-column:2;grid-row:6/8}
+ .compare-screen>.compare-actions{grid-column:1;grid-row:7}
+ .notification-popover,.analysis-chip{right:24px}
+}

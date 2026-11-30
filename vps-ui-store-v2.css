@@ -291,3 +291,9 @@
 .sv2-workspace.store-data-screen .vps-setting-legend{border-color:var(--line-strong)}
 /* Legend labels only: retain all four swatches and all matrix cell colors/thresholds. */
 .sv2-workspace.store-data-screen .vps-setting-legend span{color:#080e1b!important;font-weight:700}
+
+/* The floating matrix detail is mounted outside .sv2-workspace. */
+.vps-matrix-detail.vps-matrix-floating{background:var(--surface,#151f33);border-color:var(--line-strong,#405270);color:var(--ink,#f2f6ff)}
+.vps-matrix-detail.vps-matrix-floating b{color:var(--ink,#f2f6ff)}
+.vps-matrix-detail.vps-matrix-floating small{color:var(--muted,#a8bad6)}
+.vps-matrix-detail.vps-matrix-floating .vps-matrix-detail-close{background:var(--surface-2,#1b2b45);color:var(--ink,#f2f6ff);border-color:var(--line-strong,#405270)}

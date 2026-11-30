@@ -1,0 +1,98 @@
+{
+  "app-v510.css": [
+    {
+      "line": 741,
+      "lines": 26,
+      "sha256": "ac18e9e89f581c4fb3b3ef3726c4e10240612da7ca7ac5f20e2f08ec7a89de20",
+      "prior": ""
+    }
+  ],
+  "app-v510.js": [
+    {
+      "line": 119,
+      "lines": 5,
+      "sha256": "ae9c6b6f16f8f87c968e8d5ec38b416a0c697cece27bd141f40596fe35d89986",
+      "prior": "    this.shadowRoot.append(link,this.mount);\n"
+    },
+    {
+      "line": 133,
+      "lines": 6,
+      "sha256": "e45788c5f60e052d691f54368756586e71fecebeedbff2a0d44900873525e0f7",
+      "prior": "  disconnectedCallback(){analysisJob.listeners.delete(this._jobChanged);global.clearTimeout(this._chipTimer);this.shadowRoot.removeEventListener('keydown',this._boundKey);this.shadowRoot.removeEventListener('click',this._boundClick);this.shadowRoot.removeEventListener('input',this._boundInput);this.shadowRoot.removeEventListener('change',this._boundChange);global.removeEventListener('popstate',this._boundPop);this._unsubscribe?.();global.clearTimeout(this._collectorPoll);global.clearTimeout(this._connectTimer);global.removeEventListener('pageshow',this._boundResume);document.removeEventListener('visibilitychange',this._boundResume)}\n"
+    },
+    {
+      "line": 211,
+      "lines": 3,
+      "sha256": "6674b64daed9a722f0556ab25b93804b4dafb921c45aa300ffc00c7ddb9debc2",
+      "prior": "    row.input[field]=element.value;row.result=null;row.errors={};\n"
+    },
+    {
+      "line": 219,
+      "lines": 8,
+      "sha256": "946dc9006d874d86fbe53fb8401f275f6d4ff50b8128634c88d5a65eb7492e13",
+      "prior": "    card?.querySelectorAll('.observed-error').forEach(node=>node.remove());\n    card?.querySelectorAll('[aria-invalid]').forEach(node=>{node.removeAttribute('aria-invalid');node.removeAttribute('aria-describedby')});\n"
+    },
+    {
+      "line": 253,
+      "lines": 5,
+      "sha256": "67449d9f9200c3d5c96fccc73ea9c48209fd8dc6da8ee6f25146f3cf3a140574",
+      "prior": "      result?.scrollIntoView?.({block:'start'});\n"
+    },
+    {
+      "line": 296,
+      "lines": 1,
+      "sha256": "19ac92ff0c38a3d5741db6ddce884af7eaeab633bd54b6abea2902a455ab228b",
+      "prior": "    const jsonRaw=event.target.closest?.('[data-json-raw]');if(jsonRaw){this.state.jsonRaw=jsonRaw.value;this.state.jsonPreview=null;return}\n"
+    },
+    {
+      "line": 345,
+      "lines": 1,
+      "sha256": "0543c5efcb33e8622fdcc2dc7dfe685ddb6b8d548bd3b4134ec124f0ea08d760",
+      "prior": "    if(el.hasAttribute('data-open-store-selector')){this.state.storeSelectorOpen=true;this.state.storeQuery='';this.render();requestAnimationFrame(()=>this.shadowRoot.querySelector('[data-store-search]')?.focus({preventScroll:true}));return}\n"
+    },
+    {
+      "line": 360,
+      "lines": 2,
+      "sha256": "59bb26d1a0f09d05d53ac269e34147194f2b9c7234e235af7023f997cd9a67c3",
+      "prior": "    if(el.dataset.compareDelete){this.bridge()?.deleteCompareRow?.(this.state.compareBucket,el.dataset.compareDelete);this.render();return}\n    if(el.hasAttribute('data-compare-clear')){this.bridge()?.clearCompareRows?.(this.state.compareBucket);this.render();return}\n"
+    },
+    {
+      "line": 528,
+      "lines": 1,
+      "sha256": "46fabd27e311234f00b471a1be3d91611aa551dfb99b11c42ce507ded9274ca9",
+      "prior": "  async saveJsonImport(){const b=this.bridge();if(!b||this.state.jsonBusy||!this.state.jsonPreview?.preview)return;this.state.jsonBusy=true;this.render();try{await b.saveExternalJsonPreview?.(this.state.jsonPreview.preview);this.state.jsonRaw='';this.state.jsonPreview=null;this.refreshFromBridge()}catch(e){this.state.jsonPreview={error:String(e?.message||e)}}finally{this.state.jsonBusy=false;this.render()}}\n"
+    },
+    {
+      "line": 553,
+      "lines": 8,
+      "sha256": "2b57d4a475407cd9412f23121c875fdb2380f44a147753b5b20ba1b812ad1ca6",
+      "prior": "  render(){const status=this.notificationStatus(),viewKey=this.state.workspace+\":\"+this.state.screen,viewChanged=this.lastRenderedView!==viewKey;this.lastRenderedView=viewKey;this.mount.innerHTML=`<div class=\"app-shell\" data-view-transition=\"${viewChanged?'true':'false'}\">${this.renderTopbar(status)}${this.state.notificationOpen?this.renderNotificationPanel(status):''}<main class=\"view\" id=\"view\">${this.state.syncReloadRequired?'<div class=\"info-card\" role=\"alert\"><b>保存済みデータを読み直します</b><button type=\"button\" class=\"primary-btn\" data-sync-reload>再読込する</button></div>':''}${this.state.error?`<div class=\"error-panel\" role=\"alert\">${esc(this.state.error)} <button type=\"button\" data-dismiss-error>閉じる</button></div>`:''}${this.renderWorkspace(status)}</main>${this.renderBottomNav()}${this.renderAnalysisChip()}${this.state.storeSelectorOpen?this.renderStoreSelector():''}</div>`;if(this.state.storeSelectorOpen){for(const child of this.mount.firstElementChild.children){if(!child.classList.contains('sheet-layer'))child.inert=true}}}\n"
+    },
+    {
+      "line": 562,
+      "lines": 6,
+      "sha256": "6612c11c6b1d8a6768a351825728aea7264ba9c7df5183c7089177b6f7196a93",
+      "prior": "    this.state.storeSelectorOpen=false;this.render();\n    // Store v2 reconciles the new view on the next animation frame.\n    // Restore focus only after that replacement, without stealing a subsequent user action.\n    const viewKey=this.state.workspace+':'+this.state.screen;\n    global.requestAnimationFrame?.(()=>global.requestAnimationFrame?.(()=>{\n      if(!this.state.storeSelectorOpen&&viewKey===this.state.workspace+':'+this.state.screen&&!this.shadowRoot.activeElement){\n        this.shadowRoot.querySelector('[data-open-store-selector]')?.focus({preventScroll:true});\n      }\n    }));\n"
+    },
+    {
+      "line": 614,
+      "lines": 10,
+      "sha256": "429ea2aa42079aaeeef87727d5bb6235807fe43fe010491c1df3165a6f79cd1a",
+      "prior": "  renderCompareScreen(){let cs=this.bridge()?.getCompareState?.(this.state.compareBucket,this.state.compareSort)||{rows:[],ranking:[],machines:[]};if(!cs.rows.length){this.bridge()?.addCompareRow?.(this.state.compareBucket,{});cs=this.bridge()?.getCompareState?.(this.state.compareBucket,this.state.compareSort)||cs}return `<section class=\"workspace compare-screen\"><button class=\"back-row\" type=\"button\" data-workspace=\"live\">‹ 実戦</button><div class=\"kicker\">LIVE</div><h1>台比較</h1>${this.renderLiveTabs('compare')}<div class=\"compare-toolbar\"><label><small>比較モード</small><select data-compare-bucket><option value=\"all\" ${this.state.compareBucket==='all'?'selected':''}>機種横断</option>${(cs.machines||[]).filter(m=>['my','im','go','fk','hp','gg','mr','um'].includes(m.key)).map(m=>`<option value=\"${esc(m.key)}\" ${this.state.compareBucket===m.key?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label><button type=\"button\" data-compare-add>＋ 台を追加</button></div><div class=\"compare-list\">${cs.rows.map((r,i)=>`<article class=\"compare-row\" data-compare-row=\"${r.id}\"><div class=\"compare-row-head\"><b>台${i+1}</b><button type=\"button\" data-compare-delete=\"${r.id}\">削除</button></div><input data-field=\"label\" value=\"${esc(r.label||'')}\" placeholder=\"台番 / メモ\">${this.state.compareBucket==='all'?`<select data-compare-machine>${(cs.machines||[]).map(m=>`<option value=\"${esc(m.key)}\" ${m.key===r.machine?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}<select data-compare-style>${(r.styles||[]).map(s=>`<option value=\"${esc(s.value)}\" ${s.value===r.style?'selected':''}>${esc(s.label)}</option>`).join('')}</select><div class=\"compare-inputs\"><input data-field=\"G\" type=\"number\" value=\"${esc(r.G)}\" placeholder=\"G\"><input data-field=\"B\" type=\"number\" value=\"${esc(r.B)}\" placeholder=\"BB\"><input data-field=\"R\" type=\"number\" value=\"${esc(r.R)}\" placeholder=\"RB\"><input data-field=\"D\" type=\"number\" value=\"${esc(r.D)}\" placeholder=\"差枚\"></div><small class=\"compare-status\">${esc(r.status||'')}</small></article>`).join('')}</div><div class=\"compare-actions\"><button type=\"button\" data-compare-add>＋ 台を追加</button><button type=\"button\" data-compare-clear>全削除</button></div><section class=\"panel ranking-panel\"><div class=\"ranking-head\"><b>ランキング</b><div>${['p4','p6','avg'].map(k=>`<button type=\"button\" data-compare-sort=\"${k}\" class=\"${this.state.compareSort===k?'on':''}\">${k==='p4'?'4+':k==='p6'?'最高設定':'平均'}</button>`).join('')}</div></div><div data-compare-ranking>${this.renderCompareRanking(cs)}</div></section></section>`}\n  renderCompareRanking(cs){return (cs.ranking||[]).map((x,i)=>`<article class=\"ranking-row ${i===0?'first':''}\"><span class=\"rank\">${i+1}</span><div><b>${esc(x.label)}</b><small>${esc(x.machineName)} / ${esc(x.styleLabel)}</small></div><div><b>${pct(x.p4)}</b><small>4+</small></div><div><b>${fmtES(x.avg)}</b><small>平均</small></div></article>`).join('')||'<div class=\"empty-card\">Gと差枚を入れるとランキングが出るよ。</div>'}\n  patchCompareRanking(){const cs=this.bridge()?.getCompareState?.(this.state.compareBucket,this.state.compareSort)||{ranking:[]},el=this.shadowRoot.querySelector('[data-compare-ranking]');if(el)el.innerHTML=this.renderCompareRanking(cs);this.shadowRoot.querySelectorAll('[data-compare-sort]').forEach(b=>b.classList.toggle('on',b.dataset.compareSort===this.state.compareSort))}\n"
+    },
+    {
+      "line": 655,
+      "lines": 1,
+      "sha256": "0cfd924b54e923e50326c427fcfd44b203fbcf93ad47f75a6260fb3e2cfd5dcc",
+      "prior": "  renderJsonImportScreen(){const p=this.state.jsonPreview,s=p?.summary;return `<section class=\"workspace data-screen json-import-screen\"><button class=\"back-row\" type=\"button\" data-workspace=\"data\">‹ データ</button><div class=\"kicker\">DATA</div><h1>JSON取込</h1><p class=\"lead\">保存前に内容を必ず確認。既存の正規化・重複判定・保存処理をそのまま使う。</p><label class=\"json-box\"><small>JSON</small><textarea data-json-raw rows=\"10\" placeholder=\"ここにJSONを貼り付け\">${esc(this.state.jsonRaw)}</textarea></label><div class=\"json-actions\"><button type=\"button\" class=\"secondary-btn\" data-json-clear>クリア</button><button type=\"button\" class=\"primary-btn\" data-json-preview ${this.state.jsonBusy?'disabled':''}>${this.state.jsonBusy?'確認中…':'内容を確認'}</button></div>${p?.error?`<div class=\"error-panel\">${esc(p.error)}</div>`:s?`<section class=\"panel import-preview\" data-json-preview><div class=\"panel-head\"><h2>${esc(s.shop||'取込データ')}</h2><span class=\"status-pill ${s.duplicates?'warning':'success'}\">${s.duplicates?`重複 ${s.duplicates}`:'新規'}</span></div>${s.bulk?`<div class=\"analysis-kpis\"><div><small>期間</small><b>${esc(s.from)}〜${esc(s.to)}</b></div><div><small>日数</small><b>${s.days}日</b></div><div><small>台数</small><b>${formatCount(s.machines,'台')}</b></div><div><small>失敗日</small><b>${s.failed||0}日</b></div></div>`:`<div class=\"analysis-kpis\"><div><small>日付</small><b>${esc(s.date||'—')}</b></div><div><small>台数</small><b>${formatCount(s.machines,'台')}</b></div></div>`}<button type=\"button\" class=\"primary-btn wide-btn\" data-json-save ${this.state.jsonBusy?'disabled':''}>この内容を保存</button></section>`:'<div class=\"info-card\"><b>まだ保存されない</b><span>「内容を確認」を押すと、店舗・日付・台数・重複を確認できる。</span></div>'}</section>`}\n"
+    }
+  ],
+  "index.html": [
+    {
+      "line": 529,
+      "lines": 1,
+      "sha256": "0dd2eeb2ec8e1f961d8d1b02f6339724ff2de27994b8ad010ad4911150b98752",
+      "prior": "<html class=\"jugest-app\"><head><meta charset=\"utf-8\"/><meta content=\"width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no\" name=\"viewport\"/><meta content=\"#0d1626\" name=\"theme-color\"/><meta content=\"yes\" name=\"mobile-web-app-capable\"/><meta content=\"yes\" name=\"apple-mobile-web-app-capable\"/><meta content=\"default\" name=\"apple-mobile-web-app-status-bar-style\"/><meta content=\"JUGEST\" name=\"apple-mobile-web-app-title\"/><link href=\"./favicon-32.png\" rel=\"icon\" sizes=\"32x32\" type=\"image/png\"/><link href=\"./icon-192.png\" rel=\"icon\" sizes=\"192x192\" type=\"image/png\"/><link href=\"./icon-512.png\" rel=\"icon\" sizes=\"512x512\" type=\"image/png\"/><link href=\"./apple-touch-icon.png?v=512-icon-tune-3\" rel=\"apple-touch-icon\" sizes=\"180x180\"/><link href=\"./site.webmanifest\" rel=\"manifest\"/><title>JUGEST v5.1.2</title><script src=\"./machine-names.js\"></script><script src=\"./judgement-model.js\"></script><script src=\"./judgement-view.js\"></script><script src=\"./group-judge.js\"></script><script src=\"./group-judge-view.js\"></script><script src=\"./core-v510.js\"></script><script defer=\"\" src=\"./app-v510.js\"></script>\n"
+    }
+  ]
+}

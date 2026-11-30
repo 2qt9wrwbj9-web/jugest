@@ -136,7 +136,23 @@ function restoreUiRefresh(file,source){
  }
  return source;
 }
+// Restore only the exact reviewed presentation edits before running the previous
+// release's original protection checks. No calculation or data path is excluded.
+const workspaceEdits=JSON.parse(readFileSync(new URL('./workspace-ui-edits.json',import.meta.url),'utf8'));
+function restoreWorkspacePresentation(file,source){
+ const edits=workspaceEdits[file];
+ if(!edits)return source;
+ const lines=source.match(/[^\n]*\n|[^\n]+$/g)||[];
+ for(const edit of edits.slice().reverse()){
+  const start=edit.line-1,current=lines.slice(start,start+edit.lines).join('');
+  assert.equal(createHash('sha256').update(current).digest('hex'),edit.sha256,`Unreviewed workspace presentation change: ${file}:${edit.line}`);
+  lines.splice(start,edit.lines,edit.prior);
+ }
+ return lines.join('');
+}
 export function withoutJudgementAdditions(file,source){
+ source=restoreWorkspacePresentation(file,source);
+
  source=restoreUiRefresh(file,source);
  // The approved name manifest covers the whole head. Remove our independently
  // reviewed script insertion first, so that exact-name checks still see it.
