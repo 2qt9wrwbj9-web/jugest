@@ -182,3 +182,51 @@
  .sv2-workspace.store-data-screen .sv2-tools-unified .vps-matrix-density select{width:65px}
  .sv2-workspace.store-data-screen .sv2-tools-unified .vps-machine-filter>summary{padding:5px;font-size:10px;gap:3px}
 }
+
+/* Match the common workspace components while retaining heat and profit scales. */
+.sv2-workspace { --sv2-ink: var(--ink); --sv2-muted: var(--muted); --sv2-line: var(--line) }
+.sv2-workspace .sv2-header { align-items: center; gap: 10px; margin-bottom: 9px }
+.sv2-brand .sv2-kicker { color: var(--muted); font-size: 11px; letter-spacing: .03em }
+.sv2-workspace .sv2-store-select { color: var(--ink); min-height: 36px }
+.sv2-workspace .sv2-status small { font-size: 11px; color: var(--muted) }
+.sv2-workspace .sv2-tabs {
+  border: 0; border-bottom: 1px solid var(--line-strong); padding: 0; gap: 0; border-radius: 0; background: transparent
+}
+.sv2-workspace .sv2-tabs button { min-height: 43px; color: var(--muted); border-radius: 0; font-size: 13px; font-weight: 650 }
+.sv2-workspace .sv2-tabs button.active { box-shadow: inset 0 -3px var(--accent); color: var(--accent); background: var(--accent-soft) }
+.sv2-workspace .sv2-subnav { background: var(--surface-2); border-radius: 7px }
+.sv2-workspace .sv2-subnav button.active { background: var(--surface); color: var(--accent); box-shadow: inset 0 0 0 1px var(--line) }
+.sv2-workspace :is(.sv2-kpis,.sv2-mini-grid) { gap: 0 }
+.sv2-workspace .sv2-kpis { border-block: 1px solid var(--line); padding: 10px 0 }
+.sv2-workspace .sv2-kpi,.sv2-workspace .sv2-mini-grid>div { padding: 4px 9px; background: transparent; border: 0; border-radius: 0 }
+.sv2-workspace .sv2-kpi+.sv2-kpi,.sv2-workspace .sv2-mini-grid>div+div { border-left: 1px solid var(--line) }
+.sv2-workspace :is(.sv2-kpi,.sv2-mini-grid) small { font-size: 11px; color: var(--muted) }
+.sv2-workspace .sv2-kpi b { font-size: 19px }
+.sv2-workspace .sv2-card { border-radius: var(--radius); border-color: var(--line); padding: 13px; margin-block: 12px }
+.sv2-card .sv2-card-head b { font-size: 15px }
+.sv2-card .sv2-note { font-size: 12px; line-height: 1.6 }
+.sv2-workspace .sv2-action,.sv2-workspace .sv2-inline-action { background: var(--surface-2); color: var(--accent); border-color: var(--line); border-radius: 7px; min-height: 40px }
+.sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis>.vps-audit-kpi:nth-child(n) {
+  border-color: var(--line); background: var(--surface); border-radius: 6px
+}
+.sv2-workspace.store-data-screen .vps-matrix-tools :is(input,select),
+.sv2-workspace.store-data-screen>.data-toolbar select { font-size: 16px; color: var(--ink); border-color: var(--line-strong) }
+.sv2-workspace.store-data-screen .sv2-tools-unified input { width: 100%; min-width: 0 }
+.sv2-workspace.store-data-screen .sv2-tools-unified :is(input,summary,select) { min-height: 40px }
+.sv2-workspace.store-data-screen .sv2-tools-unified .vps-machine-filter-panel label { min-height: 40px }
+.sv2-workspace.store-data-screen .vps-matrix-tools .vps-matrix-density select { padding-inline: 3px }
+.sv2-workspace.store-data-screen .vps-setting-legend span { font-size: 10px; padding-block: 3px }
+.sv2-workspace .sv2-verify-stat { background: var(--surface-2); border-color: var(--line) }
+.sv2-workspace .sv2-verify-card { border-radius: var(--radius); border-color: var(--line) }
+@media (min-width:960px) {
+  .sv2-overview { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px 18px; align-items: start }
+  .sv2-overview>:is(.sv2-header,.sv2-tabs,.sv2-kpis,.sv2-collector) { grid-column: 1/-1 }
+  .sv2-overview .sv2-card { margin: 0 }
+  .sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis>.vps-audit-kpi:nth-child(n) { min-height: 62px }
+  .sv2-workspace.store-data-screen .vps-audit-summary>.vps-audit-kpis .vps-audit-kpi b { font-size: 17px }
+  .sv2-workspace.store-data-screen .vps-setting-legend { max-width: 550px }
+}
+.sv2-workspace.store-data-screen .vps-setting-legend { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 8px 0 }
+.sv2-workspace.store-data-screen .vps-setting-legend span { display: inline-flex; align-items: center; gap: 3px; flex: none; border: 0; padding: 0; color: var(--ink-2); font-size: 10px }
+.vps-setting-legend i { width: 9px; height: 9px; border: 1px solid #788a803f; border-radius: 2px }
+.sv2-workspace .vps-matrix-cell { color: #172342 }

@@ -21,7 +21,7 @@ function collectorStatus(o){const c=o?.collector||{};
 function nav(active){return `<nav class="sv2-tabs" aria-label="店舗内ナビ">${[['overview','概要','', 'store'],['data','台','store-data'],['trend','傾向','store-trend'],['plan','予測','store-plan'],['verify','検証','store-model']].map(([key,label,action,workspace])=>`<button type="button" class="${key===active?'active':''}" ${workspace?'data-workspace="'+workspace+'"':'data-action="'+action+'"'} aria-current="${key===active?'page':'false'}">${label}</button>`).join('')}</nav>`}
 function header(shop,kind,o){const s=collectorStatus(o),name=shop==='PIA大船1'?'PIA大船-S':shop||'店舗を選択';
  const latest=o?.latestDate||bridge()?.getStoreDates?.(shop,1)?.[0]||'';
- return `<header class="sv2-header"><div class="sv2-brand"><small class="sv2-kicker">STORE / SLOT</small><button type="button" class="sv2-store-select" data-open-store-selector><span>${esc(name)}</span><i>⌄</i></button></div><div class="sv2-status"><strong class="${s.warn?'warn':''}">${s.warn?'△':'✓'} ${esc(s.label)}</strong><small>最新 ${esc(dateShort(latest))}</small></div></header>${nav(kind)}`;
+ return `<header class="sv2-header"><div class="sv2-brand"><small class="sv2-kicker">スロット店舗</small><button type="button" class="sv2-store-select" data-open-store-selector aria-label="店舗を切り替える：${esc(name)}"><span>${esc(name)}</span><i>⌄</i></button></div><div class="sv2-status"><strong class="${s.warn?'warn':''}">${s.warn?'△':'✓'} ${esc(s.label)}</strong><small>最新 ${esc(dateShort(latest))}</small></div></header>${nav(kind)}`;
 }
 function subnav(kind){
  if(kind==='trend')return `<nav class="sv2-subnav" aria-label="店舗傾向の種類"><button type="button" data-action="store-trend" class="${app.state.screen==='trend'?'active':''}">台番傾向</button><button type="button" data-action="store-analysis" class="${app.state.screen==='analysis'?'active':''}">投入パターン</button></nav>`;
@@ -80,8 +80,8 @@ function machineTable(screen){
  const list=screen.querySelector('.vps-audit-summary .vps-audit-machines');if(!list||list.dataset.sv2Table)return;
  const cards=[...list.querySelectorAll(':scope > .vps-audit-machine')];if(!cards.length)return;
  const records=cards.map((card,index)=>({index,name:card.querySelector(':scope > b')?.textContent||'—',metrics:[...card.querySelectorAll('.vps-audit-machine-grid > div')].map(x=>({label:x.querySelector('small')?.textContent||'',value:x.querySelector('b')?.textContent||'—'}))}));
- // Desktop: preserve the existing six-column presentation and original row order.
- const heads=['機種','総差枚','平均差枚','平均G','平均出率','平均設定'];
+ // Keep all available metrics in desktop reading order.
+ const heads=['機種','総差枚','平均差枚','平均G','勝率','台数','平均出率','平均設定'];
  const desktop=`<div class="sv2-machine-table-scroll"><table class="sv2-machine-table"><thead><tr>${heads.map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${records.map(row=>`<tr><td>${esc(row.name)}</td>${heads.slice(1).map(label=>`<td>${esc(machineMetric(row,label))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
  const mobile=`<div class="sv2-machine-mobile"><div class="sv2-machine-sortbar"><label for="sv2-machine-sort">表示順</label><select id="sv2-machine-sort" data-sv2-machine-sort><option value="diff">平均差枚順</option><option value="games">平均G順</option><option value="win">勝率順</option><option value="original">元の順</option></select></div><div class="sv2-machine-mobile-list"><div class="sv2-machine-mobile-head"><span>機種</span><span>平均差枚</span><span>平均G</span><span>勝率</span><span></span></div><div class="sv2-machine-mobile-rows">${mobileMachineRows(records)}</div></div></div>`;
  list.innerHTML=desktop+mobile;
@@ -224,7 +224,7 @@ function compact(screen,kind,shop,o){
  for(const key of ['.back-row','.kicker','.store-title','.store-meta'])screen.querySelector(':scope > '+key)?.remove();
  screen.querySelector(':scope > .segmented[aria-label="店舗内ナビ"]')?.remove();
  const label=kind==='data'?'全台データ':kind==='trend'?(app.state.screen==='analysis'?'投入パターン':'台番別の投入傾向'):kind==='plan'?'今日の作戦':(app.state.screen==='model'?'予測の答え合わせ':'過去の朝を再現');
- const meta=kind==='data'?'既存ヒートマップを維持':kind==='trend'?'実データと観測日数から評価':kind==='plan'?'既存エンジンで計算':'予測結果を検証';
+ const meta=kind==='trend'?'観測日数と集計値':kind==='plan'?'対象日の予測':'';
  screen.insertAdjacentHTML('afterbegin',header(shop,kind,o)+subnav(kind)+`<div class="sv2-section-title"><b>${label}</b><small>${meta}</small></div>`);
  if(kind==='plan'){const controls=screen.querySelector('.plan-controls');if(controls){const wrap=document.createElement('details');wrap.className='sv2-plan-settings';if(!app.state.planResult||app.state.planResult.error)wrap.open=true;wrap.innerHTML='<summary>対象日・抽選番号・並び人数を設定</summary>';controls.before(wrap);wrap.append(controls)}}
  if(kind==='data'){machineTable(screen);compactDataScreen(screen)}

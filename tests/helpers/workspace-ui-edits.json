@@ -1,0 +1,164 @@
+{
+  "app-v510.css": [
+    {
+      "line": 450,
+      "lines": 257,
+      "sha256": "c700df4f7f9bdcfb6999767390c83013f99765c8da22d54852d6dda92123765d",
+      "prior": ""
+    }
+  ],
+  "app-v510.js": [
+    {
+      "line": 79,
+      "lines": 23,
+      "sha256": "12a81c98085f9a3bfaac5b7b7bc5087265f6bcec73c115fbed94273b8926a0c7",
+      "prior": "function workspaceIcon(key){return({home:'⌂',judgement:'▥',live:'◎',store:'▦',records:'▤',data:'⇅'})[key]||'•'}\n"
+    },
+    {
+      "line": 138,
+      "lines": 5,
+      "sha256": "ae9c6b6f16f8f87c968e8d5ec38b416a0c697cece27bd141f40596fe35d89986",
+      "prior": "    this.shadowRoot.append(link,this.mount);\n"
+    },
+    {
+      "line": 149,
+      "lines": 1,
+      "sha256": "bcd9846324c9fbe3794014713d88a4ee929897cf03cf8900f505235690a6d4b0",
+      "prior": "    this._boundClick=e=>this.onClick(e);this._boundInput=e=>this.onInput(e);this._boundChange=e=>this.onChange(e);this._boundPop=e=>this.onPopState(e);this._unsubscribe=null;this._collectorPoll=null;this._collectorRefreshing=false;this._boundResume=()=>{if(!document.hidden)this.refreshCollectorStatus()};\n"
+    },
+    {
+      "line": 151,
+      "lines": 2,
+      "sha256": "4837c4ee907572fb7399e02764ba88364bcc17b5540f1cacef8e52066b54a6ca",
+      "prior": "  connectedCallback(){analysisJob.listeners.add(this._jobChanged);this.shadowRoot.addEventListener('click',this._boundClick);this.shadowRoot.addEventListener('input',this._boundInput);this.shadowRoot.addEventListener('change',this._boundChange);global.addEventListener('popstate',this._boundPop);global.addEventListener('pageshow',this._boundResume);document.addEventListener('visibilitychange',this._boundResume);this.connectBridge()}\n  disconnectedCallback(){analysisJob.listeners.delete(this._jobChanged);global.clearTimeout(this._chipTimer);this.shadowRoot.removeEventListener('click',this._boundClick);this.shadowRoot.removeEventListener('input',this._boundInput);this.shadowRoot.removeEventListener('change',this._boundChange);global.removeEventListener('popstate',this._boundPop);this._unsubscribe?.();global.clearTimeout(this._collectorPoll);global.clearTimeout(this._connectTimer);global.removeEventListener('pageshow',this._boundResume);document.removeEventListener('visibilitychange',this._boundResume)}\n"
+    },
+    {
+      "line": 154,
+      "lines": 37,
+      "sha256": "bb599917d8616ce37ce4b132628a7421199bbc1c6e6eeed3ff796ea626b19ad5",
+      "prior": ""
+    },
+    {
+      "line": 262,
+      "lines": 3,
+      "sha256": "6674b64daed9a722f0556ab25b93804b4dafb921c45aa300ffc00c7ddb9debc2",
+      "prior": "    row.input[field]=element.value;row.result=null;row.errors={};\n"
+    },
+    {
+      "line": 270,
+      "lines": 8,
+      "sha256": "946dc9006d874d86fbe53fb8401f275f6d4ff50b8128634c88d5a65eb7492e13",
+      "prior": "    card?.querySelectorAll('.observed-error').forEach(node=>node.remove());\n    card?.querySelectorAll('[aria-invalid]').forEach(node=>{node.removeAttribute('aria-invalid');node.removeAttribute('aria-describedby')});\n"
+    },
+    {
+      "line": 302,
+      "lines": 8,
+      "sha256": "6ea72fce6f3c90d9905893f38417a671e560b895f9b323f2284f6c1fbc14c3a0",
+      "prior": "    if(action==='judge'&&this.observed.mode==='single')global.requestAnimationFrame?.(()=>this.shadowRoot.querySelector('[data-observed-result]')?.scrollIntoView?.({block:'start'}));\n"
+    },
+    {
+      "line": 322,
+      "lines": 2,
+      "sha256": "c3c108ef41ea1e0472e411ebcfe78bc62856b8b463c647599423bef9b6d533be",
+      "prior": "    else body=`${o.single.result?`<div data-observed-detail>${view.result(o.single.result,{debug:o.debug})}</div>`:'<p class=\"observed-help\">差枚は任意です。BB・RBが0回の場合は0を入力してください。</p>'}<section class=\"panel observed-card\" data-observed-card><h2>${o.single.result?'入力を変更':'台データを入力'}</h2>${view.fields(o.single,machines)}<button type=\"button\" class=\"primary-btn\" data-observed-action=\"judge\" data-row-id=\"${o.single.id}\">判別する</button></section>`;\n    return `<section class=\"workspace observed-page\"><div class=\"kicker\">JUDGEMENT</div><h1>判別</h1><p class=\"lead\">観測した台データから設定を分析・比較。</p>${controls}${body}<p class=\"observed-error\" data-observed-persistence-status ${o.persistenceFailed?'':'hidden'} role=\"status\">${esc(this.observedPersistenceText())}</p></section>`;\n"
+    },
+    {
+      "line": 393,
+      "lines": 2,
+      "sha256": "927cc078b848bcab816a6d8f29e35a58358454a2884d251f5397d8c60d5ccbac",
+      "prior": "    if(el.hasAttribute('data-open-store-selector')){this.state.storeSelectorOpen=true;this.state.storeQuery='';this.render();requestAnimationFrame(()=>this.shadowRoot.querySelector('[data-store-search]')?.focus());return}\n    if(el.hasAttribute('data-close-sheet')){this.state.storeSelectorOpen=false;this.render();return}\n"
+    },
+    {
+      "line": 409,
+      "lines": 1,
+      "sha256": "d5adb93ef7bb05c6e37d87f03079fcf8e02703ad0366a05afa4670ef6b742fba",
+      "prior": "    if(el.hasAttribute('data-compare-clear')){this.bridge()?.clearCompareRows?.(this.state.compareBucket);this.render();return}\n"
+    },
+    {
+      "line": 482,
+      "lines": 1,
+      "sha256": "682ec3e5072782e081de87b27ea01d4980c38991209ace44d8ffbecf97af5c01",
+      "prior": "    const map={'records-log':['records','log'],'records-calendar':['records','calendar'],'records-analysis':['records','analysis'],'records-strategy':['records','strategy'],'records-stores':['records','storesfinance'],'data-collector':['data','collector'],'data-stores':['data','stores'],'data-import':['data','import'],'data-sync':['data','sync'],'data-backup':['data','backup']};\n"
+    },
+    {
+      "line": 490,
+      "lines": 1,
+      "sha256": "5d73895824d8d155beeccc19434bdd7994d40206b8005d3793f9348b27595fc5",
+      "prior": "  async saveRecordEditor(){if(!this.state.recordEditor)return;try{await this.bridge()?.saveRunRecord?.(this.state.recordEditor);this.state.recordEditor=null;this.state.recordTagName='';this.navigate('records','log')}catch(e){this.state.error=String(e?.message||e);this.render()}}\n"
+    },
+    {
+      "line": 574,
+      "lines": 1,
+      "sha256": "cd4f7e7bac9eec0c9a905cb92f04f60fa5b18f5619ea46a5c3d0625e79f8edec",
+      "prior": "  async saveJsonImport(){const b=this.bridge();if(!b||this.state.jsonBusy||!this.state.jsonPreview?.preview)return;this.state.jsonBusy=true;this.render();try{await b.saveExternalJsonPreview?.(this.state.jsonPreview.preview);this.state.jsonRaw='';this.state.jsonPreview=null;this.refreshFromBridge()}catch(e){this.state.jsonPreview={error:String(e?.message||e)}}finally{this.state.jsonBusy=false;this.render()}}\n"
+    },
+    {
+      "line": 599,
+      "lines": 16,
+      "sha256": "43881d15b2acf5816934103a788ea5a5a9dd16b9b0d54d8d9b55d892c0486d6d",
+      "prior": "  render(){const status=this.notificationStatus();this.mount.innerHTML=`<div class=\"app-shell\">${this.renderTopbar(status)}${this.state.notificationOpen?this.renderNotificationPanel(status):''}<main class=\"view\" id=\"view\">${this.state.syncReloadRequired?'<div class=\"info-card\" role=\"alert\"><b>保存済みデータを読み直します</b><button type=\"button\" class=\"primary-btn\" data-sync-reload>再読込する</button></div>':''}${this.state.error?`<div class=\"error-panel\" role=\"alert\">${esc(this.state.error)} <button type=\"button\" data-dismiss-error>閉じる</button></div>`:''}${this.renderWorkspace(status)}</main>${this.renderBottomNav()}${this.renderAnalysisChip()}${this.state.storeSelectorOpen?this.renderStoreSelector():''}</div>`}\n"
+    },
+    {
+      "line": 617,
+      "lines": 6,
+      "sha256": "180295a9e30a1e2695458f09ce324c749adc151252dee69309ef364210afd258",
+      "prior": "  renderBottomNav(){return `<nav class=\"bottom-nav\" aria-label=\"メインナビゲーション\">${WORKSPACES.map(ws=>`<button type=\"button\" data-workspace=\"${ws}\" class=\"${this.state.workspace===ws?'on':''}\"><span class=\"nav-icon\">${workspaceIcon(ws)}</span><span>${workspaceLabel(ws)}</span></button>`).join('')}</nav>`}\n"
+    },
+    {
+      "line": 624,
+      "lines": 19,
+      "sha256": "a65d2cb7d664ca0fe0283b8725b9b504d2d0cdfd72edcbbfa7271dcc6d1d75a3",
+      "prior": "  renderHome(status){const s=this.state.summary||{},latest=this.recentAnalyses[0],todayAnalysis=(analysisJob.status==='completed'&&localDay(analysisJob.completedAt)===localDay())||(latest&&localDay(latest.createdAt)===localDay()),next=nextHomeAction({...s,storeCount:this.state.stores.length||s.storeCount,draft:!!this.state.recordEditor,job:analysisJob,todayAnalysis}),records=this.bridge()?.getRecentRecords?.(2)||[];const action=s.activePlay&&next.action===s.activePlay.action?'resume-play':next.action;return `<section class=\"workspace home-workspace\"><div class=\"kicker\">TODAY</div><h1>今日のJUGEST</h1><section class=\"panel next-card\"><div class=\"section-label\">次にやること</div><h2>${esc(next.title)}</h2><p>${esc(next.meta)}</p><button type=\"button\" class=\"primary-cta\" data-action=\"${esc(action)}\">${next.action==='analysis-return'?'解析を開く':next.action==='register-store'?'店舗を登録':'続ける'} <span aria-hidden=\"true\">→</span></button></section><div class=\"section-label\">最近の解析</div><div class=\"home-recent\">${this.recentAnalyses.map(x=>`<button type=\"button\" data-action=\"recent-analysis:${esc(x.id)}\"><span><b>${esc(x.shop)}</b><small>${esc(localDay(x.createdAt))} · ${x.source?.days||0}日分の解析</small></span><span aria-hidden=\"true\">›</span></button>`).join('')||'<div class=\"empty-card\">解析結果はここから振り返れます。</div>'}</div><div class=\"section-label\">最近の実戦</div><div class=\"home-recent\">${records.map(x=>`<button type=\"button\" data-action=\"recent-record:${esc(x.id)}\"><span><b>${esc(x.shopName||'店舗未選択')} · ${esc(x.machineName)}</b><small>${esc(x.date)} · ${formatCount(x.playedG,'G')}</small></span><span aria-hidden=\"true\">›</span></button>`).join('')||'<div class=\"empty-card\">保存した実戦記録がここに並びます。</div>'}</div><section class=\"home-data\"><b>データ状況</b><span>自動取得 ${s.linked&&s.enabledTargets?'ON':'OFF'}</span><span>最終同期 ${esc(s.syncLabel||'未同期')}</span><span>蓄積 ${formatCount(s.externalDayCount,'日')}</span><button type=\"button\" data-workspace=\"data\">詳細を見る</button></section></section>`}\n"
+    },
+    {
+      "line": 644,
+      "lines": 4,
+      "sha256": "533b542447ca85f4ee82b04ff622558a84501a6f10a2f4acea3a721fd3711f7a",
+      "prior": "  renderLive(){return `<section class=\"workspace\"><div class=\"kicker\">LIVE</div><h1>実戦</h1><p class=\"lead\">ジャグラーとハナハナの判別・後ヅモ・比較をここから。</p><div class=\"section-label\">ジャグラー</div><div class=\"action-grid\"><button class=\"action primary wide\" data-action=\"live-judge\">実戦判別</button><button class=\"action\" data-action=\"live-rev\">後ヅモ</button><button class=\"action\" data-action=\"live-move\">移動比較</button><button class=\"action wide\" data-action=\"live-compare\">台比較</button></div><div class=\"section-label\">ハナハナ</div><div class=\"action-grid\"><button class=\"action primary\" data-action=\"live-hana\">ハナハナ判別</button><button class=\"action\" data-action=\"live-hana-pickup\">ハナハナ後ヅモ</button></div></section>`}\n"
+    },
+    {
+      "line": 651,
+      "lines": 8,
+      "sha256": "6d6668aacea6178edd04c321573bb22470cf7c351e2d467d597663a4ac1d8ab8",
+      "prior": "  renderRecords(){return `<section class=\"workspace\"><div class=\"kicker\">RECORDS</div><h1>記録</h1><p class=\"lead\">稼働を残す、月で見る、収支と立ち回りを振り返る。</p><div class=\"action-grid\"><button class=\"action primary wide\" data-action=\"records-log\">稼働記録</button><button class=\"action\" data-action=\"records-calendar\">カレンダー</button><button class=\"action\" data-action=\"records-analysis\">収支・期待値</button><button class=\"action\" data-action=\"records-strategy\">立ち回り分析</button><button class=\"action\" data-action=\"records-stores\">店舗収支</button></div></section>`}\n  renderData(){return `<section class=\"workspace\"><div class=\"kicker\">DATA</div><h1>データ</h1><p class=\"lead\">取得・店舗・取込・端末同期・バックアップをまとめて管理。</p><div class=\"action-grid\"><button class=\"action primary wide\" data-action=\"data-collector\">自動取得</button><button class=\"action\" data-action=\"data-stores\">店舗管理</button><button class=\"action\" data-action=\"data-import\">JSON取込</button><button class=\"action\" data-action=\"data-sync\">端末同期</button><button class=\"action\" data-action=\"data-backup\">バックアップ</button></div></section>`}\n"
+    },
+    {
+      "line": 677,
+      "lines": 10,
+      "sha256": "429ea2aa42079aaeeef87727d5bb6235807fe43fe010491c1df3165a6f79cd1a",
+      "prior": "  renderCompareScreen(){let cs=this.bridge()?.getCompareState?.(this.state.compareBucket,this.state.compareSort)||{rows:[],ranking:[],machines:[]};if(!cs.rows.length){this.bridge()?.addCompareRow?.(this.state.compareBucket,{});cs=this.bridge()?.getCompareState?.(this.state.compareBucket,this.state.compareSort)||cs}return `<section class=\"workspace compare-screen\"><button class=\"back-row\" type=\"button\" data-workspace=\"live\">‹ 実戦</button><div class=\"kicker\">LIVE</div><h1>台比較</h1>${this.renderLiveTabs('compare')}<div class=\"compare-toolbar\"><label><small>比較モード</small><select data-compare-bucket><option value=\"all\" ${this.state.compareBucket==='all'?'selected':''}>機種横断</option>${(cs.machines||[]).filter(m=>['my','im','go','fk','hp','gg','mr','um'].includes(m.key)).map(m=>`<option value=\"${esc(m.key)}\" ${this.state.compareBucket===m.key?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label><button type=\"button\" data-compare-add>＋ 台を追加</button></div><div class=\"compare-list\">${cs.rows.map((r,i)=>`<article class=\"compare-row\" data-compare-row=\"${r.id}\"><div class=\"compare-row-head\"><b>台${i+1}</b><button type=\"button\" data-compare-delete=\"${r.id}\">削除</button></div><input data-field=\"label\" value=\"${esc(r.label||'')}\" placeholder=\"台番 / メモ\">${this.state.compareBucket==='all'?`<select data-compare-machine>${(cs.machines||[]).map(m=>`<option value=\"${esc(m.key)}\" ${m.key===r.machine?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}<select data-compare-style>${(r.styles||[]).map(s=>`<option value=\"${esc(s.value)}\" ${s.value===r.style?'selected':''}>${esc(s.label)}</option>`).join('')}</select><div class=\"compare-inputs\"><input data-field=\"G\" type=\"number\" value=\"${esc(r.G)}\" placeholder=\"G\"><input data-field=\"B\" type=\"number\" value=\"${esc(r.B)}\" placeholder=\"BB\"><input data-field=\"R\" type=\"number\" value=\"${esc(r.R)}\" placeholder=\"RB\"><input data-field=\"D\" type=\"number\" value=\"${esc(r.D)}\" placeholder=\"差枚\"></div><small class=\"compare-status\">${esc(r.status||'')}</small></article>`).join('')}</div><div class=\"compare-actions\"><button type=\"button\" data-compare-add>＋ 台を追加</button><button type=\"button\" data-compare-clear>全削除</button></div><section class=\"panel ranking-panel\"><div class=\"ranking-head\"><b>ランキング</b><div>${['p4','p6','avg'].map(k=>`<button type=\"button\" data-compare-sort=\"${k}\" class=\"${this.state.compareSort===k?'on':''}\">${k==='p4'?'4+':k==='p6'?'最高設定':'平均'}</button>`).join('')}</div></div><div data-compare-ranking>${this.renderCompareRanking(cs)}</div></section></section>`}\n  renderCompareRanking(cs){return (cs.ranking||[]).map((x,i)=>`<article class=\"ranking-row ${i===0?'first':''}\"><span class=\"rank\">${i+1}</span><div><b>${esc(x.label)}</b><small>${esc(x.machineName)} / ${esc(x.styleLabel)}</small></div><div><b>${pct(x.p4)}</b><small>4+</small></div><div><b>${fmtES(x.avg)}</b><small>平均</small></div></article>`).join('')||'<div class=\"empty-card\">Gと差枚を入れるとランキングが出るよ。</div>'}\n  patchCompareRanking(){const cs=this.bridge()?.getCompareState?.(this.state.compareBucket,this.state.compareSort)||{ranking:[]},el=this.shadowRoot.querySelector('[data-compare-ranking]');if(el)el.innerHTML=this.renderCompareRanking(cs);this.shadowRoot.querySelectorAll('[data-compare-sort]').forEach(b=>b.classList.toggle('on',b.dataset.compareSort===this.state.compareSort))}\n"
+    },
+    {
+      "line": 718,
+      "lines": 1,
+      "sha256": "4dabfe7c782b07194eb37e086a7869c8e02c3086ce01d5ad2baf053c289a00e7",
+      "prior": "  renderJsonImportScreen(){const p=this.state.jsonPreview,s=p?.summary;return `<section class=\"workspace data-screen json-import-screen\"><button class=\"back-row\" type=\"button\" data-workspace=\"data\">‹ データ</button><div class=\"kicker\">DATA</div><h1>JSON取込</h1><p class=\"lead\">保存前に内容を必ず確認。既存の正規化・重複判定・保存処理をそのまま使う。</p><label class=\"json-box\"><small>JSON</small><textarea data-json-raw rows=\"10\" placeholder=\"ここにJSONを貼り付け\">${esc(this.state.jsonRaw)}</textarea></label><div class=\"json-actions\"><button type=\"button\" class=\"secondary-btn\" data-json-clear>クリア</button><button type=\"button\" class=\"primary-btn\" data-json-preview ${this.state.jsonBusy?'disabled':''}>${this.state.jsonBusy?'確認中…':'内容を確認'}</button></div>${p?.error?`<div class=\"error-panel\">${esc(p.error)}</div>`:s?`<section class=\"panel import-preview\" data-json-preview><div class=\"panel-head\"><h2>${esc(s.shop||'取込データ')}</h2><span class=\"status-pill ${s.duplicates?'warning':'success'}\">${s.duplicates?`重複 ${s.duplicates}`:'新規'}</span></div>${s.bulk?`<div class=\"analysis-kpis\"><div><small>期間</small><b>${esc(s.from)}〜${esc(s.to)}</b></div><div><small>日数</small><b>${s.days}日</b></div><div><small>台数</small><b>${formatCount(s.machines,'台')}</b></div><div><small>失敗日</small><b>${s.failed||0}日</b></div></div>`:`<div class=\"analysis-kpis\"><div><small>日付</small><b>${esc(s.date||'—')}</b></div><div><small>台数</small><b>${formatCount(s.machines,'台')}</b></div></div>`}<button type=\"button\" class=\"primary-btn wide-btn\" data-json-save ${this.state.jsonBusy?'disabled':''}>この内容を保存</button></section>`:'<div class=\"info-card\"><b>まだ保存されない</b><span>「内容を確認」を押すと、店舗・日付・台数・重複を確認できる。</span></div>'}</section>`}\n"
+    },
+    {
+      "line": 727,
+      "lines": 1,
+      "sha256": "015cf85c359552a46f56db707781f7ce13c3a2e54dc29ae3d5dad5bca0af99f2",
+      "prior": "  renderAnalysisHistory(){const items=this.state.analysisHistory||[],open=this.state.analysisHistoryOpen;const fmtDate=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('ja-JP',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})};const detail=open?`<section class=\"panel analysis-history-detail\"><div class=\"panel-head\"><div><small>保存スナップショット</small><h2>${esc(open.shop||'店舗解析')}</h2></div><button type=\"button\" class=\"text-btn\" data-analysis-history-close>閉じる</button></div><div class=\"analysis-kpis\"><div><small>対象日</small><b>${open.source?.days||0}日</b></div><div><small>対象台日</small><b>${formatCount(open.source?.rowCount)}</b></div><div><small>平均設定</small><b>${fmtES(open.summary?.meanES)}</b></div><div><small>使える根拠</small><b>${open.summary?.usableCount||0}</b></div></div>${(open.machines||[]).length?`<details class=\"intel-details\" open><summary>機種別</summary><div class=\"machine-dist\">${open.machines.map(x=>`<div><b>${esc(x.machineName||x.machine)}</b><span>期待 ${fmtES(x.meanES)} / ${x.n||0}台日</span></div>`).join('')}</div></details>`:''}<div class=\"section-label\">プラス根拠</div><div class=\"evidence-list\">${(open.positive||[]).slice(0,20).map((e,i)=>`<article class=\"evidence-row\"><span>${i+1}</span><div><b>${esc(e.label||'')}</b><small>${e.days||0}日 / ${e.rows||0}台 ・ 信頼 ${Math.round(e.confidence||0)}</small></div><strong class=\"plus\">${Number(e.practicalEffect||0)>=0?'+':''}${Number(e.practicalEffect||0).toFixed(3)}</strong></article>`).join('')||'<div class=\"empty-card\">なし</div>'}</div>${(open.negative||[]).length?`<details class=\"intel-details\"><summary>避け根拠 ${open.negative.length}件</summary><div class=\"pattern-list\">${open.negative.map(x=>`<div><b>${esc(x.label||'')}</b><span>${Number(x.practicalEffect||0).toFixed(3)} / 信 ${Math.round(x.confidence||0)}</span></div>`).join('')}</div></details>`:''}${(open.patterns||[]).length?`<details class=\"intel-details\"><summary>複合パターン ${open.patterns.length}件</summary><div class=\"pattern-list\">${open.patterns.map(x=>`<div><b>${esc(x.label||'')}</b><span>${esc(x.grade||'')} / 信 ${Math.round(x.confidence||0)}</span></div>`).join('')}</div></details>`:''}${open.forecast?.rows?.length?`<details class=\"intel-details\"><summary>保存済み次回狙い台 ${open.forecast.rows.length}件</summary><div class=\"pattern-list\">${open.forecast.rows.map(x=>`<div><b>${esc(x.tableNo)}番 ${esc(x.machine||'')}</b><span>期待 ${fmtES(x.predES)} / P4+ ${Number.isFinite(x.predP4)?pct(x.predP4):'—'}</span></div>`).join('')}</div></details>`:''}</section>`:'';return `<div class=\"section-label analysis-history-title\">解析履歴</div><div class=\"analysis-history-list\">${this.state.analysisHistoryLoading&&!items.length?'<div class=\"loading-card\"><span></span><b>保存履歴を読み込み中…</b></div>':items.slice(0,30).map(x=>`<article class=\"analysis-history-row\"><div><b>${esc(fmtDate(x.createdAt))}</b><small>${esc(x.source?.from||'—')}〜${esc(x.source?.latest||'—')} / ${x.source?.days||0}日 / 根拠 ${x.summary?.usableCount||0}</small></div><div class=\"analysis-history-actions\"><button type=\"button\" data-analysis-history-open=\"${esc(x.id)}\">見る</button><button type=\"button\" class=\"danger-text\" data-analysis-history-delete=\"${esc(x.id)}\">削除</button></div></article>`).join('')||'<div class=\"empty-card\">この店舗の解析履歴はまだないよ。</div>'}</div>${detail}`}\n"
+    },
+    {
+      "line": 731,
+      "lines": 8,
+      "sha256": "8c7766d96834bb1975e1d1806e9a24f9173eb7569d2544ee29bac97ca41135ef",
+      "prior": "  renderStoreSelector(){const q=this.state.storeQuery.trim().toLocaleLowerCase('ja-JP'),rows=this.state.stores.filter(s=>!q||String(s.name||'').toLocaleLowerCase('ja-JP').includes(q));return `<div class=\"sheet-layer\"><button class=\"sheet-scrim\" type=\"button\" data-close-sheet aria-label=\"閉じる\"></button><section class=\"sheet\" role=\"dialog\" aria-modal=\"true\" aria-label=\"店舗を切り替える\"><div class=\"sheet-handle\"></div><div class=\"sheet-head\"><div><small>STORE</small><h2>店舗を切り替える</h2></div><button type=\"button\" class=\"close-btn\" data-close-sheet>閉じる</button></div><label class=\"search\"><span>⌕</span><input data-store-search type=\"search\" placeholder=\"店舗名を検索\" value=\"${esc(this.state.storeQuery)}\"></label><div class=\"store-list\" data-store-list>${rows.length?rows.map(s=>`<button class=\"store-row ${s.name===this.state.activeStore?'selected':''}\" type=\"button\" data-store-name=\"${esc(s.name)}\"><span class=\"store-row-main\"><b>${esc(s.name)}</b><small>${s.latestDate?`最終 ${esc(s.latestDate)}`:(s.registered?'データ未取得':'URL未登録')}</small></span><span class=\"store-badge ${s.error?'error':s.registered?'ok':'warning'}\">${s.error?'エラー':s.registered?'登録済':'URL未登録'}</span><span class=\"chev\">${s.name===this.state.activeStore?'✓':'›'}</span></button>`).join(''):'<div class=\"empty\">一致する店舗がないよ。</div>'}</div></section></div>`}\n  renderStoreSelectorOnly(){const current=this.shadowRoot.querySelector('.sheet-layer');if(!current){this.render();return}const holder=document.createElement('div');holder.innerHTML=this.renderStoreSelector();current.replaceWith(holder.firstElementChild);requestAnimationFrame(()=>{const input=this.shadowRoot.querySelector('[data-store-search]');if(input){input.focus();input.setSelectionRange(input.value.length,input.value.length)}})}\n"
+    }
+  ],
+  "index.html": [
+    {
+      "line": 529,
+      "lines": 1,
+      "sha256": "66968d6fdd2df6909443a3b854bc311c8e4bfcd276a7036818c7641a0f194670",
+      "prior": "<html class=\"jugest-app\"><head><meta charset=\"utf-8\"/><meta content=\"width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no\" name=\"viewport\"/><meta content=\"#f9fbff\" name=\"theme-color\"/><meta content=\"yes\" name=\"mobile-web-app-capable\"/><meta content=\"yes\" name=\"apple-mobile-web-app-capable\"/><meta content=\"default\" name=\"apple-mobile-web-app-status-bar-style\"/><meta content=\"JUGEST\" name=\"apple-mobile-web-app-title\"/><link href=\"./favicon-32.png\" rel=\"icon\" sizes=\"32x32\" type=\"image/png\"/><link href=\"./icon-192.png\" rel=\"icon\" sizes=\"192x192\" type=\"image/png\"/><link href=\"./icon-512.png\" rel=\"icon\" sizes=\"512x512\" type=\"image/png\"/><link href=\"./apple-touch-icon.png?v=512-icon-tune-3\" rel=\"apple-touch-icon\" sizes=\"180x180\"/><link href=\"./site.webmanifest\" rel=\"manifest\"/><title>JUGEST v5.1.2</title><script src=\"./machine-names.js\"></script><script src=\"./judgement-model.js\"></script><script src=\"./judgement-view.js\"></script><script src=\"./group-judge.js\"></script><script src=\"./group-judge-view.js\"></script><script src=\"./core-v510.js\"></script><script defer=\"\" src=\"./app-v510.js\"></script>\n"
+    },
+    {
+      "line": 531,
+      "lines": 1,
+      "sha256": "12acbfe31029600fa9657f07c290f67c8455d081a54768047f0a50902564578c",
+      "prior": "html.jugest-app,html.jugest-app body.jugest-v510{margin:0;min-height:100%;background:linear-gradient(180deg,#f9fbff 0,#f4f8ff 55%,#f8faff 100%);}\n"
+    }
+  ]
+}

@@ -9,7 +9,14 @@ const rate=(games,count)=>count>0?`1/${number(games/count)}`:'0回';
 const pair=(label,value)=>`<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
 function fields(row,machines){
  const x=row.input,id=esc(row.id);
- return `<div class="observed-fields" data-observed-row="${id}"><label>機種<select data-observed-field="machine"><option value="">選択してください</option>${machines.map(m=>`<option value="${esc(m.key)}" ${x.machine===m.key?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label>${[['tableNo','台番（任意）'],['games','通常G'],['bb','BB'],['rb','RB'],['diff','差枚（任意）']].map(([key,label])=>`<label>${label}<input type="text" inputmode="${key==='diff'?'text':'numeric'}" data-observed-field="${key}" value="${esc(x[key])}" autocomplete="off" ${row.errors[key]?`aria-invalid="true" aria-describedby="observed-${id}-${key}"`:''}>${row.errors[key]?`<small id="observed-${id}-${key}" class="observed-error">${esc(row.errors[key])}</small>`:''}</label>`).join('')}</div>${Object.entries(row.errors).filter(([key])=>!['machine','games','bb','rb','diff'].includes(key)).map(([,message])=>`<p class="observed-error" role="alert">${esc(message)}</p>`).join('')}${row.errors.machine?`<p class="observed-error" role="alert">${esc(row.errors.machine)}</p>`:''}`;
+ const errorId=key=>`observed-${id}-${key}`;
+ const invalid=key=>row.errors[key]?` aria-invalid="true" aria-describedby="${errorId(key)}"`:'';
+ const error=key=>row.errors[key]?`<small id="${errorId(key)}" class="observed-error">${esc(row.errors[key])}</small>`:'';
+ const inputs=[['games','通常ゲーム数','G'],['bb','ビッグ回数','BB'],['rb','レギュラー回数','RB'],['tableNo','台番号','任意'],['diff','差枚','任意']];
+ return `<div class="observed-fields" data-observed-row="${id}">
+   <label class="field-machine"><span>機種</span><select data-observed-field="machine"${invalid('machine')}><option value="">選択してください</option>${machines.map(m=>`<option value="${esc(m.key)}" ${x.machine===m.key?'selected':''}>${esc(m.name)}</option>`).join('')}</select>${error('machine')}</label>
+   ${inputs.map(([key,label,hint])=>`<label class="field-${key}"><span>${label} <small>${hint}</small></span><input type="text" inputmode="${key==='diff'?'text':'numeric'}" enterkeyhint="${key==='diff'?'done':'next'}" data-observed-field="${key}" value="${esc(x[key])}" autocomplete="off"${invalid(key)}>${error(key)}</label>`).join('')}
+  </div>${Object.entries(row.errors).filter(([key])=>!['machine','games','bb','rb','diff','tableNo'].includes(key)).map(([,message])=>`<p class="observed-error" role="alert">${esc(message)}</p>`).join('')}`;
 }
 // Display aliases only; the existing machine keys and judgement inputs are unchanged.
 const shortNames=Object.freeze({my:'マイV',my6:'マイⅥ',im:'アイム',go:'ゴー3',fk:'ファン2',hp:'ハッピー',gg:'ガールズ',mr:'ミスター',um:'ウルミラ'});
@@ -96,8 +103,8 @@ function unifiedSummary(result){
    <div><span>最有力設定</span><strong>${esc(top(result))}</strong></div>
   </div>
   <div class="observed-unified-odds">
-   <span>P4+ <strong>${percent(result.p4)}</strong></span>
-   <span>P5+ <strong>${percent(result.p5)}</strong></span>
+   <span>設定4以上 <small>（P4+）</small><strong>${percent(result.p4)}</strong></span>
+   <span>設定5以上 <small>（P5+）</small><strong>${percent(result.p5)}</strong></span>
   </div>
   <div class="observed-unified-distribution">
    <div class="observed-unified-distribution-head">
@@ -106,7 +113,7 @@ function unifiedSummary(result){
      <p>分布集中度は、設定確率がどれだけ一部の設定へ集中しているかを表す指標で、判別の的中率ではありません。</p></details>
    </div>
    <div class="observed-unified-band" role="img" aria-label="${esc(bandLabel)}">${bars}</div>
-   <div class="observed-unified-labels">${distribution.map((p,i)=>`<div><span>設定${i+1}</span><strong>${percent(p)}</strong></div>`).join('')}</div>
+   <div class="observed-unified-labels">${distribution.map((p,i)=>`<div><span>設定${i+1}</span><i class="probability-track" aria-hidden="true"><i style="transform:scaleX(${Number.isFinite(p)?Math.max(0,Math.min(1,p)):0})"></i></i><strong>${percent(p)}</strong></div>`).join('')}</div>
   </div>
  </div>`;
 }
@@ -125,19 +132,19 @@ function factorPanel(result){
  ].join('');
  const header=['設定','BB','RB','合算','ぶどう'];
  const body=rows?rows.map((row,i)=>`<tr><th scope="row">${i+1}</th>${[bb[i],rb[i],combined[i],g[i]].map(v=>`<td>${grape(v)}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="5">機種スペックを取得できませんでした。</td></tr>';
- return `<div class="observed-factor-content"><h3 class="observed-unified-visually-hidden">判別要素別の設定相当値</h3>
+ return `<div class="observed-factor-content"><h3 class="factor-heading">判別要素別の設定相当値</h3>
   <dl class="observed-compact-summary">${pair('通常G',`${number(x.games,0)}G`)}${pair('BB',number(x.bb,0))}${pair('RB',number(x.rb,0))}${pair('差枚',x.diff==null?'未入力':`${x.diff>=0?'+':''}${number(x.diff,0)}枚`)}</dl>
   <div class="observed-factor-axis" aria-hidden="true"><span></span><div>${Array.from({length:6},(_,i)=>`<span>${i+1}</span>`).join('')}</div></div>
   <div class="observed-factor-rows">${factors}</div>
 
-  <h3 class="observed-spec-title">機種スペック表</h3>
-  <div class="observed-spec-scroll" role="region" aria-label="機種スペック表" tabindex="0"><table class="observed-spec-table"><thead><tr>${header.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
+  <details class="spec-disclosure"><summary>機種スペック表</summary>
+  <div class="observed-spec-scroll" role="region" aria-label="機種スペック表" tabindex="0"><table class="observed-spec-table"><thead><tr>${header.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div></details>
   <details class="observed-factor-details observed-details"><summary>詳細分析を見る</summary><p class="observed-help">設定相当値は参考値です。ぶどうは差枚からの推定値です。</p><dl class="observed-input-summary">${pair('推定ブドウ確率',estimated?grape(result.estimatedGrape):'未使用')}${pair('推定ブドウ個数',number(result.estimatedGrapeCount))}${pair('既存逆算範囲（個数）',Number.isFinite(result.grapeCountLo)&&Number.isFinite(result.grapeCountHi)?`${number(result.grapeCountLo)}〜${number(result.grapeCountHi)}`:'未使用')}</dl></details>
  </div>`;
 }
 function result(result,{debug=false}={}){
  const x=result.input;
- return `<section class="observed-result" data-observed-result>
+ return `<section class="observed-result" data-observed-result tabindex="-1" aria-label="設定判別の結果">
  <section class="panel observed-factor-card observed-unified-card" data-observed-unified>
   <h2>${esc(result.machineName)}${x.tableNo?` · 台${esc(x.tableNo)}`:''}</h2>
   ${unifiedSummary(result)}

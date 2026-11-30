@@ -1,5 +1,5 @@
 import {createVpsAnalyticsClient} from './vps-browser-analytics.mjs';
-import {aggregateStoreRows,machineStoreSummaries,exclusionReasonLabel,normalizeMachineSelection,machineFilterStorageKey,filterMachineSummaries,mergeStoreRows,formatExpectedSetting,settingHeatColor,settingHeatTextColor} from './vps-ui-audit-utils.mjs';
+import {HEAT_BANDS,aggregateStoreRows,machineStoreSummaries,exclusionReasonLabel,normalizeMachineSelection,machineFilterStorageKey,filterMachineSummaries,mergeStoreRows,formatExpectedSetting,settingHeatColor,settingHeatTextColor} from './vps-ui-audit-utils.mjs';
 
 let app=null,root=null,observer=null,scheduled=false,analyticsClient=null;
 let preKey='',preData=null,preBusy=false,preError='',rawCache={key:'',days:[]},matrixCell=null,matrixScroll=null;
@@ -92,26 +92,81 @@ function matrixDetailHtml(source,shop){
  if(!matrixCell||matrixCell.shop!==shop)return'';const rows=source.byDate.get(matrixCell.date)||[],row=rows.find(item=>String(item.machine)===matrixCell.machine&&String(item.tableNo)===matrixCell.tableNo);if(!row)return'';
  return `<div class="vps-matrix-detail" data-vps-matrix-detail role="region" aria-label="選択台の詳細"><button type="button" class="vps-matrix-detail-close" data-vps-matrix-detail-close aria-label="詳細を閉じる">×</button><div><small>${esc(matrixCell.date)}</small><b>${esc(row.machineName||row.machine)} ${esc(row.tableNo)}番</b></div>${kpi('期待設定',fmtSetting(row.expectedSetting))}${kpi('G',fmtGames(row.games))}${kpi('BB',Number(row.bb)||0)}${kpi('RB',Number(row.rb)||0)}${kpi('差枚',fmtDiff(row.diff))}</div>`;
 }
+function matrixLegend(){
+ const ranges=HEAT_BANDS.map((band,i)=>{
+   const previous=HEAT_BANDS[i-1]?.max;
+   const label=i===0?`${band.max}以下`:i===HEAT_BANDS.length-1?`${previous}超`:`${previous}超〜${band.max}`;
+   return `<span><i style="background:${band.color}" aria-hidden="true"></i>${label}</span>`;
+ });
+ return `<div class="vps-setting-legend" aria-label="期待設定の色分け">${ranges.join('')}</div>`;
+}
 function matrixHtml(source,selected,{search='',density='standard'}={}){
  const allowed=new Set(selected.map(String)),rows=source.tableRows.filter(row=>allowed.has(String(row.machine))),dates=[...source.dates].sort((a,b)=>String(b).localeCompare(String(a)));
  if(!source.dates.length)return '<div class="vps-audit-muted">表示できる日付がありません。</div>';
  if(!rows.length)return '<div class="vps-audit-muted">選択中の機種はありません。</div>';
  const head=dates.map(date=>{const parts=String(date).split('-');return `<th>${esc(`${Number(parts[1])}/${Number(parts[2])}`)}</th>`}).join('');
  const matches=rows.filter(row=>matrixMatches(row,search)).length;
- const body=rows.map(row=>`<tr data-vps-matrix-row data-search-text="${esc(`${row.tableNo||''} ${row.machineName||''}`)}" ${matrixMatches(row,search)?'':'hidden'}><td class="vps-matrix-label"><b>${esc(row.machineName)}</b><small>${esc(row.tableNo)}番</small></td>${dates.map(date=>{const item=row.days.get(date),es=Number(item?.expectedSetting),ok=Number.isFinite(es),heat=settingHeatColor(ok?es:null),text=settingHeatTextColor(ok?es:null),chosen=!!item&&matrixCell?.date===date&&matrixCell?.machine===row.machine&&matrixCell?.tableNo===row.tableNo;return `<td><button type="button" class="vps-matrix-cell" data-vps-matrix-cell data-date="${esc(date)}" data-machine="${esc(row.machine)}" data-table-no="${esc(row.tableNo)}" style="--heat:${heat};--heat-text:${text}" aria-pressed="${chosen}" ${item?'':'disabled'}>${ok?es.toFixed(2):'—'}</button></td>`}).join('')}</tr>`).join('');
- return `<div class="vps-matrix-tools"><label class="vps-matrix-search"><small>台番・機種を検索</small><input type="search" data-vps-matrix-search aria-label="台番・機種を検索" placeholder="例：412 / マイジャグ" value="${esc(search)}" autocomplete="off"></label><label class="vps-matrix-density"><small>表示密度</small><select data-vps-matrix-density aria-label="表示密度"><option value="standard" ${density==='standard'?'selected':''}>標準</option><option value="dense" ${density==='dense'?'selected':''}>高密度</option></select></label></div><p class="vps-matrix-match-count" data-vps-matrix-match-count data-count="${matches} / ${rows.length}台"></p><div class="vps-setting-legend"><span style="background:#fff">1 白</span><span style="background:rgb(77, 144, 254);color:#fff">青</span><span style="background:rgb(255, 218, 72)">黄</span><span style="background:rgb(232, 65, 65);color:#fff">6 赤</span></div><div class="vps-matrix-wrap ${density==='dense'?'vps-matrix-dense':''}"><table class="vps-matrix"><thead><tr><th class="vps-matrix-label">機種 / 台番</th>${head}</tr></thead><tbody>${body}</tbody></table></div><p class="vps-matrix-search-empty" data-vps-matrix-search-empty ${matches?'hidden':''}>条件に一致する台がありません。</p>`;
+ const body=rows.map(row=>`<tr data-vps-matrix-row data-search-text="${esc(`${row.tableNo||''} ${row.machineName||''}`)}" ${matrixMatches(row,search)?'':'hidden'}><td class="vps-matrix-label"><b>${esc(row.machineName)}</b><small>${esc(row.tableNo)}番</small></td>${dates.map(date=>{const item=row.days.get(date),es=item?.expectedSetting==null?NaN:Number(item.expectedSetting),ok=Number.isFinite(es),heat=settingHeatColor(ok?es:null),text=settingHeatTextColor(ok?es:null),chosen=!!item&&matrixCell?.date===date&&matrixCell?.machine===row.machine&&matrixCell?.tableNo===row.tableNo;return `<td><button type="button" class="vps-matrix-cell" data-vps-matrix-cell aria-label="${esc(row.machineName)} ${esc(row.tableNo)}番 ${esc(date)} 期待設定 ${ok?es.toFixed(2):'未算出'}" data-date="${esc(date)}" data-machine="${esc(row.machine)}" data-table-no="${esc(row.tableNo)}" style="--heat:${heat};--heat-text:${text}" aria-pressed="${chosen}" ${item?'':'disabled'}>${ok?es.toFixed(2):'—'}</button></td>`}).join('')}</tr>`).join('');
+ return `<div class="vps-matrix-tools"><label class="vps-matrix-search"><small>台番・機種を検索</small><input type="search" data-vps-matrix-search aria-label="台番・機種を検索" placeholder="例：412 / マイジャグ" value="${esc(search)}" autocomplete="off"></label><label class="vps-matrix-density"><small>表示密度</small><select data-vps-matrix-density aria-label="表示密度"><option value="standard" ${density==='standard'?'selected':''}>標準</option><option value="dense" ${density==='dense'?'selected':''}>高密度</option></select></label></div><p class="vps-matrix-match-count" data-vps-matrix-match-count data-count="${matches} / ${rows.length}台"></p>${matrixLegend()}<div class="vps-matrix-wrap ${density==='dense'?'vps-matrix-dense':''}"><table class="vps-matrix"><thead><tr><th class="vps-matrix-label">機種 / 台番</th>${head}</tr></thead><tbody>${body}</tbody></table></div><p class="vps-matrix-search-empty" data-vps-matrix-search-empty ${matches?'hidden':''}>条件に一致する台がありません。</p>`;
 }
 
+// A shop-data update replaces the workspace node. Keep derived display rows only for
+// that node and period. A cell inspection or a filter edit shares the same source.
+let matrixView=null;
+function showMatrixDetail(source,shop){
+  root.querySelector('.vps-matrix-floating')?.remove();
+  const html=matrixDetailHtml(source,shop);
+  if(!html)return;
+  const template=document.createElement('template');template.innerHTML=html;
+  const floating=template.content.firstElementChild;
+  floating.classList.add('vps-matrix-floating');
+  root.append(floating);
+}
 function reconcileStoreData(){
-  const screen=root?.querySelector('.store-data-screen');if(!screen){root?.querySelector('.vps-matrix-floating')?.remove();return}screen.classList.add('vps-matrix-active');
-  const shop=activeShop(),date=String(screen.querySelector('[data-store-date]')?.value||'').trim(),rows=storeRows(shop,date,true),period=readMatrixPeriod(shop),source=matrixSource(shop,period);
-  const overall=aggregateStoreRows(rows),availableSummaries=source.machines.length?source.machines:machineStoreSummaries(rows),available=availableSummaries.map(row=>String(row.machine)),selected=readMachineSelection('data',shop,available),currentMachines=filterMachineSummaries(machineStoreSummaries(rows),selected),key=`${shop}|${date}|${period}|${source.loadedDays}/${source.dates.length}|${source.flat.length}|${overall.totalDiff}|${overall.winCount}/${overall.rowCount}|${JSON.stringify(selected)}|${matrixCell?.shop===shop?`${matrixCell.date}:${matrixCell.machine}:${matrixCell.tableNo}`:''}`;
-  let node=screen.querySelector('[data-vps-store-data-summary]');if(node?.dataset.key===key){if(matrixScroll?.shop===shop)matrixScroll=null;return}const wasOpen=preserveFilterOpen(node,'data');
+  const screen=root?.querySelector('.store-data-screen');
+  if(!screen){matrixView=null;root?.querySelector('.vps-matrix-floating')?.remove();return}
+  screen.classList.add('vps-matrix-active');
+  const shop=activeShop(),date=String(screen.querySelector('[data-store-date]')?.value||'').trim(),period=readMatrixPeriod(shop);
+  const {source,overall,dayMachines}=dataForScreen(screen,shop,period,date);
+  const availableSummaries=source.machines.length?source.machines:dayMachines,available=availableSummaries.map(row=>String(row.machine));
+  const selected=readMachineSelection('data',shop,available),currentMachines=filterMachineSummaries(dayMachines,selected);
+  const key=JSON.stringify([shop,date,period,selected]);
+  let node=screen.querySelector('[data-vps-store-data-summary]');
+  if(node?.dataset.key===key)return;
+  const wasOpen=preserveFilterOpen(node,'data');
+  const active=root.activeElement;
+  const focusedChoice=active?.matches?.('[data-vps-machine-choice]')?active.value:null;
+  const focusedAction=active?.dataset?.vpsMachineAction;
+  const oldWrap=node?.querySelector('.vps-matrix-wrap');
+  if(oldWrap)matrixScroll={shop,left:oldWrap.scrollLeft,top:oldWrap.scrollTop};
   const periodOptions=[7,14,30,60,120].map(value=>`<option value="${value}" ${String(value)===period?'selected':''}>${value}日</option>`).join('');
   const html=`<section class="vps-audit-summary" data-vps-store-data-summary data-key="${esc(key)}"><div class="vps-audit-machine-title">全台データ</div><div class="vps-audit-kpis">${kpi('総差枚',fmtDiff(overall.totalDiff))}${kpi('平均差枚',fmtDiff(overall.avgDiff))}${kpi('平均G',fmtGames(overall.avgGames))}${kpi('勝率',fmtWinRate(overall))}${kpi('平均出率',fmtRate(overall.actualRate))}</div><div class="vps-matrix-head"><div><b>期待設定ヒートマップ</b><small>${source.loadedDays}/${source.dates.length}日 読込済み</small></div><label class="vps-matrix-period"><small>表示期間</small><select data-vps-matrix-period>${periodOptions}</select></label></div>${machineFilterHtml('data',availableSummaries,selected)}${matrixHtml(source,selected,{search:matrixCurrentSearch(shop),density:readMatrixDensity(shop)})}${matrixDetailHtml(source,shop)}<div class="vps-audit-machine-title">機種別データ</div><div class="vps-audit-machines">${machineCards(currentMachines)||'<div class="vps-audit-muted">選択中の機種はありません。</div>'}</div></section>`;
-  root?.querySelector('.vps-matrix-floating')?.remove();node?.remove();screen.querySelector('.data-toolbar')?.insertAdjacentHTML('afterend',html);const floating=screen.querySelector('[data-vps-matrix-detail]');if(floating){floating.classList.add('vps-matrix-floating');root.append(floating)}restoreFilterOpen(screen,'data',wasOpen);if(matrixScroll?.shop===shop){const wrap=screen.querySelector('.vps-matrix-wrap');if(wrap){wrap.scrollLeft=matrixScroll.left;wrap.scrollTop=matrixScroll.top}matrixScroll=null}
+  root.querySelector('.vps-matrix-floating')?.remove();node?.remove();
+  screen.querySelector('.data-toolbar')?.insertAdjacentHTML('afterend',html);
+  const floating=screen.querySelector('[data-vps-matrix-detail]');
+  if(floating){
+    floating.classList.add('vps-matrix-floating');root.append(floating);
+    const chosen=screen.querySelector('.vps-matrix-cell[aria-pressed="true"]');
+    floating.hidden=!chosen||chosen.closest('tr')?.hidden===true;
+  }
+  restoreFilterOpen(screen,'data',wasOpen);
+  if(focusedChoice!==null)Array.from(screen.querySelectorAll('[data-vps-machine-choice]')).find(box=>box.value===focusedChoice)?.focus({preventScroll:true});
+  if(focusedAction)Array.from(screen.querySelectorAll('[data-vps-machine-action]')).find(button=>button.dataset.vpsMachineAction===focusedAction)?.focus({preventScroll:true});
+  if(matrixScroll?.shop===shop){const wrap=screen.querySelector('.vps-matrix-wrap');if(wrap){wrap.scrollLeft=matrixScroll.left;wrap.scrollTop=matrixScroll.top}matrixScroll=null}
+
 }
 
+function dataForScreen(screen,shop,period,date){
+  if(matrixView?.screen!==screen||matrixView.shop!==shop||matrixView.period!==period){
+    rawCache={key:null,days:[]};
+    matrixView={screen,shop,period,source:matrixSource(shop,period),date:null};
+  }
+  if(matrixView.date!==date){
+    const rows=matrixView.source.byDate.get(date)||storeRows(shop,date,true);
+    Object.assign(matrixView,{date,overall:aggregateStoreRows(rows),dayMachines:machineStoreSummaries(rows)});
+  }
+  return matrixView;
+}
 function trendRows(shop,screen){
   const period=String(screen.querySelector('[data-trend-period]')?.value||'30'),all=bridge()?.getStoreDates?.(shop,400)||[];
   const dates=period==='all'?all:all.slice(0,Math.max(1,Number(period)||30)),rows=[];
@@ -170,8 +225,21 @@ function handleMachineFilterChange(event){
   if(scope&&shop)writeMachineSelection(scope,shop,available,selected);schedule();
 }
 function handleMachineFilterClick(event){
-  const close=event?.target?.closest?.('[data-vps-matrix-detail-close]');if(close){matrixCell=null;const panel=root?.querySelector('[data-vps-store-data-summary]');const detail=root?.querySelector('.vps-matrix-floating');if(detail)detail.hidden=true;for(const cell of panel?.querySelectorAll('.vps-matrix-cell[aria-pressed=\"true\"]')||[])cell.setAttribute('aria-pressed','false');return}
- const cell=event?.target?.closest?.('[data-vps-matrix-cell]');if(cell){const wrap=cell.closest?.('.vps-matrix-wrap'),shop=activeShop();matrixScroll={shop,left:Number(wrap?.scrollLeft)||0,top:Number(wrap?.scrollTop)||0};matrixCell={shop,date:String(cell.dataset.date||''),machine:String(cell.dataset.machine||''),tableNo:String(cell.dataset.tableNo||'')};schedule();return}
+  const close=event?.target?.closest?.('[data-vps-matrix-detail-close]');
+  if(close){
+    const chosen=root.querySelector('.vps-matrix-cell[aria-pressed="true"]');
+    matrixCell=null;root.querySelector('.vps-matrix-floating')?.remove();
+    chosen?.setAttribute('aria-pressed','false');chosen?.focus({preventScroll:true});return;
+  }
+  const cell=event?.target?.closest?.('[data-vps-matrix-cell]');
+  if(cell){
+    const wrap=cell.closest?.('.vps-matrix-wrap'),shop=activeShop();
+    if(!wrap||!matrixView||!matrixView.screen.contains(cell))return;
+    wrap.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+    cell.setAttribute('aria-pressed','true');
+    matrixCell={shop,date:cell.dataset.date,machine:cell.dataset.machine,tableNo:cell.dataset.tableNo};
+    showMatrixDetail(matrixView.source,shop);return;
+  }
   const button=event?.target?.closest?.('[data-vps-machine-action]');if(!button)return;
   const panel=button.closest('[data-vps-machine-filter]'),scope=String(panel?.dataset?.vpsMachineFilter||''),shop=activeShop(),boxes=[...(panel?.querySelectorAll?.('[data-vps-machine-choice]')||[])],available=boxes.map(box=>String(box.value)),selected=button.dataset.vpsMachineAction==='all'?available:[];
   event.preventDefault();for(const box of boxes)box.checked=selected.includes(String(box.value));if(scope&&shop)writeMachineSelection(scope,shop,available,selected);schedule();

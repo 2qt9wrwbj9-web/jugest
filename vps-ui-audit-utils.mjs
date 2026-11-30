@@ -45,7 +45,7 @@ export function mergeStoreRows(displayRows=[],rawRows=[]){
   });
 }
 
-const HEAT_BANDS=Object.freeze([
+export const HEAT_BANDS=Object.freeze([
   Object.freeze({max:2.49,color:'#ffffff',text:'#172342'}),
   Object.freeze({max:3.49,color:'#60a5fa',text:'#102040'}),
   Object.freeze({max:4.49,color:'#fde047',text:'#3f3300'}),
