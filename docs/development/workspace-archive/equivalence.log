@@ -1,0 +1,15 @@
+{
+  "base": "1f8c29fc458f34e11e546fb57944d0fc31db98a5",
+  "counts": {
+    "machine-list": 1,
+    "observed-full-result": 1152,
+    "full-group-report": 9,
+    "reverse-state": 36,
+    "hana-state": 4,
+    "store-day": 45,
+    "store-trend": 3,
+    "getTodayPlan": 1,
+    "getLegacyTodayPlan": 1,
+    "pachinko-ranking": 3
+  }
+}

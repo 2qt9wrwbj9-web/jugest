@@ -1,0 +1,5 @@
+before 0 {'judge': 36.600000000034925, 'input': 0.7000000000116415, 'storeOpen': 161, 'cell': 104, 'filter': 19.599999999976717, 'sameCell': False, 'readDay': 14, 'matrixNodes': 896}
+before 1 {'judge': 32.29999999998836, 'input': 0.6000000000349246, 'storeOpen': 134.59999999997672, 'cell': 101.40000000002328, 'filter': 16.599999999976717, 'sameCell': False, 'readDay': 14, 'matrixNodes': 896}
+before 2 {'judge': 33.09999999997672, 'input': 0.7000000000116415, 'storeOpen': 147.5, 'cell': 104.30000000004657, 'filter': 18.899999999965075, 'sameCell': False, 'readDay': 14, 'matrixNodes': 896}
+before 3 {'judge': 33.399999999965075, 'input': 0.5999999999767169, 'storeOpen': 90.59999999997672, 'cell': 108.69999999995343, 'filter': 19.300000000046566, 'sameCell': False, 'readDay': 14, 'matrixNodes': 896}
+before 4 {'judge': 33.20000000001164, 'input': 0.7000000000116415, 'storeOpen': 83.30000000004657, 'cell': 55.899999999965075, 'filter': 12.700000000011642, 'sameCell': False, 'readDay': 14, 'matrixNodes': 896}
