@@ -764,3 +764,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
  .compare-screen>.compare-actions{grid-column:1;grid-row:7}
  .notification-popover,.analysis-chip{right:24px}
 }
+
+/* Relative fit is a conclusion followed by its magnitude, not a probability badge. */
+.observed-group-evidence dd{color:var(--ink);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.observed-group-evidence dd small{display:block;color:var(--accent);font-size:13px;font-weight:700;margin-top:2px}
+.observed-unified-odds span{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:520px){.observed-group-evidence{grid-template-columns:minmax(0,1fr);gap:8px}}

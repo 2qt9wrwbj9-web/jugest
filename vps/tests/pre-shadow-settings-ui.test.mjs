@@ -32,7 +32,8 @@ test('comparison page separates LIVE from historical walk-forward mode',()=>{
   assert.match(historicalSource,/>LIVE</);
   assert.match(historicalSource,/>過去検証</);
   assert.match(historicalSource,/comparisonData\?\.historical/);
-  assert.match(historicalSource,/HISTORICAL WALK-FORWARD/);
+  assert.match(historicalSource,/過去データでの再現検証/);
+  assert.match(historicalSource,/営業日前に保存した予測の比較/);
 });
 
 test('comparison page shows direct Top1 Top3 Top5 hit rates with hit-day counts in both modes',()=>{

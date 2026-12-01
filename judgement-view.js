@@ -44,10 +44,10 @@ function parallelResults(rows,{sort='input'}={}){
  return `<section class="observed-parallel-results" aria-label="並列判別結果"><div class="observed-result-heading"><h2>個別の判別結果</h2><label>並べ替え<select data-observed-sort aria-label="結果の並べ替え">${order.map(([value,label])=>`<option value="${value}" ${sort===value?'selected':''}>${label}</option>`).join('')}</select></label></div>${judged.map(row=>{
   const r=row.result;
   const label=(r.q||[]).map((p,i)=>`設定${i+1} ${percent(p)}`).join('、');
-  return `<button type="button" class="observed-result-row" data-row-summary data-observed-result-row="${esc(row.id)}" data-observed-action="detail" data-row-id="${esc(row.id)}"><span class="observed-result-main"><b>${esc(r.input.tableNo||`台番なし（${rows.indexOf(row)+1}行目）`)}</b><span>${esc(shortNames[r.input.machine]||r.machineName)}</span><span>期待設定 <strong>${number(r.expectedSetting)}</strong></span></span><span class="observed-result-probs"><span title="設定4以上の確率" aria-label="設定4以上 ${percent(r.p4)}">P4+ <b>${percent(r.p4)}</b></span><span title="設定5以上の確率" aria-label="設定5以上 ${percent(r.p5)}">P5+ <b>${percent(r.p5)}</b></span><span title="設定6の確率">P6 <b>${percent(r.p6)}</b></span><span>推定ブドウ <b>${grape(r.estimatedGrape)}</b> · 最有力 <b>${esc(top(r))}</b></span></span><span class="observed-result-band" role="img" aria-label="${esc(label)}">${(r.q||[]).map((p,i)=>`<span style="width:${Number.isFinite(p)?Math.max(0,p*100):0}%;background:${['#c6d0fa','#a8b9fa','#8ba0f6','#6f89f2','#5271eb','#3657dd'][i]}"></span>`).join('')}</span></button>`;
+  return `<button type="button" class="observed-result-row" data-row-summary data-observed-result-row="${esc(row.id)}" data-observed-action="detail" data-row-id="${esc(row.id)}"><span class="observed-result-main"><b>${esc(r.input.tableNo||`台番なし（${rows.indexOf(row)+1}行目）`)}</b><span>${esc(shortNames[r.input.machine]||r.machineName)}</span><span>期待設定 <strong>${number(r.expectedSetting)}</strong></span></span><span class="observed-result-probs"><span title="設定4以上の確率" aria-label="設定4以上 ${percent(r.p4)}">設定4以上（P4+） <b>${percent(r.p4)}</b></span><span title="設定5以上の確率" aria-label="設定5以上 ${percent(r.p5)}">設定5以上（P5+） <b>${percent(r.p5)}</b></span><span title="設定6の確率">P6 <b>${percent(r.p6)}</b></span><span>推定ブドウ <b>${grape(r.estimatedGrape)}</b> · 最有力 <b>${esc(top(r))}</b></span></span><span class="observed-result-band" role="img" aria-label="${esc(label)}">${(r.q||[]).map((p,i)=>`<span style="width:${Number.isFinite(p)?Math.max(0,p*100):0}%;background:${['#c6d0fa','#a8b9fa','#8ba0f6','#6f89f2','#5271eb','#3657dd'][i]}"></span>`).join('')}</span></button>`;
  }).join('')}<p class="observed-help">結果をタップすると詳細を表示します。</p></section>`;
 }
-function summary(result){return `<dl class="observed-summary">${pair('期待設定',number(result.expectedSetting))}${pair('最有力設定',top(result))}${pair('P4+',percent(result.p4))}${pair('P5+',percent(result.p5))}${pair('P6',percent(result.p6))}${pair('推定ブドウ',grape(result.estimatedGrape))}${pair('分布集中度',`${number(result.distributionConcentration,1)}%`)}</dl>`}
+function summary(result){return `<dl class="observed-summary">${pair('期待設定',number(result.expectedSetting))}${pair('最有力設定',top(result))}${pair('設定4以上（P4+）',percent(result.p4))}${pair('設定5以上（P5+）',percent(result.p5))}${pair('設定6（P6）',percent(result.p6))}${pair('推定ブドウ',grape(result.estimatedGrape))}${pair('設定確率の偏り（分布集中度）',`${number(result.distributionConcentration,1)}%`)}</dl>`}
 function developerInfo(result){
  const x=result.input,d=result.diagnostics,z=d.reverse,table=result.engine.table;
  return `<details class="panel observed-details" data-observed-debug><summary>開発者情報</summary><dl class="observed-input-summary">${pair('使用モード（method）',result.method)}${pair('打ち方条件','不明（unknown）')}</dl>
@@ -103,14 +103,14 @@ function unifiedSummary(result){
    <div><span>最有力設定</span><strong>${esc(top(result))}</strong></div>
   </div>
   <div class="observed-unified-odds">
-   <span>P4+ <strong>${percent(result.p4)}</strong></span>
-   <span>P5+ <strong>${percent(result.p5)}</strong></span>
+   <span>設定4以上（P4+） <strong>${percent(result.p4)}</strong></span>
+   <span>設定5以上（P5+） <strong>${percent(result.p5)}</strong></span>
   </div>
   <div class="observed-unified-distribution">
    <div class="observed-unified-distribution-head">
     <h3>設定1〜6の確率</h3>
-    <details class="observed-unified-concentration"><summary>分布集中度 ${number(result.distributionConcentration,1)}%</summary>
-     <p>分布集中度は、設定確率がどれだけ一部の設定へ集中しているかを表す指標で、判別の的中率ではありません。</p></details>
+    <details class="observed-unified-concentration"><summary>設定確率の偏り（分布集中度） ${number(result.distributionConcentration,1)}%</summary>
+     <p>数値が高いほど、推定された確率が一部の設定に集中しています。判別の的中率ではありません。</p></details>
    </div>
    <div class="observed-unified-band" role="img" aria-label="${esc(bandLabel)}">${bars}</div>
    <div class="observed-unified-labels">${distribution.map((p,i)=>`<div><span>設定${i+1}</span><strong>${percent(p)}</strong></div>`).join('')}</div>
@@ -139,7 +139,7 @@ function factorPanel(result){
 
   <h3 class="observed-spec-title">機種スペック表</h3>
   <div class="observed-spec-scroll" role="region" aria-label="機種スペック表" tabindex="0"><table class="observed-spec-table"><thead><tr>${header.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>
-  <details class="observed-factor-details observed-details"><summary>詳細分析を見る</summary><p class="observed-help">設定相当値は参考値です。ぶどうは差枚からの推定値です。</p><dl class="observed-input-summary">${pair('推定ブドウ確率',estimated?grape(result.estimatedGrape):'未使用')}${pair('推定ブドウ個数',number(result.estimatedGrapeCount))}${pair('既存逆算範囲（個数）',Number.isFinite(result.grapeCountLo)&&Number.isFinite(result.grapeCountHi)?`${number(result.grapeCountLo)}〜${number(result.grapeCountHi)}`:'未使用')}</dl></details>
+  <details class="observed-factor-details observed-details"><summary>詳細分析を見る</summary><p class="observed-help">各項目の出現率が設定1〜6のどの公表・解析値に近いかを示す参考値です。台の設定確率とは異なります。ぶどうは差枚からの推定値です。</p><dl class="observed-input-summary">${pair('推定ブドウ確率',estimated?grape(result.estimatedGrape):'未使用')}${pair('推定ブドウ個数',number(result.estimatedGrapeCount))}${pair('既存逆算範囲（個数）',Number.isFinite(result.grapeCountLo)&&Number.isFinite(result.grapeCountHi)?`${number(result.grapeCountLo)}〜${number(result.grapeCountHi)}`:'未使用')}</dl></details>
  </div>`;
 }
 function result(result,{debug=false}={}){

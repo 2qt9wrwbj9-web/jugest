@@ -86,7 +86,7 @@ test('switching back to new hands its result to the PRE prediction runner',async
 test('the legacy prediction retains its original display and core entry',async()=>{
   const {app,bridge}=await boot();app.state.activeStore='PIA大船1';app.state.planDate='2026-09-29';app.state.planMode='legacy';app.state.planResult=result('末尾2');
   const html=app.renderTodayPlanScreen().replace(/<div class="plan-mode-switch".*?<\/div>/,'').replace('<p class="plan-mode-label">予測方式：旧版</p>','');
-  assert.equal(createHash('sha256').update(html).digest('hex'),'387f208097dcf47b5456bcb9a41a65d3e1a7c2b4042bd07ac693b3dda15fbb93');
+  assert.equal(createHash('sha256').update(html.replaceAll('設定4以上（厳格モデル）','厳格P4+').replaceAll('設定4以上の目安','P4+目安').replaceAll('狙い台を絞り込める傾向はまだ見つかっていません。','候補を出せる根拠がまだないよ。')).digest('hex'),'387f208097dcf47b5456bcb9a41a65d3e1a7c2b4042bd07ac693b3dda15fbb93');
   const seen=[];app.bridge=()=>({...bridge,
     getLegacyTodayPlan:(...args)=>{seen.push(['legacy',...args]);return result('旧版')},
     getTodayPlan:(...args)=>{seen.push(['fallback',...args]);return result('現行')},
@@ -108,8 +108,8 @@ test('legacy short-history output is clearly labeled and 6-day shortage explains
   app.state.planResult={...result('短期根拠'),shortHistory:true,trainingDays:7,championLabel:'保留（短期履歴）',
     candidates:[{...result('短期根拠').candidates[0],shortHistory:true}]};
   let html=app.renderTodayPlanScreen();
-  assert.match(html,/短期履歴モード：過去7営業日/);
-  assert.match(html,/P4\+目安/);
+  assert.match(html,/店舗データが少ない場合の予測：過去7営業日/);
+  assert.match(html,/設定4以上の目安/);
   assert.match(html,/保留（短期履歴）/);
   app.state.planResult={shop:'PIA大船1',date:'2026-09-28',available:false,reason:'insufficient-history',trainingDays:6,minimumDays:7,candidates:[]};
   html=app.renderTodayPlanScreen();

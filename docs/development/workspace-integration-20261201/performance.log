@@ -1,0 +1,112 @@
+(node:178467) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:178475) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{
+  "rows": 106,
+  "days": 30,
+  "pairs": 5,
+  "browser": "153.0.8010.36",
+  "samples": {
+    "production": [
+      {
+        "firstPaint": 420,
+        "judge": 55.099999994039536,
+        "open": 281.09999999403954,
+        "detail": 273.80000001192093,
+        "filter": 74.69999998807907,
+        "cellPreserved": false
+      },
+      {
+        "firstPaint": 416,
+        "judge": 54.099999994039536,
+        "open": 289.40000000596046,
+        "detail": 231,
+        "filter": 81.59999999403954,
+        "cellPreserved": false
+      },
+      {
+        "firstPaint": 400,
+        "judge": 55.29999998211861,
+        "open": 278,
+        "detail": 255.90000000596046,
+        "filter": 66.39999997615814,
+        "cellPreserved": false
+      },
+      {
+        "firstPaint": 404,
+        "judge": 54.29999998211861,
+        "open": 328.30000001192093,
+        "detail": 252.2000000178814,
+        "filter": 58.900000005960464,
+        "cellPreserved": false
+      },
+      {
+        "firstPaint": 404,
+        "judge": 52.80000001192093,
+        "open": 286.09999999403954,
+        "detail": 261.09999999403954,
+        "filter": 82,
+        "cellPreserved": false
+      }
+    ],
+    "integrated": [
+      {
+        "firstPaint": 424,
+        "judge": 53,
+        "open": 246.59999999403954,
+        "detail": 34,
+        "filter": 32.400000005960464,
+        "cellPreserved": true
+      },
+      {
+        "firstPaint": 416,
+        "judge": 52,
+        "open": 249.59999999403954,
+        "detail": 31.899999976158142,
+        "filter": 33.10000002384186,
+        "cellPreserved": true
+      },
+      {
+        "firstPaint": 400,
+        "judge": 56.69999998807907,
+        "open": 243.09999999403954,
+        "detail": 33.20000001788139,
+        "filter": 33.400000005960464,
+        "cellPreserved": true
+      },
+      {
+        "firstPaint": 412,
+        "judge": 57.69999998807907,
+        "open": 248.19999998807907,
+        "detail": 30.799999982118607,
+        "filter": 29.700000017881393,
+        "cellPreserved": true
+      },
+      {
+        "firstPaint": 408,
+        "judge": 53.599999994039536,
+        "open": 263,
+        "detail": 33.099999994039536,
+        "filter": 33.400000005960464,
+        "cellPreserved": true
+      }
+    ]
+  },
+  "mediansMs": {
+    "production": {
+      "firstPaint": 404,
+      "judge": 54.3,
+      "open": 286.1,
+      "detail": 255.9,
+      "filter": 74.7
+    },
+    "integrated": {
+      "firstPaint": 412,
+      "judge": 53.6,
+      "open": 248.2,
+      "detail": 33.1,
+      "filter": 33.1
+    }
+  }
+}

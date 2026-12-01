@@ -183,12 +183,12 @@ function reconcileTrend(){
 
 function evidenceHtml(row){
   const evidence=Array.isArray(row?.evidence)?row.evidence:[];
-  if(!evidence.length)return '<div class="vps-audit-muted">独立根拠なし</div>';
-  return `<details class="vps-pre-evidence"><summary>根拠 ${Number(row.evidenceFamilyCount)||0}系統（該当${Number(row.evidenceMatchedCount)||0}件）</summary>${evidence.map(item=>`<span><b>${esc(item.label||item.familyKey||'根拠')}</b><br>信頼 ${Math.round(Number(item.confidence)||0)} / 母数 ${Number.isFinite(Number(item.support))?Math.round(Number(item.support)):'—'} / lift ${fmtRaw(item.lift,3)} / weight ${fmtRaw(item.weight,3)}</span>`).join('')}</details>`;
+  if(!evidence.length)return '<div class="vps-audit-muted">別々の傾向として確認できた根拠なし</div>';
+  return `<details class="vps-pre-evidence"><summary>根拠 ${Number(row.evidenceFamilyCount)||0}系統（該当${Number(row.evidenceMatchedCount)||0}件）</summary>${evidence.map(item=>`<span><b>${esc(item.label||item.familyKey||'根拠')}</b><br>信頼 ${Math.round(Number(item.confidence)||0)} / 対象数 ${Number.isFinite(Number(item.support))?Math.round(Number(item.support)):'—'} / 比較倍率（lift） ${fmtRaw(item.lift,3)} / 重み ${fmtRaw(item.weight,3)}</span>`).join('')}</details>`;
 }
 function renderPreAudit(storeRead){
   const rankings=Array.isArray(storeRead?.rankings)?storeRead.rankings:[];
-  return `<div class="vps-pre-audit-note">狙い指数・根拠信頼は説明用の0〜100表示。PREの生score・順位計算自体は変更していません。</div>${rankings.slice(0,20).map(row=>`<div class="vps-pre-audit-row"><span class="rank">${Number(row.rank)||'—'}</span><div class="vps-pre-audit-main"><b>${esc(row.tableNo||row.machineKey)}番 ${esc(row.machineName||'')}</b><small>狙い ${Math.round(Number(row.aimScore)||0)} / 根拠信頼 ${Math.round(Number(row.evidenceConfidence)||0)}% / 独立 ${Number(row.evidenceFamilyCount)||0}系統</small>${evidenceHtml(row)}</div><div class="vps-pre-audit-score"><b>${Math.round(Number(row.aimScore)||0)}</b><small>raw ${fmtRaw(row.score,3)}</small></div></div>`).join('')}`;
+  return `<div class="vps-pre-audit-note">狙い指数と根拠の信頼度は0〜100の指標です。設定4以上の確率や予測の的中率ではありません。</div>${rankings.slice(0,20).map(row=>`<div class="vps-pre-audit-row"><span class="rank">${Number(row.rank)||'—'}</span><div class="vps-pre-audit-main"><b>${esc(row.tableNo||row.machineKey)}番 ${esc(row.machineName||'')}</b><small>狙い ${Math.round(Number(row.aimScore)||0)} / 根拠の信頼度 ${Math.round(Number(row.evidenceConfidence)||0)}/100 / 独立 ${Number(row.evidenceFamilyCount)||0}系統</small>${evidenceHtml(row)}</div><div class="vps-pre-audit-score"><b>${Math.round(Number(row.aimScore)||0)}</b><small>計算上の点数 ${fmtRaw(row.score,3)}</small></div></div>`).join('')}`;
 }
 async function loadPre(shop,targetDate){
   const key=`${shop}|${targetDate}`;if(preBusy||preKey===key&&preData)return;
@@ -199,10 +199,10 @@ function reconcilePre(){
   const shop=activeShop(),targetDate=String(screen.querySelector('[data-plan-date]')?.value||'').trim(),key=`${shop}|${targetDate}`;
   if(!shop||!targetDate)return;if(preKey!==key||(!preData&&!preBusy&&!preError))void loadPre(shop,targetDate);
   const list=plan.querySelector('.vps-pre-list');if(!list)return;
-  if(preBusy){if(!list.querySelector('[data-vps-audit-loading]'))list.insertAdjacentHTML('afterbegin','<div class="vps-audit-muted" data-vps-audit-loading>根拠監査データを取得中…</div>');return}
+  if(preBusy){if(!list.querySelector('[data-vps-audit-loading]'))list.insertAdjacentHTML('afterbegin','<div class="vps-audit-muted" data-vps-audit-loading>予測の根拠を読み込み中…</div>');return}
   const storeRead=preData;if(!storeRead||storeRead.targetDate!==targetDate)return;
   const hasAudit=Array.isArray(storeRead.rankings)&&storeRead.rankings.some(row=>Number.isFinite(Number(row.aimScore)));
-  if(!hasAudit){if(!list.querySelector('[data-vps-audit-pending]'))list.insertAdjacentHTML('afterbegin','<div class="vps-pre-audit-note" data-vps-audit-pending>この固定PRE予測は旧スナップショットです。次回PRE更新時から根拠・信頼度を完全表示します。</div>');return}
+  if(!hasAudit){if(!list.querySelector('[data-vps-audit-pending]'))list.insertAdjacentHTML('afterbegin','<div class="vps-pre-audit-note" data-vps-audit-pending>この予測は以前の形式で保存されています。次回の予測から根拠と信頼度を表示します。</div>');return}
   if(list.dataset.vpsAuditKey===key)return;list.innerHTML=renderPreAudit(storeRead);list.dataset.vpsAuditKey=key;
 }
 

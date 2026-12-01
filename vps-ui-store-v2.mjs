@@ -47,7 +47,7 @@ function card(title,meta,body,action,label){return `<section class="sv2-card"><d
 function overview(screen,shop,o){
  const d=latestSummary(shop,o),s=collectorStatus(o),r=app.state.trendResult;
  const t=r?.shop===shop&&Array.isArray(r.rows)?r.rows.slice(0,3):null;
- const daily=d.rows.length?`<div class="sv2-mini-grid"><div><small>総差枚${d.known.length<d.rows.length?'（確認分）':''}</small><b>${d.known.length?diff(d.total):'—'}</b></div><div><small>平均G</small><b>${Number.isFinite(d.avg)?num(d.avg)+'G':'—'}</b></div><div><small>勝率${d.known.length<d.rows.length?'（確認分）':''}</small><b>${d.known.length?(100*d.win/d.known.length).toFixed(1)+'%':'—'}</b></div></div><p class="sv2-note">差枚観測 ${d.known.length}/${d.rows.length}台。欠損は集計に含めません。</p>`:'<p class="sv2-note">まだ表示できる台データがありません。</p>';
+ const daily=d.rows.length?`<div class="sv2-mini-grid"><div><small>総差枚${d.known.length<d.rows.length?'（確認分）':''}</small><b>${d.known.length?diff(d.total):'—'}</b></div><div><small>平均G</small><b>${Number.isFinite(d.avg)?num(d.avg)+'G':'—'}</b></div><div><small>勝率${d.known.length<d.rows.length?'（確認分）':''}</small><b>${d.known.length?(100*d.win/d.known.length).toFixed(1)+'%':'—'}</b></div></div><p class="sv2-note">差枚を確認できた台：${d.known.length}/${d.rows.length}台。差枚が不明な台は集計から除いています。</p>`:'<p class="sv2-note">まだ表示できる台データがありません。</p>';
  const trend=t?.length?t.map((row,i)=>`<div class="sv2-overview-row"><span class="sv2-rank">${i+1}</span><div><b>${esc(row.tableNo)}番 · ${esc(row.machineName)}</b><small>観測 ${num(row.days)}日</small></div><strong>${Number.isFinite(Number(row.avgES))?Number(row.avgES).toFixed(2):'—'}</strong></div>`).join(''):'<p class="sv2-note">この店舗で計算済みの傾向はありません。傾向タブから必要時に計算できます。</p>';
  const p=app.state.planResult,ready=p&&(p.shop===shop||p.store===shop)&&p.available&&!p.error;
  const plan=ready?`<div class="sv2-mini-grid"><div><small>店舗スコア</small><b>${num(p.score)}</b></div><div><small>候補</small><b>${(p.candidates||[]).length}台</b></div><div><small>判定</small><b>${p.go?'候補あり':'慎重'}</b></div></div>`:'<p class="sv2-note">予測は未計算。必要時に予測エンジンを実行します。</p>';
@@ -104,7 +104,7 @@ function loadVerification(screen,shop,{force=false}={}){
   const cached=verificationReader.peek(shop);
   if(cached){node.innerHTML=renderVerificationResults(cached,mode);return}
  }
- node.innerHTML='<div class="sv2-verify-message"><b>VPSの保存済み結果を読み込み中…</b><span>端末内で予測や再計算は実行しません。</span></div>';
+ node.innerHTML='<div class="sv2-verify-message"><b>保存済みの結果を読み込み中…</b><span>端末内で予測や再計算は実行しません。</span></div>';
  void verificationReader.read(shop,{force}).then(comparison=>{
   if(id!==verificationSequence||!screen.isConnected||app?.state?.activeStore!==shop||verificationMode()!==mode)return;
   node.innerHTML=renderVerificationResults(comparison,mode);
@@ -117,7 +117,7 @@ function verificationScreen(screen,shop,o){
  screen.dataset.sv2Attached='1';screen.classList.add('sv2-workspace','sv2-verify');
  const mode=verificationMode();
  screen.innerHTML=header(shop,'verify',o)+subnav('verify')+
-  '<div class="sv2-section-title"><b>'+(mode==='live'?'予測の答え合わせ':'過去の朝を検証')+'</b><small>VPS保存済みデータ</small></div>'+
+  '<div class="sv2-section-title"><b>'+(mode==='live'?'予測の答え合わせ':'過去の朝を検証')+'</b><small>保存済み店舗データ</small></div>'+
   '<div class="sv2-verify-toolbar"><span>自動で蓄積した予測・採点を表示</span><button type="button" data-sv2-verify-refresh>再取得 ↻</button></div>'+
   '<div data-sv2-verification-content aria-live="polite"></div>';
  loadVerification(screen,shop);
