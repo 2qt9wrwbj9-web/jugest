@@ -1,0 +1,7 @@
+(node:205852) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"width": 667, "height": 375, "single": true, "rotationPreservesResult": true, "parallel": true, "compare": true, "matrix": true, "navigation": true, "pageErrors": [], "blocked": []}
+{"width": 812, "height": 375, "single": true, "rotationPreservesResult": true, "parallel": true, "compare": true, "matrix": true, "navigation": true, "pageErrors": [], "blocked": []}
+{"width": 844, "height": 390, "single": true, "rotationPreservesResult": true, "parallel": true, "compare": true, "matrix": true, "navigation": true, "pageErrors": [], "blocked": []}
+{"width": 915, "height": 412, "single": true, "rotationPreservesResult": true, "parallel": true, "compare": true, "matrix": true, "navigation": true, "pageErrors": [], "blocked": []}
+{"width": 932, "height": 430, "single": true, "rotationPreservesResult": true, "parallel": true, "compare": true, "matrix": true, "navigation": true, "pageErrors": [], "blocked": []}

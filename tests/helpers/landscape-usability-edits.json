@@ -1,0 +1,18 @@
+{
+  "app-v510.css": [
+    {
+      "line": 1224,
+      "lines": 187,
+      "sha256": "510f7aafd141a5562b63b1548d9b495eccbe9120d0f15bc254e03243d1692c5a",
+      "prior": ""
+    }
+  ],
+  "group-judge-view.js": [
+    {
+      "line": 111,
+      "lines": 1,
+      "sha256": "1715e5f5e45fb2513f2ce3d156fe8999a91618dc031182242d23e6e7ed12a34b",
+      "prior": ""
+    }
+  ]
+}

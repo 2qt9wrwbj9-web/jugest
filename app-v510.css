@@ -1221,3 +1221,190 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
  .observed-parallel-output .observed-group-evidence{grid-template-columns:repeat(2,minmax(0,1fr))}
  .observed-group-report>.observed-group-totals{order:-1}
 }
+
+/* BEGIN landscape usability v3: task-first layout, no data or engine changes. */
+.landscape-group-overview{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:568px) and (max-width:999px) and (any-pointer:coarse){
+ /* Shared navigation and focus: preserve native scrolling for keyboard and large content. */
+ .view{scroll-padding-bottom:55px}
+ .workspace :is(input,select,textarea):focus{scroll-margin-block:12px}
+ .workspace .live-tabs button,:host .sv2-workspace .sv2-tabs button{min-height:44px}
+ .judge-compact .live-compact-heading .back-row{min-width:44px;min-height:44px}
+ /* Give the matrix the entire width; supplemental totals and machine data follow it. */
+ :host .sv2-data:has(>.vps-audit-summary){height:auto;grid-template-rows:46px 44px auto;align-items:start}
+ :host .sv2-data:has(>.vps-audit-summary)>.vps-audit-summary{height:auto;min-height:0;max-height:none;overflow:visible;display:grid;grid-template-columns:minmax(150px,.43fr) minmax(0,1fr);grid-template-rows:auto auto auto auto auto auto auto;gap:4px 8px;align-items:start;margin:0}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-head{grid-column:1;grid-row:1;align-self:center;min-height:44px;gap:5px}
+ :host .sv2-data .vps-matrix-head>div{min-width:0}
+ :host .sv2-data .vps-matrix-head>div b{font-size:11px;line-height:1.2}
+ :host .sv2-data .vps-matrix-head>div small{font-size:9px;line-height:1.3}
+ :host .sv2-data .vps-matrix-head select{min-height:44px}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-tools{grid-column:2;grid-row:1;align-self:center;margin:0}
+ :host .sv2-data .vps-matrix-tools.sv2-tools-unified{grid-template-columns:minmax(85px,1fr) auto auto}
+ :host .sv2-data .vps-matrix-tools :is(input,select,summary){min-height:44px}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-match-count{grid-column:1/-1;grid-row:2;position:static;margin:0;align-self:start}
+ :host .sv2-data .vps-audit-summary>.vps-setting-legend{grid-column:1/-1;grid-row:3;margin:0;align-self:start}
+ :host .sv2-workspace.sv2-data .vps-audit-summary>.vps-matrix-wrap{grid-column:1/-1;grid-row:4;align-self:start;margin:0;height:max(145px,calc(var(--desk-body) - 140px));min-height:145px;max-height:none;overflow:auto}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-search-empty{grid-column:1/-1;grid-row:5;margin:0}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:first-child{display:block;grid-column:1/-1;grid-row:6;margin:5px 0 0;font-size:12px}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:first-child::after{content:" · 下の集計・機種別データ";color:var(--muted);font-size:10px;font-weight:400}
+ :host .sv2-workspace.sv2-data .vps-audit-summary>.vps-audit-kpis{grid-column:1/-1;grid-row:7;grid-template-columns:repeat(5,minmax(0,1fr))!important;height:auto;max-height:none;overflow:visible;margin:0!important}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:not(:first-child){grid-column:1/-1;grid-row:8;margin:6px 0 0}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machines{grid-column:1/-1;grid-row:9;margin:0;height:auto;min-height:0;max-height:none;overflow:visible}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-floating{grid-column:auto;grid-row:auto}
+ /* Live counting: the three evidence families are simultaneously reachable.
+    Scroll each family, not the whole counter area. */
+ .judge-compact:not(:has(.judge-context-details[open])){height:var(--desk-body);grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);grid-template-rows:44px 44px 58px minmax(104px,1fr) 44px;gap:4px 8px;align-items:stretch}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details{grid-column:1;grid-row:2;margin:0;min-width:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details>summary{min-height:44px;padding:5px 7px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details>summary b{max-width:55%}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g{grid-column:1;grid-row:3;margin:0;padding:5px 8px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result{grid-column:2;grid-row:2/4;max-height:100%;overflow:auto;align-self:stretch;padding:6px 8px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result .judge-result-top strong{font-size:26px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-counter-groups{grid-column:1/-1;grid-row:4;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;height:100%;min-height:0;max-height:none;overflow:hidden;align-items:stretch}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups>.metric-group{grid-column:auto!important;min-width:0;height:100%;overflow:auto;overscroll-behavior:contain;align-content:start;border:1px solid var(--line);border-radius:9px;padding:3px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-group>.section-label{position:sticky;top:0;background:var(--bg);z-index:1;padding:3px 4px;margin:0;font-size:11px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-group .metric-grid{grid-template-columns:minmax(0,1fr);gap:4px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-card{padding:4px 5px;border-radius:8px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control{grid-template-columns:44px minmax(0,1fr) 44px;gap:4px;margin-top:2px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control :is(button,input){height:44px;min-height:44px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.record-save-cta{grid-column:1/-1;grid-row:5;align-self:stretch;margin:0;min-height:44px}
+ .judge-compact:has(.judge-context-details[open])>.judge-counter-groups{height:auto;max-height:none;overflow:visible}
+ .judge-compact .judge-context :is(input,select){min-height:44px}
+ /* Record: simultaneous basic information and money entry, with full-width
+    sticky save/cancel and normal scrolling for notes and tag management. */
+ .record-editor-screen{grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:6px 9px;align-items:start}
+ .record-editor-screen>.info-card{grid-column:1;grid-row:2;margin:0;padding:7px}
+ .record-editor-screen>.record-edit-grid:first-of-type{grid-column:1;grid-row:3/5;grid-template-columns:repeat(2,minmax(0,1fr));align-self:start}
+ .record-editor-screen>.record-edit-grid:first-of-type label.full{grid-column:1/-1}
+ .record-editor-screen>.section-label:has(+.record-edit-grid){grid-column:2;grid-row:2;margin:0}
+ .record-editor-screen>.record-edit-grid:nth-of-type(2){grid-column:2;grid-row:3;grid-template-columns:repeat(3,minmax(0,1fr));align-self:start}
+ .record-editor-screen>.record-edit-grid:nth-of-type(2) label.full{grid-column:1/-1}
+ .record-editor-screen>.finance-preview{grid-column:2;grid-row:4;margin:0}
+ .record-editor-screen>.record-edit-grid :is(input,select){min-height:44px;padding:6px;min-width:0}
+ .record-editor-screen>.record-edit-grid label{min-width:0;gap:2px}
+ .record-editor-screen>.record-edit-grid small{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+ .record-editor-screen>.section-label:has(+.panel:not(.record-edit-grid)){grid-column:1;grid-row:5}
+ .record-editor-screen>.panel:not(.record-edit-grid){grid-column:1;grid-row:6}
+ .record-editor-screen>.record-memo{grid-column:2;grid-row:5/7}
+ .record-editor-screen>.record-memo textarea{min-height:88px}
+ .record-editor-screen>.record-editor-actions{grid-column:1/-1;grid-row:7;align-self:stretch;padding:4px 0;bottom:0;z-index:4;background:var(--bg)}
+ .record-editor-screen .record-tag-chips button,.record-editor-screen .record-tag-add button{min-height:44px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ /* Keep the primary action outside the scrollable single-machine form. */
+ .observed-page>.observed-card{overflow:visible;min-height:0}
+ .observed-card>.observed-fields{flex:1 1 auto;min-height:0;overflow:auto;align-content:start;padding:0 2px 2px;scroll-padding-block:8px}
+ .observed-card>.primary-btn{flex:0 0 44px;min-height:44px;margin:4px 0 0}
+ .observed-card>.observed-error{flex-shrink:0}
+ .observed-card:has([aria-invalid]){overflow:auto}
+ .observed-card:has([aria-invalid])>.observed-fields{flex:0 0 auto;overflow:visible}
+ /* A usable comparison row instead of a portrait card inside a narrow window. */
+ .compare-screen{grid-template-columns:minmax(0,1.25fr) minmax(0,.85fr);grid-template-rows:44px 44px minmax(0,1fr) 44px;gap:4px 8px}
+ .compare-screen>h1{grid-column:1;grid-row:1}
+ .compare-screen>.live-tabs{grid-column:2;grid-row:1;margin:0}
+ .compare-screen>.back-row{grid-column:1;grid-row:1;justify-self:end;align-self:center;margin:0;min-height:44px}
+ .compare-screen>.compare-toolbar{grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px}
+ .compare-screen>.compare-toolbar label{display:flex;align-items:center;gap:5px;min-width:0}
+ .compare-screen>.compare-toolbar label small{flex-shrink:0}
+ .compare-screen>.compare-toolbar select{min-width:0;width:100%}
+ .compare-screen>.compare-toolbar button{min-height:44px;padding:0 8px;white-space:nowrap}
+ .compare-screen>.compare-list{grid-column:1;grid-row:3;display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow:auto;min-height:0}
+ .compare-screen .compare-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;padding:6px;flex:0 0 auto}
+ .compare-row>.compare-row-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;min-height:44px;margin:0}
+ .compare-row>.compare-row-head button{min-width:44px;min-height:44px}
+ .compare-row>input[data-field="label"]{grid-column:span 2;margin:0}
+ .compare-row>[data-compare-machine],.compare-row>[data-compare-style]{grid-column:span 1;margin:0}
+ .compare-row>.compare-inputs{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0}
+ .compare-row>.compare-inputs label span{font-size:10px;line-height:1.3;min-height:2.6em}
+ .compare-row :is(input,select){min-height:44px;padding-inline:5px;min-width:0}
+ .compare-row>.compare-status{grid-column:1/-1;margin:0}
+ .compare-screen>.compare-actions{grid-column:1;grid-row:4;grid-template-columns:1fr;margin:0}
+ .compare-screen>.compare-actions>[data-compare-add]{display:none}
+ .compare-screen>.ranking-panel{grid-column:2;grid-row:2/5;height:100%;min-height:0;margin:0;overflow:auto;padding:8px}
+ .compare-screen .ranking-head{position:sticky;top:0;z-index:1;background:var(--surface);padding-bottom:4px}
+ .compare-screen .ranking-head>div{display:flex;flex-wrap:wrap;gap:3px}
+ .compare-screen .ranking-head button{min-height:44px;flex:1;padding-inline:6px}
+ /* Show the three relative-evidence results together, retain complete reports
+    and warnings below. No additional judgement calculation is introduced. */
+ .observed-parallel-layout{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:8px}
+ .observed-parallel-output .landscape-group-overview{display:block;order:-2;margin:2px 0 7px}
+ .landscape-group-overview h3{font-size:12px;margin:0 0 4px}
+ .landscape-group-overview table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:11px;line-height:1.35;text-align:left}
+ .landscape-group-overview th,.landscape-group-overview td{padding:5px 4px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+ .landscape-group-overview th:first-child{width:21%;color:var(--ink)}
+ .landscape-group-overview th{color:var(--muted);font-weight:650}
+ .landscape-group-overview td{color:var(--ink);font-variant-numeric:tabular-nums}
+ .landscape-group-overview th small{display:block;color:var(--error);font-size:10px}
+ .landscape-group-overview .observed-help{font-size:10px;margin:5px 0}
+ .observed-group-report>.observed-group-hypotheses{order:0}
+ .observed-group-report>.observed-group-totals{order:-1}
+ .observed-group-report>.observed-group-diff{order:-1}
+ .observed-parallel-inputs>.observed-parallel-editor{flex:1 1 auto;min-height:80px}
+ .observed-parallel-inputs>.observed-group-toggle{padding:5px;margin:3px 0}
+}
+/* END landscape usability v3 */
+/* Second visual pass: align the date and matrix controls in one toolbar. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap){grid-template-columns:minmax(116px,.26fr) minmax(144px,.35fr) minmax(0,1fr);grid-template-rows:46px auto auto auto auto auto auto auto auto;gap:4px 6px;align-items:start}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.sv2-header{grid-column:1/3;grid-row:1}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.sv2-tabs{grid-column:3;grid-row:1}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.data-toolbar{grid-column:1;grid-row:2;min-width:0;min-height:44px;align-self:center;justify-content:space-between;gap:3px;margin:0}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.data-toolbar .sv2-data-title{display:none}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.data-toolbar label{min-width:0}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.data-toolbar select{width:100%;min-width:0;padding:5px}
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap)>.vps-audit-summary{display:contents}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-head{grid-column:2;grid-row:2;display:flex;gap:3px;min-width:0}
+ :host .sv2-data .vps-matrix-head>div{flex:1;overflow-wrap:anywhere}
+ :host .sv2-data .vps-matrix-head label{min-width:0;flex:none}
+ :host .sv2-data .vps-matrix-head select{padding:5px;min-width:56px}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-tools{grid-column:3;grid-row:2}
+ :host .sv2-data .vps-matrix-tools.sv2-tools-unified{grid-template-columns:minmax(58px,1fr) auto auto;gap:3px}
+ :host .sv2-data .vps-matrix-tools input{min-width:0;padding-inline:5px}
+ :host .sv2-data .vps-matrix-tools select{min-width:0;padding-inline:4px}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-match-count{grid-column:1/-1;grid-row:3}
+ :host .sv2-data .vps-audit-summary>.vps-setting-legend{grid-column:1/-1;grid-row:4}
+ :host .sv2-workspace.sv2-data .vps-audit-summary>.vps-matrix-wrap{grid-column:1/-1;grid-row:5;height:max(145px,calc(var(--desk-body) - 116px));min-height:145px}
+ :host .sv2-data .vps-audit-summary>.vps-matrix-search-empty{grid-column:1/-1;grid-row:6}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:first-child{grid-column:1/-1;grid-row:7}
+ :host .sv2-data .vps-audit-summary>.vps-audit-kpis{grid-column:1/-1;grid-row:8}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:not(:first-child){grid-column:1/-1;grid-row:9}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machines{grid-column:1/-1;grid-row:10}
+ .compare-screen .compare-row{grid-template-columns:minmax(66px,.75fr) minmax(0,1.15fr) minmax(0,1fr) minmax(0,1fr)}
+ .compare-row>.compare-row-head{grid-column:1;grid-row:1;gap:2px}
+ .compare-row>.compare-row-head b{font-size:11px;white-space:nowrap}
+ .compare-row>.compare-row-head button{padding:0 2px;font-size:11px}
+ .compare-row>input[data-field="label"]{grid-column:2;grid-row:1}
+ .compare-row>[data-compare-machine]{grid-column:3;grid-row:1}
+ .compare-row>[data-compare-style]{grid-column:4;grid-row:1}
+ .compare-row>.compare-inputs{grid-row:2}
+ .compare-row>.compare-status{grid-row:3}
+ .compare-row>.compare-inputs label span{min-height:0}
+ .landscape-group-overview th:first-child{width:16%}
+ .landscape-group-overview td,.landscape-group-overview th{padding:4px 3px}
+ .landscape-group-overview table{font-size:11px;line-height:1.3}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap){grid-template-columns:minmax(105px,.25fr) minmax(136px,.34fr) minmax(0,1fr)}
+ :host .sv2-data .vps-matrix-head>div b{font-size:10px;white-space:normal}
+ :host .sv2-data .vps-matrix-head>div small{font-size:9px}
+ :host .sv2-data .vps-matrix-head>div{min-width:56px}
+ .compare-row>.compare-inputs label span{min-height:2.6em}
+ .compare-row>.compare-row-head{flex-wrap:wrap;align-content:center}
+ .observed-parallel-output .observed-group-report{padding:7px}
+ .observed-parallel-output .observed-group-report>h2{font-size:14px}
+ .observed-parallel-output .observed-group-report>.observed-help{font-size:10px;line-height:1.35}
+ .landscape-group-overview table{font-size:10px}
+ .observed-card .observed-fields label>span{white-space:normal;min-height:0}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ :host .sv2-data:has(>.vps-audit-summary .vps-matrix-wrap){grid-template-columns:minmax(132px,.26fr) minmax(170px,.35fr) minmax(0,1fr)}
+ :host .sv2-workspace.store-data-screen .data-toolbar select{font-size:14px;min-width:91px;max-width:none;width:91px;padding:4px 22px 4px 8px;height:44px;min-height:44px}
+ :host .sv2-workspace.store-data-screen .data-toolbar label{min-width:91px}
+ :host .sv2-workspace.store-data-screen .vps-matrix-head>div>b{white-space:normal;overflow-wrap:anywhere;line-height:1.3}
+ :host .sv2-workspace.store-data-screen .vps-matrix-head>div>small{white-space:normal;line-height:1.2}
+ :host .sv2-workspace.store-data-screen .vps-matrix-head .vps-matrix-period select{font-size:12px;min-height:44px;padding-inline:5px 19px;min-width:68px}
+ :host .sv2-workspace.store-data-screen .sv2-tools-unified .vps-matrix-search input{min-height:44px;height:44px;font-size:16px}
+ :host .sv2-workspace.store-data-screen .sv2-tools-unified .vps-matrix-density select{min-height:44px;height:44px;font-size:12px}
+ :host .sv2-workspace.store-data-screen .sv2-store-select{font-size:18px}
+ :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:first-child{scroll-margin-top:58px}
+}

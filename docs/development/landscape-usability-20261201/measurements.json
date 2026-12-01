@@ -1,0 +1,325 @@
+{
+  "before": [
+    {
+      "width": 874,
+      "screen": "live-judge",
+      "visible": 19,
+      "controls": 43,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "judge-counter-groups",
+          "h": 162,
+          "content": 754
+        }
+      ],
+      "probes": [
+        {
+          "c": "judge-counter-groups",
+          "h": 162,
+          "content": 754,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 874,
+      "screen": "live-compare",
+      "visible": 14,
+      "controls": 20,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "compare-list",
+          "h": 123,
+          "content": 377
+        }
+      ],
+      "probes": [
+        {
+          "c": "panel ranking-panel",
+          "h": 239,
+          "content": 239,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 874,
+      "screen": "store-data",
+      "visible": 24,
+      "controls": 1457,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "vps-audit-kpis",
+          "h": 88,
+          "content": 144
+        },
+        {
+          "c": "vps-matrix-wrap ",
+          "h": 95,
+          "content": 2124
+        },
+        {
+          "c": "sv2-machine-table-scroll",
+          "h": 111,
+          "content": 169
+        }
+      ],
+      "probes": [
+        {
+          "c": "vps-audit-kpis",
+          "h": 88,
+          "content": 144,
+          "visible": 100
+        },
+        {
+          "c": "vps-matrix-wrap ",
+          "h": 95,
+          "content": 2124,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 874,
+      "screen": "single-result",
+      "visible": 10,
+      "controls": 11,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "",
+          "h": 287,
+          "content": 625
+        }
+      ],
+      "probes": []
+    },
+    {
+      "width": 874,
+      "screen": "group-result",
+      "visible": 13,
+      "controls": 68,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "observed-parallel-editor",
+          "h": 136,
+          "content": 803
+        },
+        {
+          "c": "observed-parallel-output",
+          "h": 287,
+          "content": 1929
+        }
+      ],
+      "probes": [
+        {
+          "c": "observed-parallel-editor",
+          "h": 136,
+          "content": 803,
+          "visible": 100
+        },
+        {
+          "c": "observed-parallel-output",
+          "h": 287,
+          "content": 1929,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 874,
+      "screen": "record-editor",
+      "visible": 8,
+      "controls": 43,
+      "viewScroll": 607,
+      "scroll": [],
+      "probes": []
+    },
+    {
+      "width": 667,
+      "screen": "live-judge",
+      "visible": 19,
+      "controls": 43,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "judge-counter-groups",
+          "h": 135,
+          "content": 754
+        }
+      ],
+      "probes": [
+        {
+          "c": "judge-counter-groups",
+          "h": 135,
+          "content": 754,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 667,
+      "screen": "live-compare",
+      "visible": 14,
+      "controls": 20,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "compare-list",
+          "h": 96,
+          "content": 398
+        }
+      ],
+      "probes": [
+        {
+          "c": "panel ranking-panel",
+          "h": 212,
+          "content": 212,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 667,
+      "screen": "store-data",
+      "visible": 15,
+      "controls": 1457,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "vps-audit-kpis",
+          "h": 88,
+          "content": 144
+        },
+        {
+          "c": "vps-matrix-wrap ",
+          "h": 68,
+          "content": 2124
+        },
+        {
+          "c": "sv2-machine-table-scroll",
+          "h": 84,
+          "content": 169
+        }
+      ],
+      "probes": [
+        {
+          "c": "vps-audit-kpis",
+          "h": 88,
+          "content": 144,
+          "visible": 100
+        },
+        {
+          "c": "vps-matrix-wrap ",
+          "h": 68,
+          "content": 2124,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 667,
+      "screen": "single-result",
+      "visible": 9,
+      "controls": 11,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "",
+          "h": 260,
+          "content": 658
+        },
+        {
+          "c": "panel observed-card",
+          "h": 258,
+          "content": 287
+        }
+      ],
+      "probes": []
+    },
+    {
+      "width": 667,
+      "screen": "group-result",
+      "visible": 9,
+      "controls": 68,
+      "viewScroll": 0,
+      "scroll": [
+        {
+          "c": "observed-parallel-editor",
+          "h": 109,
+          "content": 803
+        },
+        {
+          "c": "observed-parallel-output",
+          "h": 260,
+          "content": 2001
+        }
+      ],
+      "probes": [
+        {
+          "c": "observed-parallel-editor",
+          "h": 109,
+          "content": 803,
+          "visible": 100
+        },
+        {
+          "c": "observed-parallel-output",
+          "h": 260,
+          "content": 2001,
+          "visible": 100
+        }
+      ]
+    },
+    {
+      "width": 667,
+      "screen": "record-editor",
+      "visible": 8,
+      "controls": 43,
+      "viewScroll": 634,
+      "scroll": [],
+      "probes": []
+    }
+  ],
+  "afterTaskTests": [
+    {
+      "width": 667,
+      "height": 375,
+      "matrixVisibleHeight": 187,
+      "singlePrimary": true,
+      "allThreeGroupRows": true,
+      "threeCounterFamilies": true,
+      "compareInputs": true,
+      "financeAndSave": true,
+      "matrixFiltersAndDetails": true,
+      "errors": []
+    },
+    {
+      "width": 874,
+      "height": 402,
+      "matrixVisibleHeight": 214,
+      "singlePrimary": true,
+      "allThreeGroupRows": true,
+      "threeCounterFamilies": true,
+      "compareInputs": true,
+      "financeAndSave": true,
+      "matrixFiltersAndDetails": true,
+      "errors": []
+    },
+    {
+      "width": 932,
+      "height": 430,
+      "matrixVisibleHeight": 242,
+      "singlePrimary": true,
+      "allThreeGroupRows": true,
+      "threeCounterFamilies": true,
+      "compareInputs": true,
+      "financeAndSave": true,
+      "matrixFiltersAndDetails": true,
+      "errors": []
+    }
+  ]
+}
