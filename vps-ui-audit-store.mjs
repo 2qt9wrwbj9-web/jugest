@@ -197,8 +197,16 @@ async function loadPre(shop,targetDate){
 function reconcilePre(){
   const plan=root?.querySelector('[data-vps-pre-plan]'),screen=plan?.closest?.('.workspace');if(!plan||!screen)return;
   const shop=activeShop(),targetDate=String(screen.querySelector('[data-plan-date]')?.value||'').trim(),key=`${shop}|${targetDate}`;
-  if(!shop||!targetDate)return;if(preKey!==key||(!preData&&!preBusy&&!preError))void loadPre(shop,targetDate);
+  if(!shop||!targetDate)return;
   const list=plan.querySelector('.vps-pre-list');if(!list)return;
+  // Use the same immutable response as the primary card; don't issue a second request
+  // while the primary card is loading or render evidence from a different response.
+  const shared=plan._preStoreRead;
+  if(!shared){if(preKey!==key||(!preData&&!preBusy&&!preError))void loadPre(shop,targetDate)}
+  if(shared){const hasAudit=Array.isArray(shared.rankings)&&shared.rankings.some(row=>Number.isFinite(Number(row.aimScore)));
+    if(hasAudit){if(list._preAuditSource!==shared){list.innerHTML=renderPreAudit(shared);list._preAuditSource=shared}return}
+    if(!list.querySelector('[data-vps-audit-pending]'))list.insertAdjacentHTML('afterbegin','<div class="vps-pre-audit-note" data-vps-audit-pending>この予測は以前の形式で保存されています。次回の予測から根拠と信頼度を表示します。</div>');return
+  }
   if(preBusy){if(!list.querySelector('[data-vps-audit-loading]'))list.insertAdjacentHTML('afterbegin','<div class="vps-audit-muted" data-vps-audit-loading>予測の根拠を読み込み中…</div>');return}
   const storeRead=preData;if(!storeRead||storeRead.targetDate!==targetDate)return;
   const hasAudit=Array.isArray(storeRead.rankings)&&storeRead.rankings.some(row=>Number.isFinite(Number(row.aimScore)));

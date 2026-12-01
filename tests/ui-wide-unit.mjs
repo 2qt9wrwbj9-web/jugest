@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {numericKey,groupTotals,draftError} from '../vps-ui-wide.mjs';
+assert.equal(numericKey('720','5',{fresh:true}),'5');
+assert.equal(numericKey('740','sign',{signed:true}),'-740');
+assert.equal(numericKey('12','.000',{decimal:true}),'12');
+assert.equal(numericKey('12','.',{decimal:true}),'12.');
+assert.equal(numericKey('12.','.',{decimal:true}),'12.');
+assert.equal(numericKey('100','back'),'10');
+assert.equal(numericKey('100','00'),'10000');
+assert.equal(numericKey('0','sign',{signed:false}),'0');
+const a=groupTotals([{result:{ok:true,input:{games:1000,bb:4,rb:4,diff:300}}},{result:{ok:true,input:{games:2000,bb:4,rb:5,diff:null}}}]);
+assert.equal(a.g,3000);assert.equal(a.diffGames,1000);assert.equal(a.diffCount,1);assert.ok(Math.abs(a.rate-110)<1e-9);
+assert.equal(groupTotals([]).rate,null);
+console.log('UI wide unit PASS');
+
+assert.ok(draftError('-', {signed:true}));
+assert.ok(draftError('2.5', {decimal:false}));
+assert.ok(draftError('-1', {signed:false}));
+assert.ok(draftError('1', {min:'2'}));
+assert.ok(draftError('11', {max:'10'}));
+assert.ok(draftError('1.2', {decimal:true,step:'0.5'}));
+assert.equal(draftError('0012',{}),'');
+assert.equal(draftError('-1.5',{decimal:true,signed:true,step:'0.5'}),'');
+assert.equal(draftError('',{}),'');
+console.log('draft validation PASS');

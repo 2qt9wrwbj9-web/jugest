@@ -1,4 +1,5 @@
 // Store UI v2 for slot stores. Keeps JUGEST engines, persistence and event handlers unchanged.
+import "./vps-ui-wide.mjs";
 import {createVerificationReader,renderVerificationResults,errorMessage} from './vps-ui-store-verify.mjs';
 import {computeVpsTrend,selectTrendDates} from './vps-ui-remote-trend.mjs';
 let app=null,root=null,observer=null,pending=false;

@@ -157,32 +157,41 @@ function shouldInterceptPlanRun(workspace){return currentPlanMode(workspace)==='
 function restorePlanButton(){
   const currentButton=currentPlanButton();
   if(currentButton?.hasAttribute('data-vps-pre-busy')){
-    currentButton.removeAttribute('data-vps-pre-busy');
-    currentButton.disabled=false;
-    currentButton.textContent='作戦を計算';
+    currentButton.removeAttribute('data-vps-pre-busy');currentButton.removeAttribute('aria-busy');
+    currentButton.disabled=!!app?.state?.planLoading;
+    currentButton.textContent=app?.state?.planLoading?'計算中…':'作戦を計算';
   }
   return currentButton;
 }
-function requestStillCurrent(shop,targetDate){return activeShop()===shop&&currentPlanTargetDate()===targetDate}
-
+function requestStillCurrent(request){const button=currentPlanButton(),workspace=button?.closest('.workspace');return prePlanState===request&&activeShop()===request.shop&&currentPlanTargetDate()===request.targetDate&&app?.planKey?.()===request.key&&currentPlanMode(workspace)==='new'&&!!button}
+function replacePlanCard(workspace,controls,selector,html){
+  const previous=workspace.querySelector(selector);
+  if(!html){previous?.remove();return}
+  // The wide UI enhances the card in place. Compare its source, not its enhanced DOM.
+  if(previous?._preSourceHtml===html)return;
+  const host=document.createElement('div');host.innerHTML=html;const next=host.firstElementChild;
+  next._preSourceHtml=html;
+  if(previous)previous.replaceWith(next);else controls.insertAdjacentElement('afterend',next);
+}
 function ensurePrePlanUi(){
   const controls=root?.querySelector('.workspace.intelligence-screen .plan-controls');
   if(!controls)return;
   const workspace=controls.closest('.workspace');if(!workspace)return;
-  workspace.querySelector('[data-vps-pre-plan]')?.remove();workspace.querySelector('[data-vps-plan-fallback]')?.remove();workspace.removeAttribute('data-vps-pre-active');
-  const currentShop=activeShop(),targetDate=String(controls.querySelector('[data-plan-date]')?.value||'').trim();
-  if(prePlanState&&(prePlanState.shop!==currentShop||prePlanState.targetDate!==targetDate)){prePlanState=null;restorePlanButton()}
+  const currentShop=activeShop(),targetDate=String(controls.querySelector('[data-plan-date]')?.value||'').trim(),key=app?.planKey?.();
+  if(prePlanState&&(prePlanState.shop!==currentShop||prePlanState.targetDate!==targetDate||prePlanState.key!==key)){prePlanState=null;restorePlanButton()}
+  const remove=()=>{replacePlanCard(workspace,controls,'[data-vps-pre-plan]','');replacePlanCard(workspace,controls,'[data-vps-plan-fallback]','');workspace.removeAttribute('data-vps-pre-active')};
+  if(currentPlanMode(workspace)==='legacy')remove();
   if(currentPlanMode(workspace)==='legacy'){restorePlanButton();return}
   const button=controls.querySelector('[data-plan-run]');
-  if(prePlanState?.busy){if(button){button.setAttribute('data-vps-pre-busy','');button.textContent='取得中…'}workspace.setAttribute('data-vps-pre-active','');controls.insertAdjacentHTML('afterend',prePlanHtml(prePlanState));return}
-  restorePlanButton();
-  if(prePlanState?.engine==='pre_research'){
-    workspace.setAttribute('data-vps-pre-active','');controls.insertAdjacentHTML('afterend',prePlanHtml(prePlanState));return;
-  }
-  if(prePlanState?.mode==='fallback'){
-    const reason=prePlanState.reason?`PRE版: ${prePlanState.reason}`:'PRE版の対象予測を取得できませんでした。';
-    controls.insertAdjacentHTML('afterend',`<div class="vps-plan-fallback" data-vps-plan-fallback><b>現行版で表示中</b>${esc(reason)}</div>`);
-  }
+  const active=!!(prePlanState?.busy||prePlanState?.engine==='pre_research');
+  workspace.toggleAttribute('data-vps-pre-active',active);
+  if(prePlanState?.busy){if(button){button.setAttribute('data-vps-pre-busy','');if(button.textContent!=='取得中…')button.textContent='取得中…';button.setAttribute('aria-busy','true')}}
+  else restorePlanButton();
+  replacePlanCard(workspace,controls,'[data-vps-pre-plan]',active?prePlanHtml(prePlanState):'');
+  const card=workspace.querySelector('[data-vps-pre-plan]');if(card)card._preStoreRead=prePlanState?.storeRead||null;
+  const reason=prePlanState?.reason?`PRE版: ${prePlanState.reason}`:'PRE版の対象予測を取得できませんでした。';
+  const fallbackLabel=app?.state?.planLoading?'旧版の結果を取得中…':app?.state?.planResult?.error?'旧版の取得に失敗しました':app?.state?.planResult?.available?'現行版で表示中':'旧版の結果を表示できません';
+  replacePlanCard(workspace,controls,'[data-vps-plan-fallback]',prePlanState?.mode==='fallback'?`<div class="vps-plan-fallback" data-vps-plan-fallback role="status"><b>${esc(fallbackLabel)}</b>${esc(reason)}</div>`:'');
 }
 
 function installVpsLegacyPlanRunner(candidate){
@@ -211,7 +220,7 @@ function restoreVpsLegacyPlanRunner(candidate){
 function runExternalNewPlan(key){
   const launch=()=>{
     if(!app||app.state?.planMode!=='new'||app.planKey?.()!==key)return;
-    if(prePlanState?.shop===activeShop()&&prePlanState?.targetDate===currentPlanTargetDate()){schedule();return}
+    if(prePlanState?.shop===activeShop()&&prePlanState?.targetDate===currentPlanTargetDate()&&prePlanState?.key===key){schedule();return}
     const button=currentPlanButton();if(!button)return;
     app._planRequestedKey=key;void runPrePrimaryPlan(button);
   };
@@ -223,20 +232,21 @@ function runExternalNewPlan(key){
 async function runPrePrimaryPlan(button){
   const controls=button?.closest?.('.plan-controls'),shop=activeShop(),targetDate=String(controls?.querySelector('[data-plan-date]')?.value||'').trim();
   if(!controls||!shop||!targetDate)return false;
-  prePlanState={mode:'loading',busy:true,shop,targetDate};schedule();
+  const request={mode:'loading',busy:true,shop,targetDate,key:app?.planKey?.()};prePlanState=request;schedule();
+  const discard=()=>{if(prePlanState===request){prePlanState=null;restorePlanButton();schedule()}return true};
   let reason='';
   try{
     const payload=await getAnalyticsClient().getStoreRead(shop),storeRead=payload?.storeRead;
-    if(!requestStillCurrent(shop,targetDate)){prePlanState=null;restorePlanButton();schedule();return true}
+    if(!requestStillCurrent(request))return discard()
     if(storeRead?.status==='ready'&&storeRead.targetDate===targetDate&&Array.isArray(storeRead.rankings)&&storeRead.rankings.length){
-      restorePlanButton();prePlanState={engine:'pre_research',mode:'pre',busy:false,shop,targetDate,storeRead,updatedAt:payload?.updatedAt||null};schedule();return true;
+      restorePlanButton();prePlanState={engine:'pre_research',mode:'pre',busy:false,shop,targetDate,key:request.key,storeRead,updatedAt:payload?.updatedAt||null};schedule();return true;
     }
     if(!storeRead)reason='新版予測がまだ生成されていません。';
     else if(storeRead.targetDate!==targetDate)reason=`新版の対象日は ${storeRead.targetDate||'未生成'} です。`;
     else reason='新版予測の学習データが不足しています。';
   }catch(error){reason=String(error?.message||error||'新版予測を取得できませんでした。')}
-  if(!requestStillCurrent(shop,targetDate)){prePlanState=null;restorePlanButton();schedule();return true}
-  prePlanState={mode:'fallback',busy:false,shop,targetDate,reason};
+  if(!requestStillCurrent(request))return discard()
+  prePlanState={mode:'fallback',busy:false,shop,targetDate,key:request.key,reason};
   const currentButton=restorePlanButton();schedule();
   if(currentButton){planBypassOnce=true;currentButton.click()}
   return true;
@@ -260,8 +270,9 @@ function ensureAutoFetch(){
   const screen=root?.querySelector('.workspace.data-screen');if(!screen)return;const heading=screen.querySelector('h1');if(!heading||heading.textContent?.trim()!=='自動取得')return;
   const setup=screen.querySelector('.panel.sync-setup');if(setup){setup.classList.add('vps-auto-hidden');setup.dataset.vpsCollectorSetupHidden=''}
   let card=screen.querySelector('[data-vps-backfill-card]');
-  if(!card){const host=document.createElement('div');host.innerHTML=backfillCardHtml();card=host.firstElementChild;const anchor=setup||heading;anchor.insertAdjacentElement('afterend',card)}
-  else if(backfillBusy||backfillState){const host=document.createElement('div');host.innerHTML=backfillCardHtml();card.replaceWith(host.firstElementChild)}
+  const html=backfillCardHtml();if(card?._backfillSourceHtml===html)return;
+  const host=document.createElement('div');host.innerHTML=html;const next=host.firstElementChild;next._backfillSourceHtml=html;
+  if(card)card.replaceWith(next);else (setup||heading).insertAdjacentElement('afterend',next)
 }
 
 function reconcile(){if(!root)return;ensureStyle();ensureGear();renderSettings();ensureAutoFetch();ensurePrePlanUi();reconcileFailureChip()}
@@ -277,7 +288,7 @@ async function collectorAction(kind){
   finally{collectorBusy=false;renderSettings();schedule()}
 }
 
-async function copyKey(){const key=String(bridge()?.getCollectorKey?.()||'');if(!key)return;try{await globalThis.navigator?.clipboard?.writeText?.(key);collectorMessage='iPhoneキーをコピーしたよ'}catch{collectorMessage='コピーできなかったので、キーを長押ししてコピーしてね'}renderSettings()}
+async function copyKey(){const key=String(bridge()?.getCollectorKey?.()||'');if(!key)return;try{if(typeof globalThis.navigator?.clipboard?.writeText!=='function')throw new Error('clipboard unavailable');await globalThis.navigator.clipboard.writeText(key);collectorMessage='iPhoneキーをコピーしたよ'}catch{collectorMessage='コピーできなかったので、キーを長押ししてコピーしてね'}renderSettings()}
 
 function normalizeBackfillDays(days){
   if(!Array.isArray(days))return [];
@@ -301,6 +312,7 @@ async function startBackfill(){
 
 function onClick(event){
   const target=event.target?.closest?.('button,[data-vps-settings-gear]');if(!target)return;
+  if(target.matches('[data-plan-mode]')&&target.dataset.planMode==='legacy'&&prePlanState?.busy){prePlanState=null;restorePlanButton();schedule()}
   if(target.matches('[data-plan-run]')){
     if(planBypassOnce){planBypassOnce=false;return}
     const workspace=target.closest('.workspace.intelligence-screen');
@@ -330,7 +342,9 @@ function attach(candidate){
   app._runExternalNewPlan=key=>runExternalNewPlan(key);
   installVpsLegacyPlanRunner(app);
   root.addEventListener('click',onClick,true);
-  root.addEventListener('change',event=>{if(event.target?.matches?.('[data-live-wake-toggle]'))schedule()});
+  const invalidatePlan=event=>{if(event.target?.matches?.('[data-plan-date],[data-plan-lottery],[data-plan-queue]')){prePlanState=null;restorePlanButton();schedule()}};
+  root.addEventListener('input',invalidatePlan);
+  root.addEventListener('change',event=>{invalidatePlan(event);if(event.target?.matches?.('[data-live-wake-toggle]'))schedule()});
   const unsubscribe=bridge()?.subscribe?.(()=>{
     root?.querySelector('[data-vps-backfill-card]')?.remove();const shop=activeShop();
     if(prePlanState&&prePlanState.shop!==shop){prePlanState=null;restorePlanButton()}
