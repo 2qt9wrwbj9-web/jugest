@@ -1619,3 +1619,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 @media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
  .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-control input{font-size:12px}
 }
+
+/* Landscape G input: use the free space inside its existing grid cell. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g{min-width:0;padding-inline:1px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g label{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:3px;min-width:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g input{
+  box-sizing:border-box;width:100%;max-width:none;min-width:0;padding:0 4px;
+  -webkit-appearance:none;appearance:textfield;-moz-appearance:textfield;
+  font-size:16px;font-variant-numeric:tabular-nums;letter-spacing:0;text-align:right
+ }
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g input::-webkit-inner-spin-button,
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+}
