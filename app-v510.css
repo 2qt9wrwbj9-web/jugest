@@ -1408,3 +1408,124 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
  :host .sv2-workspace.store-data-screen .sv2-store-select{font-size:18px}
  :host .sv2-data .vps-audit-summary>.vps-audit-machine-title:first-child{scroll-margin-top:58px}
 }
+
+/* BEGIN landscape live counter desk — presentation only, no duplicated counters. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:568px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact .judge-counter-groups>.metric-group{overflow:visible!important;height:auto!important;max-height:none;border:0;padding:0;border-radius:0}
+ .judge-compact .metric-group>.section-label{position:static;background:transparent}
+ .judge-compact .metric-head b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.15}
+ .judge-compact .metric-control button[data-delta="1"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-2);font-weight:800}
+ .judge-compact .metric-control button[data-delta="-1"]{font-weight:650}
+ .judge-compact .metric-control input{padding-inline:1px;appearance:textfield;-moz-appearance:textfield;text-align:center;font-variant-numeric:tabular-nums}
+ .judge-compact .metric-control input::-webkit-inner-spin-button,.judge-compact .metric-control input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+ .judge-compact .metric-card{transition:none}
+ .judge-compact:has(.judge-context-details[open]){height:auto;grid-template-rows:auto;align-content:start}
+ .judge-compact:has(.judge-context-details[open])>.judge-counter-groups{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));height:auto;max-height:none;overflow:visible}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])){
+  height:var(--desk-body);grid-template-columns:minmax(0,1fr) minmax(108px,.57fr) minmax(170px,.78fr);
+  grid-template-rows:44px 44px minmax(0,1fr) 44px;gap:4px 6px;align-items:stretch
+ }
+ .judge-compact:not(:has(.judge-context-details[open]))>.live-compact-heading{grid-column:1;grid-row:1;min-width:0;gap:5px;margin:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.live-compact-heading h1{font-size:18px;white-space:nowrap}
+ .judge-compact:not(:has(.judge-context-details[open]))>.live-compact-heading small{font-size:9px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.live-tabs{grid-column:2/4;grid-row:1;margin:0;min-width:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details{grid-column:1;grid-row:2;min-width:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details>summary{height:44px;padding:4px 6px;gap:4px;box-sizing:border-box}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details>summary b{max-width:none;flex:1;font-size:12px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-context-details>summary small{flex:0 1 38%;font-size:9px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g{grid-column:2;grid-row:2;padding:0 5px;min-height:44px;border:0;background:transparent}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g label{display:flex;align-items:center;gap:4px;height:44px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g label span{white-space:nowrap;font-size:11px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-g input{min-width:0;width:100%;height:44px;padding:4px;font-size:17px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-counter-groups{
+  grid-column:1/3;grid-row:3/5;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:max-content;grid-auto-rows:max-content;gap:3px;align-content:start;
+  height:100%;min-height:0;max-height:none;overflow:auto;overscroll-behavior:contain;scroll-padding-block:4px
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups>.metric-group,
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-group>.metric-grid{display:contents}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-group>.section-label{grid-column:1/-1;margin:0;padding:0 2px;font-size:10px;line-height:12px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-card{
+  min-width:0;min-height:0;padding:2px 3px;border:1px solid var(--line);border-radius:9px;background:var(--surface);box-shadow:none
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head{min-height:18px;height:auto;gap:2px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head b{font-size:11px;line-height:1.15}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head .switch{margin:0;flex:0 0 32px;height:20px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control{grid-template-columns:44px minmax(0,1fr) 44px;gap:2px;margin-top:1px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control :is(button,input){height:44px;min-height:44px;min-width:0;border-radius:7px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control input{font-size:16px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control button[data-delta="1"]{font-size:23px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-rate{grid-column:1/-1;min-height:20px;margin:0;padding:2px 4px;font-size:10px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-rate strong{font-size:13px;margin:0}
+ /* Machines with separated bonus counts: visual columns correspond to evidence
+    families, and DOM order still follows each column. */
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-group>.section-label{grid-row:1;grid-column:1}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) [data-metric-group="big"]>.section-label{grid-column:2}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) [data-metric-group="reg"]>.section-label{grid-column:3}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="grape"]){grid-column:1;grid-row:2}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="cherry"]){grid-column:1;grid-row:3}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="b0"]){grid-column:2;grid-row:2}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="bc"]){grid-column:2;grid-row:3}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="bu"]){grid-column:2;grid-row:4}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="r0"]){grid-column:3;grid-row:2}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="rc"]){grid-column:3;grid-row:3}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card:has([data-judge-metric="ru"]){grid-column:3;grid-row:4}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .live-compact-rate{grid-column:1;grid-row:4;align-self:start;flex-direction:column;align-items:flex-start;padding:5px 4px}
+ /* Keep numerical evidence and the save action in a separate fixed column. */
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result{grid-column:3;grid-row:2/4;min-width:0;min-height:0;height:100%;max-height:100%;overflow:auto;padding:6px;margin:0;align-self:stretch}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top{display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top>div:first-child small{font-size:11px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top strong{font-size:28px;line-height:1.12}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-pills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-pills span{min-width:0;padding:4px 2px;text-align:center}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-pills small{font-size:10px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-pills b{font-size:13px;white-space:nowrap}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-distribution{margin-top:5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs{grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;margin-top:5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs span{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;text-align:right;gap:2px;padding:4px 3px;background:var(--surface-2);border-radius:5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs small{font-size:10px;text-align:left}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs b{font-size:12px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-warning{font-size:11px;line-height:1.35;margin:4px 0 0;padding:5px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.record-save-cta{grid-column:3;grid-row:4;min-height:44px;font-size:12px;line-height:1.3;padding:4px;margin:0}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-card{padding-inline:1px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control{gap:1px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control input{font-size:14px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head b{font-size:10px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-context-details>summary small{flex-basis:25%}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-pills b,.judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs b{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:568px) and (max-width:639px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])){height:auto;grid-template-rows:auto;align-content:start}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-counter-groups{height:auto;grid-row:auto;grid-column:1/-1;overflow:visible;max-height:none}
+ .judge-compact:not(:has(.judge-context-details[open]))>.record-save-cta{grid-row:auto}
+}
+/* END landscape live counter desk */
+/* Short screens keep the 44px counting controls; reduce card chrome instead. */
+@media (orientation:landscape) and (max-height:390px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-counter-groups{gap:2px 3px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-card{padding-block:0;border-radius:7px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head{min-height:16px;height:16px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head .switch{height:16px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head .switch>span{height:16px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-head .switch>span::before{width:12px;height:12px;top:2px;left:2px}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-control{margin-top:0}
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-group>.section-label{line-height:10px;font-size:10px}
+}
+/* Fewer counters: use the available area for larger touch targets, not empty cards. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])):has([data-judge-metric="cherry"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])) .metric-card{padding:4px 5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])) .metric-head{min-height:20px;height:auto}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])) .metric-head b{font-size:12px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])) .metric-control{grid-template-columns:minmax(44px,.7fr) minmax(0,1fr) minmax(44px,1fr);gap:3px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])) .metric-control :is(button,input){height:56px;min-height:56px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])) .metric-control input{font-size:18px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])){grid-template-columns:minmax(0,1fr) minmax(108px,.57fr) minmax(170px,.66fr)}
+}

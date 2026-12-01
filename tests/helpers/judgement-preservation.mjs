@@ -197,7 +197,19 @@ function restoreLandscapeUsability(file,source){
  }
  return lines.join('');
 }
+const liveCounterLandscapeEdits=JSON.parse(readFileSync(new URL('./live-counter-landscape-edits.json',import.meta.url),'utf8'));
+function restoreLiveCounterLandscape(file,source){
+ const edits=liveCounterLandscapeEdits[file];if(!edits)return source;
+ const lines=source.match(/[^\n]*\n|[^\n]+$/g)||[];
+ for(const edit of edits.slice().reverse()){
+  const start=edit.line-1,current=lines.slice(start,start+edit.lines).join('');
+  assert.equal(createHash('sha256').update(current).digest('hex'),edit.sha256,`Unreviewed live counter landscape presentation change: ${file}:${edit.line}`);
+  lines.splice(start,edit.lines,edit.prior);
+ }
+ return lines.join('');
+}
 export function withoutJudgementAdditions(file,source){
+ source=restoreLiveCounterLandscape(file,source);
  source=restoreLandscapeUsability(file,source);
  source=restoreLandscapeWorkspaces(file,source);
  source=restoreLandscape(file,source);
