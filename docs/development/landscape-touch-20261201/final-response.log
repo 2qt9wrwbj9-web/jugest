@@ -1,0 +1,6 @@
+(node:235734) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"updated": false, "count": 1428, "renderCount": 30, "sameNode": false, "medianHandlerMs": 5.5, "maxHandlerMs": 13.400000005960464, "pressStyle": {"transform": "none", "filter": "none", "touchAction": "auto"}}
+(node:236582) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"updated": true, "count": 1428, "renderCount": 0, "sameNode": true, "medianHandlerMs": 0.5, "maxHandlerMs": 4, "pressStyle": {"transform": "matrix(0.98, 0, 0, 0.98, 0, 0)", "filter": "brightness(1.24)", "touchAction": "manipulation"}}
