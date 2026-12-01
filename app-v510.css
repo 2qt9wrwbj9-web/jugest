@@ -1529,3 +1529,93 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 @media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
  .judge-compact:not(:has(.judge-context-details[open])){grid-template-columns:minmax(0,1fr) minmax(108px,.57fr) minmax(170px,.66fr)}
 }
+
+/* BEGIN live landscape distribution chart — reuse the six existing live values
+   and their exact percentage widths. No new judgement calculations or events. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])){
+  height:auto;min-height:calc(100dvh - var(--landscape-top) - 12px - env(safe-area-inset-bottom,0px));
+  grid-template-columns:minmax(0,1fr) minmax(105px,.52fr) minmax(166px,.98fr);
+  grid-template-rows:44px 44px minmax(0,1fr) 44px;gap:4px 6px;
+ }
+ /* Let the shared counter area determine the minimum required height.
+    Do not clip the bottom row when a device reserves a larger safe area. */
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-counter-groups{
+  height:auto;min-height:max-content;max-height:none;overflow:visible;gap:3px;align-content:start;padding-right:0
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card{
+  padding:0 2px;border-radius:8px;
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head{min-height:18px;height:18px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head .switch{height:18px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head .switch>span{height:18px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head .switch>span::before{width:14px;height:14px;top:2px;left:2px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-control{
+  grid-template-columns:44px minmax(0,1fr) 44px;gap:2px;margin-top:0
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .metric-group>.section-label{font-size:10px;line-height:11px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result{height:auto;max-height:none;min-height:0;align-self:stretch;overflow:auto;padding:6px 8px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top{gap:3px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-pills span{padding-block:3px}
+ /* The existing stacked-band elements already carry the actual q_i widths.
+    Reflow them as six horizontal bars on a common 0–100% scale; the existing
+    numerical labels overlay the corresponding rows, with reserved gutters. */
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-distribution{
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:3px;margin-top:6px;min-width:0
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-distribution::before{
+  content:"設定別確率（0〜100%）";grid-column:1;grid-row:1;color:var(--muted);font-size:10px;line-height:1.2
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-band,
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs{
+  grid-column:1;grid-row:2;display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:repeat(6,17px);gap:2px;margin:0;min-width:0;
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-band{
+  height:auto;padding:0 46px 0 30px;box-sizing:border-box;align-items:center;border-radius:0;
+  background:linear-gradient(to right, transparent calc(50% - .5px),var(--line) calc(50% - .5px),var(--line) calc(50% + .5px),transparent calc(50% + .5px));
+  background-origin:content-box;background-clip:content-box;overflow:hidden;border:0
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-band>span{
+  height:10px;max-width:100%;min-width:0;border-radius:2px;justify-self:start
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs>span{
+  display:flex;align-items:center;justify-content:space-between;gap:2px;padding:0;background:transparent;border:0;border-radius:0;white-space:nowrap
+ }
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs small{font-size:10px;text-align:left}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs small::before{content:"設定"}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs b{font-size:12px;line-height:1.2;min-width:44px;text-align:right}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-warning{margin-top:5px}
+ .judge-compact:not(:has(.judge-context-details[open]))>.record-save-cta{align-self:stretch}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
+ /* Small viewports retain counter tap width instead of forcing the wider
+    chart split used on current iPhones. */
+ .judge-compact:not(:has(.judge-context-details[open])){grid-template-columns:minmax(0,1fr) minmax(108px,.57fr) minmax(160px,.66fr)}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result{padding:5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs b{font-size:11px;min-width:40px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-band{padding-right:42px}
+}
+@media (orientation:landscape) and (max-height:390px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head{height:16px;min-height:16px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head .switch,
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head .switch>span{height:16px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-head .switch>span::before{width:12px;height:12px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-band,
+ .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs{grid-template-rows:repeat(6,15px);gap:2px}
+}
+/* END live landscape distribution chart */
+/* Keep four-digit counts readable in the narrower counting pane. */
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-card{padding-inline:1px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-control{gap:1px}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-control input{font-size:14px;padding:0}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"])){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:not(:has([data-judge-metric="b0"],[data-judge-metric="cherry"])) .live-compact-rate{grid-column:auto;align-self:stretch;justify-content:center;flex-direction:column;align-items:flex-start}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:741px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])){grid-template-columns:minmax(0,1fr) minmax(105px,.52fr) minmax(166px,.88fr)}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:740px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open])) .judge-counter-groups:has([data-judge-metric="b0"]) .metric-control input{font-size:12px}
+}
