@@ -2387,14 +2387,13 @@ function v510EnsureJudgeRuntime(machine=cur){
  for(const [id] of M[machine].defs){if(!(id in st.v))st.v[id]="";if(!(id in st.on))st.on[id]=true}
  return st
 }
-function v510JudgeState(){
- let st=v510EnsureJudgeRuntime(cur),N=Math.max(0,+st.G||0),defs=M[cur].defs.map(([id,name,group])=>({id,name,group,value:Math.max(0,+st.v[id]||0),enabled:st.on[id]!==false}));
+function v510JudgeProbabilities(machine,N,defs){
  let q=[0,0,0,0,0,0];
  if(N){
   let x=Object.fromEntries(defs.map(d=>[d.id,d.value]));
   const ll=t=>{
-   let p=probsFor(cur,t),op;
-   if(cur==="my"||cur==="my6"||cur==="fk"||cur==="hp"){
+   let p=probsFor(machine,t),op;
+   if(machine==="my"||machine==="my6"||machine==="fk"||machine==="hp"){
     let bt=(x.b0||0)+(x.bc||0)+(x.bu||0),rt=(x.r0||0)+(x.rc||0)+(x.ru||0),qb=bt?(x.bu||0)/bt:0,qr=rt?(x.ru||0)/rt:0;
     op={grape:p.grape,cherry:p.cherry,b0:(1-qb)*p.b0,bc:(1-qb)*p.bc,bu:qb*(p.b0+p.bc),r0:(1-qr)*p.r0,rc:(1-qr)*p.rc,ru:qr*(p.r0+p.rc)}
    }else op={grape:p.grape,cherry:p.cherry,big:p.big,reg:p.reg};
@@ -2402,10 +2401,43 @@ function v510JudgeState(){
    for(const d of defs){if(!d.enabled)continue;let xx=d.value,pp=op[d.id];if(xx)L+=xx*Math.log(pp);n+=xx;ps+=pp}
    let no=N-n,po=1-ps;if(no<0||po<=0)return-Infinity;if(no)L+=no*Math.log(po);return L
   };
-  q=norm(M[cur].T.map(ll))
+  q=norm(M[machine].T.map(ll))
  }
+ return q
+}
+function v510JudgeState(){
+ let st=v510EnsureJudgeRuntime(cur),N=Math.max(0,+st.G||0),defs=M[cur].defs.map(([id,name,group])=>({id,name,group,value:Math.max(0,+st.v[id]||0),enabled:st.on[id]!==false}));
+ let q=v510JudgeProbabilities(cur,N,defs);
  let total=q.reduce((a,b)=>a+b,0),es=total?q.reduce((a,v,i)=>a+v*(i+1),0)/total:0,countSum=defs.reduce((a,x)=>a+x.value,0),ctx=v4ContextView("juggler");
  return{machine:cur,machineName:M[cur].name,machines:JUGGLER_MACHINE_KEYS.map(k=>({key:k,name:M[k].name})),G:N,defs,q,expectedSetting:es,p4:(q[3]||0)+(q[4]||0)+(q[5]||0),p5:(q[4]||0)+(q[5]||0),p6:q[5]||0,warning:N&&countSum>N?"入力回数の合計が通常Gを超えてるよ":"",context:{date:ctx.date,shopName:ctx.shopName,tableNo:ctx.tableNo,badge:ctx.badge,note:ctx.note}}
+}
+// Explanation only: the same likelihood, with selected observed categories enabled.
+function v510JudgeEvidence(snapshot){
+ const machine=snapshot?.machine,N=snapshot?.G,source=snapshot?.defs;
+ if(!JUGGLER_MACHINE_KEYS.includes(machine)||!Number.isFinite(N)||N<=0||!Array.isArray(source))return null;
+ const defs=M[machine].defs.map(([id,name,group])=>{const d=source.find(x=>x.id===id);return{id,name,group,value:d?.value,enabled:d?.enabled===true}});
+ if(defs.some(d=>!Number.isFinite(d.value)||d.value<0)||defs.reduce((a,d)=>a+d.value,0)>N)return null;
+ const active=defs.filter(d=>d.enabled),n=active.length,size=1<<n,values=new Float64Array(size),bits=new Uint8Array(size),factorial=[1];
+ const positions=new Map(active.map((d,i)=>[d.id,i]));
+ for(let i=1;i<=n;i++)factorial[i]=factorial[i-1]*i;
+ for(let mask=0;mask<size;mask++){
+  if(mask)bits[mask]=bits[mask>>1]+(mask&1);
+  const q=v510JudgeProbabilities(machine,N,defs.map(d=>({...d,enabled:d.enabled&&!!(mask&(1<<positions.get(d.id)))})));
+  if(q.some(v=>!Number.isFinite(v)||v<0))return null;
+  const total=q.reduce((a,b)=>a+b,0);if(!(total>0))return null;
+  values[mask]=q.reduce((a,v,i)=>a+v*(i+1),0)/total;
+ }
+ const rows=defs.map(d=>{
+  if(!d.enabled)return{id:d.id,value:null};
+  const bit=1<<positions.get(d.id);let value=0;
+  for(let mask=0;mask<size;mask++)if(!(mask&bit)){
+   const k=bits[mask];value+=factorial[k]*factorial[n-k-1]/factorial[n]*(values[mask|bit]-values[mask]);
+  }
+  return{id:d.id,value};
+ });
+ const baseline=values[0],expectedSetting=values[size-1],sum=rows.reduce((a,d)=>a+(d.value??0),0);
+ if(Math.abs(baseline+sum-expectedSetting)>1e-10)return null;
+ return{baseline,expectedSetting,rows,subsets:size};
 }
 function v510SetJudgeG(value){let st=v510EnsureJudgeRuntime(cur),n=Math.max(0,+value||0);st.G=n?String(n):"";queueAutoSave();return v510JudgeState()}
 function v510SetJudgeMetric(id,value){let st=v510EnsureJudgeRuntime(cur);if(!M[cur].defs.some(([x])=>x===id))return v510JudgeState();let n=Math.max(0,+value||0);st.v[id]=n?String(n):"";queueAutoSave();return v510JudgeState()}
@@ -2952,6 +2984,7 @@ window.JUGEST_CORE_BRIDGE=window.JUGESTCoreV510.createBridge({
  getActiveStore:()=>v510GetActiveStore(),
  prepareJudge:(machine)=>{v510EnsureJudgeRuntime(machine||cur);return v510JudgeState()},
  getJudgeState:()=>v510JudgeState(),
+ getJudgeEvidence:(snapshot)=>v510JudgeEvidence(snapshot),
  setJudgeG:(value)=>v510SetJudgeG(value),
  setJudgeMetric:(id,value)=>v510SetJudgeMetric(id,value),
  setJudgeMetricEnabled:(id,enabled)=>v510SetJudgeMetricEnabled(id,enabled),

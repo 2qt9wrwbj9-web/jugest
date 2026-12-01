@@ -241,7 +241,19 @@ function restoreLandscapeTouch(file,source){
  }
  return lines.join('');
 }
+const liveEvidenceEdits=JSON.parse(readFileSync(new URL('./live-evidence-edits.json',import.meta.url),'utf8'));
+function restoreLiveEvidence(file,source){
+ const edits=liveEvidenceEdits[file];if(!edits)return source;
+ const lines=source.match(/[^\n]*\n|[^\n]+$/g)||[];
+ for(const edit of edits.slice().reverse()){
+  const start=edit.line-1,current=lines.slice(start,start+edit.lines).join('');
+  assert.equal(createHash('sha256').update(current).digest('hex'),edit.sha256,`Unreviewed live evidence change: ${file}:${edit.line}`);
+  lines.splice(start,edit.lines,edit.prior);
+ }
+ return lines.join('');
+}
 export function withoutJudgementAdditions(file,source){
+ source=restoreLiveEvidence(file,source);
  source=restoreLandscapeTouch(file,source);
  source=restoreLiveGWidth(file,source);
  source=restoreLiveCounterChart(file,source);

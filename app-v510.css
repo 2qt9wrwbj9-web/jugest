@@ -1675,3 +1675,58 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
  .judge-compact:not(:has(.judge-context-details[open])) .judge-pills span{padding-block:0}
  .judge-compact:not(:has(.judge-context-details[open])) .live-bonus-summary b{line-height:1.1}
 }
+
+/* Live explanation: common signed scale, no new weights, no counter layout changes. */
+.live-evidence{display:none}
+.live-judge-charts{min-width:0}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result{container-type:inline-size;contain:size;overflow:auto}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-judge-charts{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:5px}
+ .judge-compact:not(:has(.judge-context-details[open])) .live-evidence{display:grid;gap:3px;min-width:0;order:2;border-top:1px solid var(--line);padding-top:4px}
+ .live-evidence-head{display:flex;justify-content:space-between;align-items:center;gap:2px;font-size:10px;line-height:1.2}
+ .live-evidence-head b{font-size:10px;font-weight:650;white-space:nowrap}
+ .live-evidence-head small{font-size:9px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+ .live-evidence-rows{display:grid;gap:1px}
+ .live-evidence-row{display:grid;grid-template-columns:48px minmax(0,1fr) 29px;gap:2px;align-items:center;min-height:13px;line-height:13px;font-variant-numeric:tabular-nums;font-size:9px}
+ .live-evidence-row>span{white-space:nowrap;color:var(--muted)}
+ .live-evidence-row>b{text-align:right;font-size:10px;white-space:nowrap;font-weight:650}
+ .live-evidence-track{height:7px;position:relative;background:var(--surface-2);border-radius:2px;overflow:hidden}
+ .live-evidence-track:after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:1px solid var(--muted);opacity:.65}
+ .live-evidence-track i{display:block;position:absolute;height:100%;border-radius:1px}
+ .live-evidence-row[data-sign=positive] i{background:#43bdd3}
+ .live-evidence-row[data-sign=negative] i{background:#dd7983}
+ .live-evidence-row[data-sign=positive] b{color:#43bdd3}
+ .live-evidence-row[data-sign=negative] b{color:#dd7983}
+ .live-evidence-row[data-sign=off],.live-evidence-row[data-sign=pending]{color:var(--muted);opacity:.75}
+ .live-evidence-status{font-size:9px;color:var(--muted);white-space:nowrap;line-height:1.2}
+ /* Compact screens keep the current full-width probability graph, then scroll
+    the result panel for evidence; the counter pane never scrolls with it. */
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result{display:flex;flex-direction:column}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result>.judge-result-top{flex-shrink:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result>.live-bonus-summary{order:1;flex-shrink:0}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result>.live-judge-charts{display:contents}
+ .judge-compact:not(:has(.judge-context-details[open]))>.judge-result>.judge-warning{order:0;flex-shrink:0}
+ @container (min-width:220px){
+  .judge-compact:not(:has(.judge-context-details[open]))>.judge-result>.live-judge-charts{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr);gap:5px;flex-shrink:0}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-evidence{order:0;border-top:0;border-left:1px solid var(--line);padding:0 0 0 4px;gap:2px}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-compact-distribution{margin-top:0}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-compact-distribution::before{content:"設定別確率";font-size:10px}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-compact-band{padding-left:12px;padding-right:34px}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs small::before{content:none}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs b{font-size:10px;min-width:32px}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-compact-probs,.judge-compact:not(:has(.judge-context-details[open])) .live-compact-band{grid-template-rows:repeat(6,16px);gap:1px}
+  .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top strong{font-size:25px;line-height:1.05}
+  .judge-compact:not(:has(.judge-context-details[open])) .judge-pills span{padding-block:0}
+  .judge-compact:not(:has(.judge-context-details[open])) .judge-pills small,.judge-compact:not(:has(.judge-context-details[open])) .judge-pills b{line-height:1.1}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-bonus-summary{margin-top:2px}
+ }
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ @container (min-width:220px){
+  .live-evidence-rows{gap:0}
+  .live-evidence-row{min-height:12px;line-height:12px}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-evidence{gap:1px}
+  .judge-compact:not(:has(.judge-context-details[open])) .judge-result-top strong{margin-top:0}
+  .judge-compact:not(:has(.judge-context-details[open])) .live-bonus-summary b{line-height:1.1}
+ }
+}
