@@ -1,0 +1,118 @@
+{
+  "index.html": [
+    {
+      "line": 2390,
+      "lines": 8,
+      "sha256": "1094a97a30785f6b4abaad0d50bf3226fa49afdf1bb35d4203e233aa178d0770",
+      "prior": ""
+    },
+    {
+      "line": 2403,
+      "lines": 1,
+      "sha256": "078977605cfaa913a47c09f473ab4c74dc5761cc8f10640251a0f31ab7126b69",
+      "prior": "   let p=probsFor(machine,t),op;\n   if(machine===\"my\"||machine===\"my6\"||machine===\"fk\"||machine===\"hp\"){\n    let bt=(x.b0||0)+(x.bc||0)+(x.bu||0),rt=(x.r0||0)+(x.rc||0)+(x.ru||0),qb=bt?(x.bu||0)/bt:0,qr=rt?(x.ru||0)/rt:0;\n    op={grape:p.grape,cherry:p.cherry,b0:(1-qb)*p.b0,bc:(1-qb)*p.bc,bu:qb*(p.b0+p.bc),r0:(1-qr)*p.r0,rc:(1-qr)*p.rc,ru:qr*(p.r0+p.rc)}\n   }else op={grape:p.grape,cherry:p.cherry,big:p.big,reg:p.reg};\n"
+    },
+    {
+      "line": 2445,
+      "lines": 18,
+      "sha256": "628136726f91c9b474514576e2ca65d54eaff6b1ebf1197ccf3a66db2c5ab0c3",
+      "prior": ""
+    },
+    {
+      "line": 3010,
+      "lines": 1,
+      "sha256": "737b61fd2cfa964531900fedf26241c6d52735bc0024aaec901851cd4ffb7d12",
+      "prior": ""
+    }
+  ],
+  "app-v510.css": [
+    {
+      "line": 1733,
+      "lines": 41,
+      "sha256": "973e819a02030c9ceb8d351efbff43f456c8e8336b48f6955a89a22699ab92f0",
+      "prior": ""
+    }
+  ],
+  "app-v510.js": [
+    {
+      "line": 104,
+      "lines": 9,
+      "sha256": "f2d70c3ba3576d44bdcd148c3be3c8925faf75e73f90bae3f1d64efbf11e0b75",
+      "prior": ""
+    },
+    {
+      "line": 114,
+      "lines": 1,
+      "sha256": "0c926072b8be76024311d2af0e3b93889a0cdc5ba4719bf62911dcb8beab7662",
+      "prior": " return `<section class=\"live-evidence\" data-live-evidence aria-label=\"期待設定への寄与。根拠なし3.5からの変化量。\"><div class=\"live-evidence-head\"><b>期待設定への寄与</b><small data-evidence-scale>—</small></div><div class=\"live-evidence-rows\">${j.defs.map(d=>`<div class=\"live-evidence-row\" data-evidence-row=\"${esc(d.id)}\"><span>${esc(liveEvidenceLabel(d))}</span><div class=\"live-evidence-track\"><i></i></div><b data-evidence-value>—</b></div>`).join('')}</div><small class=\"live-evidence-status\" data-evidence-status>計算準備中</small></section>`;\n"
+    },
+    {
+      "line": 153,
+      "lines": 1,
+      "sha256": "68fd097baa061313bb2298f53a804fc3d87d944fc1e08ab8f938402c4d546c08",
+      "prior": "    this._boundKey=e=>this.onOverlayKey(e);this._boundClick=e=>this.onClick(e);this._boundInput=e=>this.onInput(e);this._boundChange=e=>this.onChange(e);this._boundPop=e=>this.onPopState(e);this._livePresses=new Map();this._boundLivePress=e=>{const el=e.target.closest?.('.judge-compact button[data-judge-step],.judge-compact .record-save-cta,.judge-compact .live-tabs button');if(!el||el.disabled||e.button!==0)return;this._livePresses.set(e.pointerId,el);el.setAttribute('data-live-pressed','')};this._boundLiveRelease=e=>{const el=this._livePresses.get(e.pointerId);if(el){this._livePresses.delete(e.pointerId);if(![...this._livePresses.values()].includes(el))el.removeAttribute('data-live-pressed')}};this._boundLiveBlur=()=>{for(const el of this._livePresses.values())el.removeAttribute('data-live-pressed');this._livePresses.clear()};this._unsubscribe=null;this._collectorPoll=null;this._collectorRefreshing=false;this._boundResume=()=>{if(!document.hidden)this.refreshCollectorStatus()};\n"
+    },
+    {
+      "line": 155,
+      "lines": 2,
+      "sha256": "4e84a5433eff080acd01414ec1c387e58a334b6803ffbba2d78d0c273d6d51c4",
+      "prior": "  connectedCallback(){analysisJob.listeners.add(this._jobChanged);this.shadowRoot.addEventListener('keydown',this._boundKey);this.shadowRoot.addEventListener('click',this._boundClick);this.shadowRoot.addEventListener('pointerdown',this._boundLivePress);global.addEventListener('pointerup',this._boundLiveRelease,true);global.addEventListener('pointercancel',this._boundLiveRelease,true);global.addEventListener('blur',this._boundLiveBlur);this.shadowRoot.addEventListener('input',this._boundInput);this.shadowRoot.addEventListener('change',this._boundChange);global.addEventListener('popstate',this._boundPop);global.addEventListener('pageshow',this._boundResume);document.addEventListener('visibilitychange',this._boundResume);this.connectBridge()}\n  disconnectedCallback(){global.clearTimeout(this._evidenceTimer);global.clearTimeout(this._feedbackTimer);analysisJob.listeners.delete(this._jobChanged);global.clearTimeout(this._chipTimer);this.shadowRoot.removeEventListener('keydown',this._boundKey);this.shadowRoot.removeEventListener('click',this._boundClick);this.shadowRoot.removeEventListener('pointerdown',this._boundLivePress);global.removeEventListener('pointerup',this._boundLiveRelease,true);global.removeEventListener('pointercancel',this._boundLiveRelease,true);global.removeEventListener('blur',this._boundLiveBlur);this._boundLiveBlur();this.shadowRoot.removeEventListener('input',this._boundInput);this.shadowRoot.removeEventListener('change',this._boundChange);global.removeEventListener('popstate',this._boundPop);this._unsubscribe?.();global.clearTimeout(this._collectorPoll);global.clearTimeout(this._connectTimer);global.removeEventListener('pageshow',this._boundResume);document.removeEventListener('visibilitychange',this._boundResume)}\n"
+    },
+    {
+      "line": 165,
+      "lines": 1,
+      "sha256": "455936b943d58393aba2472f302ecddc57d2555836dcc828f44e7101c02e7501",
+      "prior": "  renderObservedSettings(){return `<section class=\"panel observed-display-settings\"><h2>開発者向け</h2><label class=\"observed-debug-setting\"><input type=\"checkbox\" role=\"switch\" data-observed-debug-toggle ${this.observed.debug?'checked':''}><span><b>高度なデバッグ情報を表示</b><small>判別エンジンの検証用情報を表示します。通常はOFFで問題ありません。</small></span></label></section>`}\n"
+    },
+    {
+      "line": 329,
+      "lines": 1,
+      "sha256": "11817293ea8fe64fca26289fbbfccaeb52e361499ed539419d532e52b8d00a3f",
+      "prior": ""
+    },
+    {
+      "line": 362,
+      "lines": 1,
+      "sha256": "61d82eeff112276b3721ddd6842f0e18c3d595f5c5872f2eaf6f00c3dc7df84c",
+      "prior": ""
+    },
+    {
+      "line": 578,
+      "lines": 1,
+      "sha256": "15e9bb119dafb6c776693c542b9b7cbf7ffbbc5ae562be50c156123a847299bb",
+      "prior": "  render(){const status=this.notificationStatus(),viewKey=this.state.workspace+\":\"+this.state.screen,viewChanged=this.lastRenderedView!==viewKey;this.lastRenderedView=viewKey;this.mount.innerHTML=`<div class=\"app-shell\" data-view-transition=\"${viewChanged?'true':'false'}\">${this.renderTopbar(status)}${this.state.notificationOpen?this.renderNotificationPanel(status):''}<main class=\"view\" id=\"view\">${this.state.syncReloadRequired?'<div class=\"info-card\" role=\"alert\"><b>保存済みデータを読み直します</b><button type=\"button\" class=\"primary-btn\" data-sync-reload>再読込する</button></div>':''}${this.state.error?`<div class=\"error-panel\" role=\"alert\">${esc(this.state.error)} <button type=\"button\" data-dismiss-error>閉じる</button></div>`:''}${this.renderWorkspace(status)}</main>${this.renderBottomNav()}${this.renderAnalysisChip()}${this.state.storeSelectorOpen?this.renderStoreSelector():''}</div>`;if(this.state.storeSelectorOpen){for(const child of this.mount.firstElementChild.children){if(!child.classList.contains('sheet-layer'))child.inert=true}};if(this.state.storeSelectorOpen){for(const child of this.shadowRoot.querySelector('.app-shell').children)child.inert=!child.classList.contains('sheet-layer')} clearTimeout(this._evidenceTimer);if(this.state.workspace==='live'&&this.state.screen==='judge'&&this.state.judge)this.queueLiveEvidence(this.state.judge); }\n"
+    },
+    {
+      "line": 631,
+      "lines": 1,
+      "sha256": "769a06099006868e931d0f2206620cfd709ffbda93de659bdc76b2420953ca0c",
+      "prior": "  renderJudgeScreen(){const j=this.state.judge||this.bridge()?.getJudgeState?.();if(!j)return `<section class=\"workspace\"><div class=\"error-panel\">判別状態を読み込めなかったよ。</div></section>`;this.state.judge=j;const groups=['small','big','reg'].filter(g=>j.defs.some(x=>x.group===g));return `<section class=\"workspace judge-screen judge-compact\"><div class=\"live-compact-heading\"><button class=\"back-row\" type=\"button\" data-workspace=\"live\">‹ 実戦</button><h1>実戦判別</h1><small>LIVE</small></div>${this.renderLiveTabs('judge')}<details class=\"judge-context-details\"><summary><b>${esc(j.machineName)}</b><small>${esc(j.context?.shopName||this.state.activeStore||'店舗未選択')} · ${esc(j.context?.date||'日付未設定')} · 台${esc(j.context?.tableNo||'—')}</small><span>台情報 ▾</span></summary><section class=\"judge-context\"><button type=\"button\" data-open-store-selector><small>店舗</small><b>${esc(j.context?.shopName||this.state.activeStore||'店舗を選択')}</b><span>⌄</span></button><label><small>日付</small><input type=\"date\" data-judge-date value=\"${esc(j.context?.date||'')}\"></label><label><small>台番</small><input inputmode=\"numeric\" data-judge-table value=\"${esc(j.context?.tableNo||'')}\" placeholder=\"例 412\"></label><label class=\"machine-select\"><small>機種</small><select data-judge-machine>${j.machines.map(m=>`<option value=\"${esc(m.key)}\" ${m.key===j.machine?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label></section></details><section class=\"judge-result panel\"><div class=\"judge-result-top\"><div><small>期待設定</small><strong data-judge-es>${j.G?fmtES(j.expectedSetting):'—'}</strong></div><div class=\"judge-pills\"><span><small>設定4+</small><b data-judge-p4>${j.G?pct(j.p4):'—'}</b></span><span><small>設定5+</small><b data-judge-p5>${j.G?pct(j.p5):'—'}</b></span><span><small>設定6</small><b data-judge-p6>${j.G?pct(j.p6):'—'}</b></span></div></div><div class=\"live-judge-charts\">${liveCompactDistribution(j.q,'judge',!!j.G)}${liveEvidenceMarkup(j)}</div>${liveJudgeBonusSummary(j)}<div class=\"judge-warning\" data-judge-warning ${j.warning?'':'hidden'}>${esc(j.warning||'')}</div></section><section class=\"judge-g panel\"><label><span>通常G</span><input data-judge-g type=\"number\" inputmode=\"numeric\" min=\"0\" value=\"${j.G||''}\" placeholder=\"0\"></label></section><div class=\"judge-counter-groups\">${groups.map(g=>`<section class=\"metric-group\" data-metric-group=\"${g}\"><div class=\"section-label\">${groupLabel(g)}</div><div class=\"metric-grid\">${j.defs.filter(x=>x.group===g).map(d=>`<article class=\"metric-card ${d.enabled?'':'off'}\"><div class=\"metric-head\"><b>${esc(d.name)}</b><label class=\"switch\"><input type=\"checkbox\" data-judge-enable=\"${esc(d.id)}\" ${d.enabled?'checked':''}><span></span></label></div><div class=\"metric-control\"><button type=\"button\" data-judge-step=\"${esc(d.id)}\" data-delta=\"-1\">−</button><input type=\"number\" min=\"0\" inputmode=\"numeric\" data-judge-metric=\"${esc(d.id)}\" value=\"${d.value||''}\" placeholder=\"0\"><button type=\"button\" data-judge-step=\"${esc(d.id)}\" data-delta=\"1\">＋</button></div></article>`).join('')}</div>${g==='small'?`<div class=\"live-compact-rate\"><span>🍇 実測ぶどう確率</span><strong data-judge-grape>${liveGrapeRate(j)}</strong></div>`:''}</section>`).join('')}</div><button class=\"primary-cta record-save-cta\" type=\"button\" data-record-save-current=\"judge\" ${!j.G?'disabled':''}>この判別を稼働記録へ</button></section>`}\n"
+    },
+    {
+      "line": 634,
+      "lines": 49,
+      "sha256": "853c76efacbb5ee5413dddd6e3397a650b4387a8cbc21e27d16a5a4a17efdb26",
+      "prior": ""
+    },
+    {
+      "line": 688,
+      "lines": 4,
+      "sha256": "0ed0fa0e3fc05753ee148d8106e6d2b7d810c4c1f6e505ba8ef9912b45923181",
+      "prior": "      const max=valid?Math.max(.25,...result.rows.map(r=>Math.abs(r.value??0))):.25,scale=Math.ceil(max*4)/4;\n"
+    }
+  ],
+  "vps-ui-enhancements.mjs": [
+    {
+      "line": 124,
+      "lines": 1,
+      "sha256": "7e17bef8787176e214666cfe8f4730a989be9de775a0a6ec307a5188d9c7f475",
+      "prior": ""
+    },
+    {
+      "line": 333,
+      "lines": 1,
+      "sha256": "53201df74d38f4da0560da03d8a44f336dfcd32e05b1d6c7fe85fd6d36b16673",
+      "prior": ""
+    }
+  ]
+}

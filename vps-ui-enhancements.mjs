@@ -121,6 +121,7 @@ function settingsHubHtml(){
 }
 
 function renderSettings(){
+  app?.setLiveWakeSuspended?.(settingsOpen);
   const shell=root?.querySelector('.app-shell');if(!shell)return;
   let overlay=shell.querySelector('.vps-settings-overlay');
   if(!settingsOpen){overlay?.remove();shell.classList.remove('vps-settings-open');return}
@@ -329,6 +330,7 @@ function attach(candidate){
   app._runExternalNewPlan=key=>runExternalNewPlan(key);
   installVpsLegacyPlanRunner(app);
   root.addEventListener('click',onClick,true);
+  root.addEventListener('change',event=>{if(event.target?.matches?.('[data-live-wake-toggle]'))schedule()});
   const unsubscribe=bridge()?.subscribe?.(()=>{
     root?.querySelector('[data-vps-backfill-card]')?.remove();const shop=activeShop();
     if(prePlanState&&prePlanState.shop!==shop){prePlanState=null;restorePlanButton()}

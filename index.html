@@ -2387,16 +2387,20 @@ function v510EnsureJudgeRuntime(machine=cur){
  for(const [id] of M[machine].defs){if(!(id in st.v))st.v[id]="";if(!(id in st.on))st.on[id]=true}
  return st
 }
+function v510JudgeCategoryProbs(machine,t,x){
+ let p=probsFor(machine,t),op;
+   if(machine==="my"||machine==="my6"||machine==="fk"||machine==="hp"){
+    let bt=(x.b0||0)+(x.bc||0)+(x.bu||0),rt=(x.r0||0)+(x.rc||0)+(x.ru||0),qb=bt?(x.bu||0)/bt:0,qr=rt?(x.ru||0)/rt:0;
+    op={grape:p.grape,cherry:p.cherry,b0:(1-qb)*p.b0,bc:(1-qb)*p.bc,bu:qb*(p.b0+p.bc),r0:(1-qr)*p.r0,rc:(1-qr)*p.rc,ru:qr*(p.r0+p.rc)}
+   }else op={grape:p.grape,cherry:p.cherry,big:p.big,reg:p.reg};
+ return op
+}
 function v510JudgeProbabilities(machine,N,defs){
  let q=[0,0,0,0,0,0];
  if(N){
   let x=Object.fromEntries(defs.map(d=>[d.id,d.value]));
   const ll=t=>{
-   let p=probsFor(machine,t),op;
-   if(machine==="my"||machine==="my6"||machine==="fk"||machine==="hp"){
-    let bt=(x.b0||0)+(x.bc||0)+(x.bu||0),rt=(x.r0||0)+(x.rc||0)+(x.ru||0),qb=bt?(x.bu||0)/bt:0,qr=rt?(x.ru||0)/rt:0;
-    op={grape:p.grape,cherry:p.cherry,b0:(1-qb)*p.b0,bc:(1-qb)*p.bc,bu:qb*(p.b0+p.bc),r0:(1-qr)*p.r0,rc:(1-qr)*p.rc,ru:qr*(p.r0+p.rc)}
-   }else op={grape:p.grape,cherry:p.cherry,big:p.big,reg:p.reg};
+   let op=v510JudgeCategoryProbs(machine,t,x);
    let n=0,ps=0,L=0;
    for(const d of defs){if(!d.enabled)continue;let xx=d.value,pp=op[d.id];if(xx)L+=xx*Math.log(pp);n+=xx;ps+=pp}
    let no=N-n,po=1-ps;if(no<0||po<=0)return-Infinity;if(no)L+=no*Math.log(po);return L
@@ -2438,6 +2442,24 @@ function v510JudgeEvidence(snapshot){
  const baseline=values[0],expectedSetting=values[size-1],sum=rows.reduce((a,d)=>a+(d.value??0),0);
  if(Math.abs(baseline+sum-expectedSetting)>1e-10)return null;
  return{baseline,expectedSetting,rows,subsets:size};
+}
+// Explanation only; keep the original counts even when a category is excluded.
+function v510JudgeEvidenceDetail(snapshot,id){
+ const machine=snapshot?.machine,N=snapshot?.G,source=snapshot?.defs;
+ if(!JUGGLER_MACHINE_KEYS.includes(machine)||!Number.isFinite(N)||N<=0||!Array.isArray(source))return null;
+ const defs=M[machine].defs.map(([id,name,group])=>{const d=source.find(x=>x.id===id);return{id,name,group,value:d?.value,enabled:d?.enabled===true}});
+ const d=defs.find(d=>d.id===id);
+ if(!d||defs.some(d=>!Number.isFinite(d.value)||d.value<0)||defs.reduce((a,d)=>a+d.value,0)>N)return null;
+ const x=Object.fromEntries(defs.map(d=>[d.id,d.value]));
+ const single=v510JudgeProbabilities(machine,N,defs.map(d=>({...d,enabled:d.id===id})));
+ const excluded=v510JudgeProbabilities(machine,N,defs.map(d=>({...d,enabled:d.enabled&&d.id!==id})));
+ const full=v510JudgeProbabilities(machine,N,defs);
+ if([single,excluded,full].some(q=>q.some(v=>!Number.isFinite(v)||v<0)||!(q.reduce((a,b)=>a+b,0)>0)))return null;
+ const mean=q=>q.reduce((a,v,i)=>a+v*(i+1),0)/q.reduce((a,b)=>a+b,0);
+ const rows=M[machine].T.map((t,i)=>{const p=v510JudgeCategoryProbs(machine,t,x)[id];return{setting:i+1,probability:p,expectedCount:N*p,difference:d.value-N*p,singleProbability:single[i]}});
+ if(rows.some(r=>!Number.isFinite(r.probability)))return null;
+ const attribution=v510JudgeEvidence(snapshot);
+ return{id,name:d.name,enabled:d.enabled,G:N,count:d.value,observedRate:d.value/N,rows,singleES:mean(single),excludedES:mean(excluded),fullES:mean(full),contribution:attribution?.rows.find(r=>r.id===id)?.value??null,classificationAdjusted:['bu','ru'].includes(id)||(['b0','bc'].includes(id)&&x.bu>0)||(['r0','rc'].includes(id)&&x.ru>0)};
 }
 function v510SetJudgeG(value){let st=v510EnsureJudgeRuntime(cur),n=Math.max(0,+value||0);st.G=n?String(n):"";queueAutoSave();return v510JudgeState()}
 function v510SetJudgeMetric(id,value){let st=v510EnsureJudgeRuntime(cur);if(!M[cur].defs.some(([x])=>x===id))return v510JudgeState();let n=Math.max(0,+value||0);st.v[id]=n?String(n):"";queueAutoSave();return v510JudgeState()}
@@ -2985,6 +3007,7 @@ window.JUGEST_CORE_BRIDGE=window.JUGESTCoreV510.createBridge({
  prepareJudge:(machine)=>{v510EnsureJudgeRuntime(machine||cur);return v510JudgeState()},
  getJudgeState:()=>v510JudgeState(),
  getJudgeEvidence:(snapshot)=>v510JudgeEvidence(snapshot),
+ getJudgeEvidenceDetail:(snapshot,id)=>v510JudgeEvidenceDetail(snapshot,id),
  setJudgeG:(value)=>v510SetJudgeG(value),
  setJudgeMetric:(id,value)=>v510SetJudgeMetric(id,value),
  setJudgeMetricEnabled:(id,enabled)=>v510SetJudgeMetricEnabled(id,enabled),
