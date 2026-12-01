@@ -1,0 +1,18 @@
+{
+  "app-v510.js": [
+    {
+      "line": 273,
+      "lines": 1,
+      "sha256": "a9144d3b7284bc5951bca9304112fac86f1cb8d1b367b8c6c3fd96046af1384d",
+      "prior": "    else if(o.mode==='parallel')body=`${view.parallelEditor(o.rows,machines)}<div class=\"observed-parallel-actions\"><button type=\"button\" data-observed-action=\"add\">＋ 行を追加</button><button type=\"button\" class=\"primary-btn\" data-observed-action=\"judge-all\">まとめて判別</button></div><p class=\"observed-help\">空行は飛ばします。差枚は任意、BB・RBが0回なら0を入力。複製は台番を空にします。</p><label class=\"observed-group-toggle\"><input type=\"checkbox\" role=\"switch\" data-observed-group-toggle ${o.groupEnabled?'checked':''}><span><b>全台系を比較する</b><small>入力した全台の全456・全56・全6を検討</small></span></label>${o.groupEnabled&&o.groupReport?global.JUGESTGroupJudgeView?.render(o.groupReport,{hypothesis:o.allocation,rowNumbers:Object.fromEntries(o.rows.map((row,i)=>[row.id,i+1]))})||'':''}${view.parallelResults(o.rows,{sort:o.sort})}`;\n"
+    }
+  ],
+  "app-v510.css": [
+    {
+      "line": 773,
+      "lines": 78,
+      "sha256": "81409e3e352dfe2340d69d7531926c74cef44a8208f3c38e533431b48094245e",
+      "prior": ""
+    }
+  ]
+}

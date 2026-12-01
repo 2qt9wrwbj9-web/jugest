@@ -162,7 +162,20 @@ function restorePlainLanguage(file,source){
  }
  return lines.join('');
 }
+const landscapeEdits=JSON.parse(readFileSync(new URL('./mobile-landscape-edits.json',import.meta.url),'utf8'));
+function restoreLandscape(file,source){
+ const edits=landscapeEdits[file];
+ if(!edits)return source;
+ const lines=source.match(/[^\n]*\n|[^\n]+$/g)||[];
+ for(const edit of edits.slice().reverse()){
+  const start=edit.line-1,current=lines.slice(start,start+edit.lines).join('');
+  assert.equal(createHash('sha256').update(current).digest('hex'),edit.sha256,`Unreviewed mobile landscape presentation change: ${file}:${edit.line}`);
+  lines.splice(start,edit.lines,edit.prior);
+ }
+ return lines.join('');
+}
 export function withoutJudgementAdditions(file,source){
+ source=restoreLandscape(file,source);
  source=restorePlainLanguage(file,source);
  source=restoreWorkspacePresentation(file,source);
 

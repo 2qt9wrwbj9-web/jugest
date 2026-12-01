@@ -770,3 +770,81 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .observed-group-evidence dd small{display:block;color:var(--accent);font-size:13px;font-weight:700;margin-top:2px}
 .observed-unified-odds span{white-space:normal;overflow-wrap:anywhere}
 @media(max-width:520px){.observed-group-evidence{grid-template-columns:minmax(0,1fr);gap:8px}}
+
+/* BEGIN mobile landscape analysis layout */
+.observed-parallel-layout,.observed-parallel-inputs,.observed-parallel-output{display:contents}
+.landscape-result-placeholder{display:none}
+@media (orientation:landscape) and (max-height:500px) and (min-width:568px) and (max-width:999px) and (any-pointer:coarse){
+ :host{width:100%;max-width:none;--landscape-rail:72px;--landscape-left:calc(var(--landscape-rail) + env(safe-area-inset-left,0px));--landscape-right:env(safe-area-inset-right,0px);--landscape-top:calc(49px + env(safe-area-inset-top,0px))}
+ .app-shell{padding-left:var(--landscape-left);padding-right:var(--landscape-right)}
+ .topbar{left:var(--landscape-left);right:var(--landscape-right);width:auto;transform:none;height:var(--landscape-top)}
+ .topbar-inner{height:48px;padding-inline:8px}
+ .brand img{width:29px;height:27px}
+ .brand span{font-size:14px}
+ .brand small{margin-top:7px}
+ .bottom-nav{left:0;right:auto;top:0;bottom:0;transform:none;width:var(--landscape-left);height:100dvh;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:1px;padding:calc(5px + env(safe-area-inset-top,0px)) 5px calc(5px + env(safe-area-inset-bottom,0px)) calc(5px + env(safe-area-inset-left,0px));border:0;border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+ .bottom-nav button{flex:0 0 auto;min-width:44px;min-height:44px;gap:1px;padding:2px 0;border-radius:9px;font-size:10px;line-height:1.1}
+ .bottom-nav button .nav-icon{width:30px;height:25px}
+ .view{padding:calc(var(--landscape-top) + 8px) 12px calc(14px + env(safe-area-inset-bottom,0px));max-width:none;min-width:0}
+ .workspace>.kicker{margin-bottom:2px}
+ .workspace>h1{font-size:24px}
+ .workspace>.lead{margin:4px 0 8px;font-size:12px}
+ .workspace>.back-row{margin-bottom:2px}
+ .observed-page .observed-modes{margin:3px 0 5px}
+ .observed-page .panel{padding:10px;margin:6px 0}
+ .observed-page .observed-card{min-width:0}
+ .observed-card h2{margin-bottom:8px}
+ .observed-fields{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:8px}
+ .observed-fields label{gap:3px}
+ .observed-fields input,.observed-fields select{min-height:44px;font-size:16px;padding:5px 7px}
+ .observed-result{scroll-margin-top:calc(var(--landscape-top) + 5px)}
+ .observed-page .observed-unified-card{margin-top:0}
+ .live-tabs{margin:4px 0 6px}
+ .compare-toolbar{margin:5px 0}
+ .compare-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ranking-head{flex-wrap:wrap}
+ .ranking-head button{min-height:44px}
+ .sheet{top:calc(var(--landscape-top) + 4px);max-height:calc(100dvh - var(--landscape-top) - 12px - env(safe-area-inset-bottom,0px))}
+ .notification-popover{top:calc(var(--landscape-top) + 4px);right:calc(var(--landscape-right) + 8px);max-height:calc(100dvh - var(--landscape-top) - 12px);overflow-y:auto}
+ .analysis-chip{right:calc(var(--landscape-right) + 8px);bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+ .ui-feedback:not(:empty){bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+ :host .store-data-screen.vps-matrix-active .vps-matrix-wrap{max-height:calc(100dvh - var(--landscape-top) - 22px)}
+ :host .store-data-screen .vps-matrix-search input,:host .store-data-screen .vps-matrix-density select{min-height:44px;font-size:16px}
+ :host .vps-matrix-detail.vps-matrix-floating{left:auto;right:calc(var(--landscape-right) + 8px);top:calc(var(--landscape-top) + 8px);bottom:auto;transform:none;width:min(242px,40vw);max-height:calc(100dvh - var(--landscape-top) - 18px - env(safe-area-inset-bottom,0px));overflow-y:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;padding:9px}
+ :host .vps-matrix-floating>div:first-of-type{grid-column:1/-1;padding-right:44px;min-height:44px}
+ :host .vps-matrix-floating>.vps-matrix-detail-close{top:3px;right:3px;width:44px;height:44px;border-radius:9px}
+ :host .vps-matrix-floating b{font-size:13px;overflow-wrap:anywhere}
+ :host .vps-matrix-floating small{font-size:11px}
+}
+@media (orientation:landscape) and (max-height:500px) and (min-width:640px) and (max-width:999px) and (any-pointer:coarse){
+ .observed-page:has(>.observed-card,>.observed-parallel-layout),.compare-screen{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:6px 12px;align-items:start}
+ .observed-page:has(>.observed-card,>.observed-parallel-layout)>*,.compare-screen>*{grid-column:1/-1;min-width:0}
+ .observed-page:has(>.observed-card,>.observed-parallel-layout)>.kicker{display:none}
+ .observed-page:has(>.observed-card,>.observed-parallel-layout)>h1{grid-column:1;grid-row:1;align-self:center}
+ .observed-page:has(>.observed-card,>.observed-parallel-layout)>.lead{grid-column:1;grid-row:2;margin:0}
+ .observed-page:has(>.observed-card,>.observed-parallel-layout)>.observed-modes{grid-column:2;grid-row:1/3;align-self:center}
+ .observed-page>.observed-card{grid-column:1;grid-row:3;margin:0}
+ .observed-page:has(>.observed-card)>[data-observed-detail],.observed-page:has(>.observed-card)>.observed-help{grid-column:2;grid-row:3;margin:0;min-width:0}
+ .observed-page>.observed-parallel-layout{grid-column:1/-1;grid-row:3}
+ .observed-card .observed-fields{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .observed-card .observed-fields>.field-machine{grid-column:1/-1}
+ .observed-card .observed-fields>:is(.field-games,.field-bb,.field-rb){grid-column:span 2}
+ .observed-card .observed-fields>:is(.field-tableNo,.field-diff){grid-column:span 3}
+ .observed-card .observed-fields label>span{font-size:11px;line-height:1.3;overflow-wrap:anywhere}
+ .observed-card .observed-fields>:is(.field-games,.field-bb,.field-rb)>span{min-height:2.6em}
+ .observed-parallel-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.06fr);gap:12px;align-items:start}
+ .observed-parallel-inputs,.observed-parallel-output{display:block;min-width:0}
+ .observed-parallel-output>.observed-parallel-results{margin-top:6px}
+ .observed-parallel-output>.observed-group-report{margin-top:0}
+ .observed-parallel-output:not(:has(.observed-parallel-results,.observed-group-report))>.landscape-result-placeholder{display:block;padding:12px;border:1px dashed var(--line);border-radius:10px;margin:0}
+ .observed-parallel-output .observed-group-evidence{grid-template-columns:minmax(0,1fr);gap:6px}
+ .compare-screen>.back-row{grid-column:2;grid-row:1;justify-self:end;margin:0}
+ .compare-screen>.kicker{display:none}
+ .compare-screen>h1{grid-column:1;grid-row:1;align-self:center}
+ .compare-screen>.live-tabs{grid-row:2;margin:0}
+ .compare-screen>.compare-toolbar{grid-column:1;grid-row:3;margin:0}
+ .compare-screen>.compare-list{grid-column:1;grid-row:4}
+ .compare-screen>.compare-actions{grid-column:1;grid-row:5}
+ .compare-screen>.ranking-panel{grid-column:2;grid-row:3/6;align-self:start;min-width:0;margin:0}
+}
+/* END mobile landscape analysis layout */
