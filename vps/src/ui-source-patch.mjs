@@ -1,7 +1,7 @@
 const BRIDGE_ANCHOR=' getCollectorKey:()=>v510GetCollectorKey(),';
 const BRIDGE_START='window.JUGEST_CORE_BRIDGE=window.JUGESTCoreV510.createBridge({';
 const BACKFILL_BRIDGE=' getVpsBackfillDays:()=>JSON.parse(JSON.stringify(externalDays)),';
-const JUDGED_STORE_DAY_BRIDGE=' getVpsJudgedStoreDay:(name,date)=>{let days=v510StoreDays(name),day=days.find(d=>d.date===date)||days[0]||null;if(day)ensureExternalJudgedSync([day],name);if(days.length)return v510StoreDay(name,date);return vpsMergedStoreDay(name,date)},';
+const JUDGED_STORE_DAY_BRIDGE=' getVpsJudgedStoreDay:(name,date)=>{if(vpsUsesOwnerImportedDay(name,date))return vpsMergedStoreDay(name,date);let days=v510StoreDays(name),day=days.find(d=>d.date===date)||days[0]||null;if(day)ensureExternalJudgedSync([day],name);if(days.length)return v510StoreDay(name,date);return vpsMergedStoreDay(name,date)},';
 const STORE_RESET_BRIDGE=' resetStoreAcquiredData:(name)=>vpsResetStoreAcquiredData(name),';
 const COLLECTOR_CREDENTIALS_BRIDGE=' getCollectorConnectionInfo:(includeSecret=false)=>({channelId:String(relayReceiver?.channelId||""),receiverToken:includeSecret?String(relayReceiver?.receiverToken||""):""}),';
 const MODULE_TAG='<script type="module" src="./vps-ui-enhancements.mjs"></script>';
@@ -17,14 +17,22 @@ const PIA_ACCESS_MODULE_TAG='<script type="module" src="./vps-ui-pia-access.mjs"
 const PACHINKO_UI_MODULE_TAG='<script type="module" src="./vps-ui-pachinko.mjs"></script>';
 const REMOTE_STORE_HELPER=`function vpsRemoteStoreCache(){return globalThis.JUGEST_VPS_REMOTE_STORES||null}
 function vpsHasLocalStoreData(name){return v510StoreDates(name,1).length>0}
+function vpsOwnerImportedDates(name,limit=120){let cache=vpsRemoteStoreCache();return cache?.getStores?.().some(row=>row.name===name&&row.ownerStoreList===true&&row.visibility==="private")?(cache.getDates?.(name,limit)||[]):[]}
+function vpsUsesOwnerImportedDay(name,date=""){let remote=vpsOwnerImportedDates(name),target=String(date||vpsMergedStoreDates(name,1)[0]||"");return remote.includes(target)&&!v510StoreDates(name,366).includes(target)}
 function vpsMergedStoreRows(){
  let local=v510KnownStoreRows().map(x=>({...x})),remote=vpsRemoteStoreCache()?.getStores?.()||[],rows=new Map(local.map(x=>[x.name,x]));
  for(const row of remote){if(!row?.name)continue;let current=rows.get(row.name);if(!current||!vpsHasLocalStoreData(row.name))rows.set(row.name,{...current,...row})}
  return [...rows.values()].sort((a,b)=>String(a.name||"").localeCompare(String(b.name||""),"ja"))
 }
-function vpsMergedStoreDates(name,limit=120){let local=v510StoreDates(name,limit);return local.length?local:(vpsRemoteStoreCache()?.getDates?.(name,limit)||[])}
-function vpsMergedStoreDay(name,date=""){let localDates=v510StoreDates(name,1);return localDates.length?v510StoreDay(name,date):(vpsRemoteStoreCache()?.getDay?.(name,date)||{shop:name,date:String(date||""),rows:[]})}
-function vpsMergedStoreOverview(name){return vpsHasLocalStoreData(name)?v510StoreOverview(name):(vpsRemoteStoreCache()?.getOverview?.(name)||v510StoreOverview(name))}
+function vpsMergedStoreDates(name,limit=120){let local=v510StoreDates(name,limit),owned=vpsOwnerImportedDates(name,limit);return owned.length?[...new Set([...local,...owned])].sort((a,b)=>b.localeCompare(a)).slice(0,limit):local.length?local:(vpsRemoteStoreCache()?.getDates?.(name,limit)||[])}
+function vpsMergedStoreDay(name,date=""){let localDates=v510StoreDates(name,1);return localDates.length&&!vpsUsesOwnerImportedDay(name,date)?v510StoreDay(name,date):(vpsRemoteStoreCache()?.getDay?.(name,date)||{shop:name,date:String(date||""),rows:[]})}
+function vpsMergedStoreOverview(name){
+ let local=v510StoreOverview(name),remote=vpsRemoteStoreCache()?.getOverview?.(name),owned=vpsOwnerImportedDates(name);
+ if(!vpsHasLocalStoreData(name))return remote||local;
+ if(!owned.length||!remote||!local)return local;
+ let overlap=new Set(v510StoreDates(name,366)),extra=owned.filter(date=>!overlap.has(date)).length;
+ return {...(vpsUsesOwnerImportedDay(name)?remote:local),storedDays:(Number(local.storedDays)||0)+extra};
+}
 function vpsSetActiveStore(name,opts={}){
  if(v510SetActiveStore(name,opts))return true;
  name=String(name||"").trim();if(!name||!(vpsRemoteStoreCache()?.getStores?.()||[]).some(x=>x?.name===name))return false;

@@ -128,3 +128,20 @@ test('browser analytics client delegates PIA row judgement to the protected batc
   assert.equal(new URL(seen[0].url,'https://jugest.test').pathname,'/api/vps/judge/machines');
   assert.deepEqual(JSON.parse(seen[0].options.body).machines[0].tableNo,'3090');
 });
+
+test('owner-only imported day is selectable without replacing existing local days',()=>{
+ const before=globalThis.JUGEST_VPS_REMOTE_STORES;
+ const name='テスト店',oldDate='2026-09-27',newDate='2026-11-30';
+ const local={shop:name,date:oldDate,rows:[{tableNo:'2000'}]}, imported={shop:name,date:newDate,rows:[{tableNo:'2001'}]};
+ globalThis.JUGEST_VPS_REMOTE_STORES={
+  getStores:()=>[{name,id:'owner:example',source:'external-test',ownerStoreList:true,visibility:'private'}],
+  getDates:()=>[newDate],getDay:()=>imported,getOverview:()=>({latestDate:newDate,machineRows:108,storedDays:1})
+ };
+ try{
+  const helpers=new Function('v510StoreDates','v510StoreDay','v510StoreOverview',sourcePatchTest.REMOTE_STORE_HELPER+';return {vpsMergedStoreDates,vpsMergedStoreDay,vpsMergedStoreOverview}')( ()=>[oldDate],()=>local,()=>({latestDate:oldDate,machineRows:100,storedDays:1}) );
+  assert.deepEqual(helpers.vpsMergedStoreDates(name),[newDate,oldDate]);
+  assert.deepEqual(helpers.vpsMergedStoreDay(name),imported);
+  assert.deepEqual(helpers.vpsMergedStoreDay(name,oldDate),local);
+  assert.equal(helpers.vpsMergedStoreOverview(name).storedDays,2);
+ }finally{if(before===undefined)delete globalThis.JUGEST_VPS_REMOTE_STORES;else globalThis.JUGEST_VPS_REMOTE_STORES=before}
+});
