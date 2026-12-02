@@ -3,6 +3,7 @@ import {selectTrendDates} from './vps-ui-remote-trend.mjs';
 
 const UPDATE_EVENT='jugest:vps-remote-updated';
 const PUBLIC_SOURCE='pia-public-ranking-top';
+const ownerImportedStore=row=>row?.ownerStoreList===true&&row?.visibility==='private';
 
 function publicPiaStore(row){
   return row?.source===PUBLIC_SOURCE&&row?.visibility==='public';
@@ -12,7 +13,7 @@ function normalizeStore(row){
   return {
     id:String(row?.id||''),name:String(row?.name||'').trim(),
     latestDate:String(row?.latestDate||''),dayCount:Math.max(0,Number(row?.dayCount)||0),
-    source:String(row?.source||''),visibility:String(row?.visibility||''),
+    source:String(row?.source||''),visibility:String(row?.visibility||''),ownerStoreList:row?.ownerStoreList===true,
     registered:true,enabled:true,error:false,remote:true
   };
 }
@@ -35,11 +36,12 @@ function emit(target){
   try{target?.dispatchEvent?.(new Event(UPDATE_EVENT))}catch{}
 }
 
-export function createRemoteStoreCache({client,eventTarget=globalThis}={}){
+export function createRemoteStoreCache({client,privateClient,eventTarget=globalThis}={}){
   if(!client||typeof client.listStores!=='function')throw new TypeError('client is required');
   let stores=[],generation=0;
   const datesById=new Map(),daysByKey=new Map(),pending=new Map(),trendDaysByKey=new Map();
   const byName=name=>stores.find(store=>store.name===String(name||'').trim())||null;
+  const clientFor=store=>ownerImportedStore(store)?privateClient:client;
   const dayKey=(id,date)=>`${id}|${date}`;
   function clear(){generation++;stores=[];datesById.clear();daysByKey.clear();pending.clear();trendDaysByKey.clear();emit(eventTarget)}
 
@@ -50,7 +52,7 @@ export function createRemoteStoreCache({client,eventTarget=globalThis}={}){
     if(daysByKey.has(key))return daysByKey.get(key);
     if(pending.has(key))return pending.get(key);
     const current=generation;
-    const work=Promise.resolve(client.getStoreDayById(store.id,target)).then(async payload=>{
+    const work=Promise.resolve(clientFor(store).getStoreDayById(store.id,target)).then(async payload=>{
       const normalized=normalizeDay(store,payload,target);
       if(normalized.rows.length&&typeof client.judgeMachines==='function'){
         try{
@@ -74,12 +76,18 @@ export function createRemoteStoreCache({client,eventTarget=globalThis}={}){
   async function refresh(){
     const current=generation;
     try{
-    const listed=await client.listStores();
+    const [piaResult,ownerResult]=await Promise.allSettled([
+      Promise.resolve().then(()=>client.listStores()),
+      Promise.resolve().then(()=>privateClient?.listStores()??[])
+    ]);
     if(current!==generation)return [];
-    const next=(Array.isArray(listed)?listed:[]).filter(publicPiaStore).map(normalizeStore).filter(x=>x.id&&x.name);
+    const pia=(piaResult.status==='fulfilled'&&Array.isArray(piaResult.value)?piaResult.value:[]).filter(publicPiaStore);
+    const owned=(ownerResult.status==='fulfilled'&&Array.isArray(ownerResult.value)?ownerResult.value:[]).filter(ownerImportedStore);
+    if(piaResult.status==='rejected'&&!owned.length)throw piaResult.reason;
+    const next=[...pia,...owned.filter(row=>!pia.some(store=>store.name===row.name))].map(normalizeStore).filter(x=>x.id&&x.name);
     stores=next.sort((a,b)=>a.name.localeCompare(b.name,'ja'));
     await Promise.all(stores.map(async store=>{
-      const payload=await client.getStoreDaysById(store.id,{limit:366});
+      const payload=await clientFor(store).getStoreDaysById(store.id,{limit:366});
       if(current!==generation)return;
       const dates=(Array.isArray(payload?.days)?payload.days:[]).map(x=>String(x?.date||'')).filter(Boolean).sort((a,b)=>b.localeCompare(a));
       datesById.set(store.id,dates);
@@ -105,7 +113,7 @@ export function createRemoteStoreCache({client,eventTarget=globalThis}={}){
         let day=trendDaysByKey.get(key)||daysByKey.get(key)||null;
         if(!day){
           let payload;
-          try{payload=await client.getStoreDayById(store.id,date)}
+          try{payload=await clientFor(store).getStoreDayById(store.id,date)}
           catch(error){if(epoch===generation&&[401,403].includes(error?.status))clear();throw error}
           if(epoch!==generation)throw new Error('接続状態が変わったため取得を中断しました');
           day=normalizeDay(store,payload,date);
@@ -145,7 +153,7 @@ export function createRemoteStoreCache({client,eventTarget=globalThis}={}){
   });
 }
 if(typeof window!=='undefined'&&typeof document!=='undefined'){
-  const cache=createRemoteStoreCache({client:createVpsAnalyticsClient({piaOnly:true}),eventTarget:globalThis});
+  const cache=createRemoteStoreCache({client:createVpsAnalyticsClient({piaOnly:true}),privateClient:createVpsAnalyticsClient(),eventTarget:globalThis});
   globalThis.JUGEST_VPS_REMOTE_STORES=cache;
   const refresh=()=>cache.refresh().catch(()=>{});
   void refresh();

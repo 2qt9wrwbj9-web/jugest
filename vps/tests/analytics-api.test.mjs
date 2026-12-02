@@ -175,3 +175,20 @@ test('cross-channel store reads are forbidden and analytics API is read-only',as
     assert.equal(post.headers.get('allow'),'GET, HEAD');
   }finally{await f.close()}
 });
+
+test('owner store list opt-in is visible only after the existing channel authorization',async()=>{
+ const f=await fixture();
+ try{
+  const d=openDatabase(f.canonicalDbPath);
+  const meta=channel=>canonicalJson({source:'external-test',collectorChannelId:channel,visibility:'private',ownerStoreList:true});
+  d.prepare('UPDATE stores SET source_metadata_json=? WHERE id=?').run(meta(CHANNEL),'store-a');
+  d.prepare('UPDATE stores SET source_metadata_json=? WHERE id=?').run(meta('another-channel'),'store-b');
+  d.close();
+  const {stores}=await (await fetch(f.base+'/api/vps/stores',{headers:f.auth})).json();
+  assert.equal(stores.find(s=>s.id==='store-a').ownerStoreList,true);
+  assert.equal(stores.find(s=>s.id==='store-b'),undefined);
+  assert.equal(stores.find(s=>s.id==='pia:35').ownerStoreList,undefined);
+  assert.equal((await fetch(f.base+'/api/vps/stores')).status,401);
+  assert.equal((await fetch(f.base+'/api/vps/stores/store-b/days',{headers:f.auth})).status,403);
+ }finally{await f.close()}
+});
