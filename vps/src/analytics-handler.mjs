@@ -9,6 +9,7 @@ import {enrichStoredStoreReadPayload,getActiveStoreModel} from './research/store
 import {JUGGLER_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
 import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
 import {authenticateReceiver,authenticateAssistantRead,assistantReadKeyStatus,rotateAssistantReadKey,revokeAssistantReadKey} from './assistant-read-key.mjs';
+import {observationStores,observationDetail} from './pia-observations.mjs';
 import {canReadPiaRoute} from './access/handler.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
@@ -61,7 +62,7 @@ function auditStoreRead(db,storeId,payload){
   }catch{return payload}
 }
 
-export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,resourceStatusBuilder=buildResourceStatus,authenticatePia=()=>null}={}){
+export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,resourceStatusBuilder=buildResourceStatus,authenticatePia=()=>null,piaObservationDb=process.env.JUGEST_PIA_OBSERVATION_DB}={}){
   if(typeof relayDbPath!=='string'||!relayDbPath.trim())throw new TypeError('relayDbPath is required');
   if(typeof canonicalDbPath!=='string'||!canonicalDbPath.trim())throw new TypeError('canonicalDbPath is required');
   if(typeof resourceStatusBuilder!=='function')throw new TypeError('resourceStatusBuilder must be a function');
@@ -93,6 +94,11 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       const machines=await Promise.all(body.machines.map((row,index)=>judgeInputRow(row,index,rootDir)));
       sendJson(req,res,200,{ok:true,judgeVersion:JUDGE_VERSION,machines});return;
     }
+    if(parts.length===5&&parts[2]==='stores'&&parts[4]==='observations'){
+      if(!piaOnly){sendJson(req,res,403,{ok:false,code:'pia_view_scope_denied'});return}
+      const result=observationDetail(piaObservationDb,rootDir,parts[3],url.searchParams.get('machine'));
+      sendJson(req,res,result?200:404,result?{ok:true,...result}:{ok:false,code:'observation_not_found'});return;
+    }
     const db=openDatabase(canonicalDbPath);
     try{
       migrate(db);
@@ -102,10 +108,16 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       if(parts.length===3&&parts[2]==='stores'){
         const rows=db.prepare('SELECT id,name,source_metadata_json,created_at,updated_at FROM stores ORDER BY name,id').all();
         const stores=rows.flatMap(row=>{const metadata=storeMetadata(row.source_metadata_json);if(piaOnly?metadata.source!=='pia-public-ranking-top':!canAccessStoreMetadata(metadata,auth.channelId))return [];const latest=db.prepare("SELECT MAX(business_date) AS latest,COUNT(*) AS days FROM store_days WHERE store_id=? AND quality_status='valid'").get(row.id);return [{id:row.id,name:row.name,latestDate:latest?.latest??null,dayCount:Number(latest?.days)||0,updatedAt:row.updated_at,source:String(metadata.source||''),visibility:metadata.visibility==='public'?'public':'private',...(!piaOnly&&metadata.ownerStoreList===true&&metadata.visibility==='private'?{ownerStoreList:true}:{})}]});
+        if(piaOnly){for(const o of observationStores(piaObservationDb,rootDir)){const existing=stores.find(s=>s.id===o.id);if(existing){existing.observationAvailable=true;existing.observation=o;}else stores.push({id:o.id,name:o.name,latestDate:null,dayCount:0,updatedAt:null,source:'pia-public-ranking-top',visibility:'public',observationOnly:true,observationAvailable:true,observation:o})}}
         sendJson(req,res,200,{ok:true,stores});return;
       }
       if(parts[2]!=='stores'||parts.length<4){sendJson(req,res,404,{ok:false,code:'not_found'});return}
-      const storeId=parts[3],access=authorizedStore(db,storeId,auth.channelId,piaOnly);if(!access.store){sendJson(req,res,access.status,{ok:false,code:access.status===403?'forbidden':'store_not_found'});return}
+      const storeId=parts[3];
+      if(piaOnly&&parts.length===5&&parts[4]==='days'&&!db.prepare('SELECT 1 FROM stores WHERE id=?').get(storeId)){
+        const o=observationStores(piaObservationDb,rootDir).find(x=>x.id===storeId);
+        if(o){sendJson(req,res,200,{ok:true,store:{id:o.id,name:o.name},days:[],observationOnly:true});return}
+      }
+      const access=authorizedStore(db,storeId,auth.channelId,piaOnly);if(!access.store){sendJson(req,res,access.status,{ok:false,code:access.status===403?'forbidden':'store_not_found'});return}
       if(parts.length===5&&parts[4]==='days'){
         const limit=Math.min(366,Math.max(1,Math.trunc(Number(url.searchParams.get('limit'))||60)));
         const rows=db.prepare(`SELECT d.business_date,d.parser_version,d.quality_status,COUNT(m.machine_key) AS machine_count FROM store_days d LEFT JOIN machine_day_data m ON m.store_id=d.store_id AND m.business_date=d.business_date WHERE d.store_id=? AND d.quality_status='valid' GROUP BY d.store_id,d.business_date ORDER BY d.business_date DESC LIMIT ?`).all(storeId,limit).reverse();
