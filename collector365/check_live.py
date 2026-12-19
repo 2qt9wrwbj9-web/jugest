@@ -16,13 +16,13 @@ def test(url):
         print(host,'received',len(b),re.findall('<title>(.*?)</title>',b.decode('utf8','replace'))[:1])
         if host=='slo-navi.com':
             import collections
-            print('headers',collections.Counter(tuple(t['rows'][0]) for t in Doc(b).tables if t['rows']).most_common(8))
-            print('example',[(t['heading'],len(t['rows']),t['rows'][:2]) for t in Doc(b).tables if len(t['rows'])>4][:3])
+            print('matching',[(len(t['rows']),t['rows'][-1][:6]) for t in Doc(b).tables if t['rows'] and '機種名' in t['rows'][0]][:4])
             print(host,len(decode_slona(b,url,'アビバ南足柄店','2026-11-18','11555')))
         if host=='www.p-world.co.jp':
             out,nxt,count=directory(b,clean(url),'神奈川県')
             cards=re.split(r'<div[^>]*class="[^"]*js-hallList-item[^"]*"[^>]*>',b.decode())[1:]
-            print('examples',[(plain(v[:1800])[:180]) for v in cards if '.p-world.jp' not in v or not any(a['name'] in v[:2200] for a in out.values())][:3])
+            print('card',cards[1][:1750].replace('\n',' '))
+            print('missing',[(plain(v[:1750])[:95]) for v in cards if not any(k[7:]+'.p-world.jp' in v[:1900] for k in out)][:4])
             print('directory',len(out),count,nxt)
         if host=='min-repo.com':
             window=[(dt.date.today()-dt.timedelta(days=i)).isoformat() for i in range(1,9)]
@@ -31,10 +31,11 @@ def test(url):
             if plan:
                 day=max(plan);link=plan[day]
                 print('daily',link)
-                daily=http(link,12000000)
-                print('body',len(daily),daily[:65])
-                rows,kids=parse('minrepo',daily,link,'ジアス大船',day,'whole')
-                print('minrepo targets',len(rows),len(kids))
+                link=link.split('?')[0]
+                daily=http(link)
+                print('article',len(daily),[(t,p.query[:55]) for x,p,t in published(daily,link) if p.query.startswith('kishu=')][:4])
+                kids=report_links(daily,link,'ジアス大船',day)
+                print('children',len(kids))
                 for role,x in kids[:1]:
                     rr,_=parse('minrepo',http(x),x,'ジアス大船',day,role)
                     print('model',len(rr),rr[0])

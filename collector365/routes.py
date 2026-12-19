@@ -85,3 +85,15 @@ def parse(src,body,url,name,day,role):
     elif role=='model':rows=minrepo_model(body,url,name,day,q['kishu'][0])
     else:rows=[minrepo_unit(body,name,day,q['num'][0])['rows'][day]]
     return [r for r in rows if target(r['model'])],sorted(set(children))
+
+def report_links(body,url,name,day):
+    from html_decode import day_title
+    day_title(day,name,Doc(body))
+    base=u.urlsplit(url)
+    links=set()
+    for x,p,t in published(body,url):
+        q=u.parse_qs(p.query)
+        if p.netloc==base.netloc and p.path==base.path and list(q)==['kishu'] and len(q['kishu'])==1 and target(q['kishu'][0]):
+            links.add(('model',clean(x)))
+    require(links,'no published model links')
+    return sorted(links)

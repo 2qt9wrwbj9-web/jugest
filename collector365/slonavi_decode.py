@@ -19,8 +19,13 @@ def decode_slona(body,url,store,day,provider_id):
   require(not t['complex'] and len(set(h))==len(h),'table shape')
   require(all(len(x)==len(h) for x in t['rows'][1:]),'ragged')
   tables.append((h,t['rows'][1:]))
- require(len(tables)==1,'missing or ambiguous daily table')
- h,rows=tables[0]
- out=unique_rows([display_row(dict(zip(h,x))) for x in rows])
- require(all(all(r[k] is not None for k in ('games','bb','rb','diff')) for r in out),'incomplete counters')
+ require(tables,'missing daily table')
+ tables.sort(key=lambda t:len(t[1]),reverse=True)
+ def as_rows(h,rows):
+  return [display_row(dict(zip(h,x))) for x in rows if re.fullmatch('[0-9]+',x[h.index('台番号')])]
+ out=unique_rows(as_rows(*tables[0]))
+ base={r['machine_no']:r for r in out}
+ for h,rows in tables[1:]:
+  for r in as_rows(h,rows):
+   require(base.get(r['machine_no'])==r,'conflicting secondary table')
  return out
