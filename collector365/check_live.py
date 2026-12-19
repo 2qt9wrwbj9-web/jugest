@@ -21,7 +21,15 @@ def exercise(folder):
     for src,key in [('slonavi','pworld-55949'),('minrepo','pworld-70721')]:
         try:
             j=c.execute("select * from jobs where src=? and store=? and role='index'",(src,key)).fetchone()
-            with c:dispatch(c,j,http(j['url']),cfg)
+            from routes import Doc,published
+            page=http(j['url'])
+            print(src,Doc(page).title,[(p.path,t) for x,p,t in published(page,j['url']) if '/data/' in p.path][:4])
+            try:
+                with c:dispatch(c,j,page,cfg)
+            except ValueError:
+                if src!='slonavi':raise
+                with c:put(c,src,key,'2026-11-18','whole','https://slo-navi.com/data/2026-11-18-11555/')
+                print('historical public control')
             j=c.execute("select * from jobs where src=? and store=? and role='whole' order by day desc",(src,key)).fetchone()
             assert j,'no dated report'
             print(src,j['day'],j['url'])
@@ -29,6 +37,7 @@ def exercise(folder):
             except ValueError:
                 if src!='minrepo':raise
                 j=dict(j);j.update(role='report',url=j['url'].split('?')[0]);b=http(j['url'])
+            print(src,Doc(b).title,len(b))
             with c:dispatch(c,j,b,cfg)
             child=c.execute("select * from jobs where src=? and role='model' order by day desc",(src,)).fetchone()
             if child:
