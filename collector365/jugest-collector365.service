@@ -1,25 +1,18 @@
 [Unit]
-Description=JUGEST public daily slot collection
-Wants=network-online.target
-After=network-online.target
+Description=JUGEST public history collector
 StartLimitIntervalSec=0
 
 [Service]
-Type=simple
-DynamicUser=yes
-StateDirectory=jugest-collector365
-WorkingDirectory=/opt/jugest-collector365
-LoadCredential=receiver:/etc/jugest-collector365/receiver
-Environment=JUGEST_TOKEN_FILE=%d/receiver
-ExecStartPre=/usr/bin/test -s %d/receiver
-ExecStart=/usr/bin/python3 -u -B worker.py config.json
+WorkingDirectory=%h/work/collector365
+ExecStart=/usr/bin/python3 -u -B local365.py %h/.local/share/jugest365/collector.sqlite
 Restart=always
 RestartSec=30
 RuntimeMaxSec=24h
-NoNewPrivileges=true
+TimeoutStopSec=30
+MemoryMax=420M
+CPUQuota=75%
 UMask=0077
-MemoryMax=320M
-CPUQuota=60%
+NoNewPrivileges=yes
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=default.target
