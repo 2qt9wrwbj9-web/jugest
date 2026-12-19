@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 PATH = "/collector-autonomous/v3/raw/submit"
 MAX_REQUEST = 6_000_000
-DOMAINS = {"anaslo": "ana-slo.com", "slorepo": "slorepo.com", "minrepo": "min-repo.com"}
+DOMAINS = {"slonavi":"slo-navi.com", "anaslo": "ana-slo.com", "slorepo": "slorepo.com", "minrepo": "min-repo.com"}
 SAFE_ID = re.compile(r"[A-Za-z0-9_-]{1,80}\Z")
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\Z")
 DIGEST = re.compile(r"[0-9a-f]{64}\Z")
@@ -81,7 +81,7 @@ def validate(data):
         encoded = raw.get("body")
         require(isinstance(encoded,str), "body")
         body = base64.b64decode(encoded, validate=True)
-        cap = 4_000_000 if provider == "anaslo" and role == "whole" and media == "text/html" else 1_000_000
+        cap = 4_000_000 if provider in ("anaslo","slonavi") and role == "whole" and media == "text/html" else 1_000_000
         require(0 < len(body) <= cap, "body size")
         require(hashlib.sha256(body).hexdigest() == digest, "body digest")
         return obj, body

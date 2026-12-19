@@ -9,7 +9,7 @@ from html_decode import ana_html,minrepo_whole,minrepo_unit,papimo_html,pmoba_ht
 from adapters.providers import anaslo
 from discover import minrepo_base,minrepo_model
 from adapters.extract import display_row,unique_rows
-VERSION='r9.0'
+VERSION='r9.1'
 FIELDS=('games','bb','rb','diff')
 def packed(x):return json.dumps(x,ensure_ascii=False,sort_keys=True,separators=(',',':'),allow_nan=False)
 def sha(x):return hashlib.sha256(x).hexdigest()
@@ -54,6 +54,7 @@ def auto_context(p, context):
  q=parse_qs(urlsplit(p['url']).query)
  x=dict(source=p['provider'],store=p['store'],revision=p['revision'],route=p['route'],role=p['role'],
         name=context[0],address=context[1],url=p['url'],evidence='authenticated device submission; source validation required',raw_format='html')
+ if p['provider']=='slonavi':x['provider_store_id']=urlsplit(p['url']).path.rstrip('/').split('-')[-1]
  if p['role']=='model' and len(q.get('kishu',[]))==1:x['model']=q['kishu'][0]
  if p['role']=='unit' and len(q.get('num',[]))==1:x['unit']=q['num'][0]
  return x

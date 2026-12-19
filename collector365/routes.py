@@ -25,13 +25,18 @@ def directory(body,url,region):
         key=re.fullmatch(r'https://([a-zA-Z0-9-]+)\.p-world\.jp/?',field('p','js-hallList-item-url'))
         if not name or not key or not addr.startswith(region):continue
         if re.match('PIA|ピア(?:横浜|大船|川崎|町田|上野|池袋)',norm(name).upper()):continue
-        out['pworld-'+key[1].lower()]=dict(name=name,address=addr,region=region)
+        rates=[norm(plain(v)) for v in re.findall(r'''<span\s+[^>]*data-type=["']s["'][^>]*>(.*?)</span>''',card,re.S)]
+        def high(v):
+            m=re.fullmatch(r'(\d+)円/(\d+)枚',v)
+            return bool(m and int(m[2]) and 20<=int(m[1])/int(m[2])<22) or v in ('20','20円')
+        out['pworld-'+key[1].lower()]=dict(name=name,address=addr,region=region,
+            rate_only=bool(rates) and all(map(high,rates)),rates=rates,evidence=url)
     require(out,'empty directory')
     nxt=next((clean(x) for x,p,t in published(body,url) if x.split('?')[0]==prefix and x!=url and norm(t) in ('次へ','次へ>','次のページ')),None)
     return out,nxt,len(cards)
 def indexes(store):
     region=store['region'];name=u.quote(store['name'],safe='')
-    return {'anaslo':clean('https://ana-slo.com/ホールデータ/'+region+'/'+name+'-データ一覧/'),
+    return {'slonavi':store.get('slonavi') or 'https://slo-navi.com/'+REGIONS[region]+'/', 'anaslo':clean('https://ana-slo.com/ホールデータ/'+region+'/'+name+'-データ一覧/'),
             'minrepo':'https://min-repo.com/tag/'+name+'/',
             'slorepo':store.get('slorepo') or 'https://www.slorepo.com/prefecture/?prefecture='+u.quote(region)}
 def hall(body,url,name):
@@ -46,7 +51,10 @@ def days(src,body,url,name,window):
         path=u.unquote(p.path);label=norm(t)
         for day in window:
             d=dt.date.fromisoformat(day)
-            if src=='anaslo':
+            if src=='slonavi':
+                m=re.fullmatch('/hall/([0-9]+)/',root.path)
+                if not m or path!='/data/'+day+'-'+m[1]+'/':continue
+            elif src=='anaslo':
                 if norm(path)!=norm('/'+day+'-'+name+'-data/'):continue
             elif src=='slorepo':
                 if path.rstrip('/')!=root.path+d.strftime('%Y%m%d'):continue

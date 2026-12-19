@@ -1,0 +1,22 @@
+{
+  "regions": [
+    "神奈川県",
+    "東京都"
+  ],
+  "lookback": 7,
+  "state": "/var/lib/jugest-collector365",
+  "seeds": {
+    "pworld-70721": {
+      "region": "神奈川県",
+      "name": "ジアス大船",
+      "address": "神奈川県鎌倉市大船1-7-1",
+      "slorepo": "https://www.slorepo.com/hall/1299/"
+    },
+    "pworld-55949": {
+      "region": "神奈川県",
+      "name": "アビバ南足柄店",
+      "address": "神奈川県南足柄市狩野123",
+      "slonavi": "https://slo-navi.com/hall/11555/"
+    }
+  }
+}
