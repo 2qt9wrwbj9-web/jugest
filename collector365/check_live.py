@@ -28,16 +28,19 @@ def exercise(folder):
                 with c:dispatch(c,j,page,cfg)
             except ValueError:
                 if src!='slonavi':raise
-                with c:put(c,src,key,'2026-11-18','whole','https://slo-navi.com/data/2026-11-18-11555/')
+                links=days(src,page,j['url'],'アビバ南足柄店',[(today()-dt.timedelta(days=i)).isoformat() for i in range(1,62)])
+                d=max(links)
+                with c:put(c,src,key,d,'whole',links[d])
                 print('historical public control')
             j=c.execute("select * from jobs where src=? and store=? and role='whole' order by day desc",(src,key)).fetchone()
             assert j,'no dated report'
             print(src,j['day'],j['url'])
+            if src=='minrepo':
+                j=dict(j);j.update(role='report',url=j['url'].split('?')[0])
             try:b=http(j['url'])
-            except ValueError:
-                if src!='minrepo':raise
-                j=dict(j);j.update(role='report',url=j['url'].split('?')[0]);b=http(j['url'])
+            except ValueError:raise
             print(src,Doc(b).title,len(b))
+            if src=='minrepo':print('report models',[(p.query[:60],t) for x,p,t in published(b,j['url']) if p.query.startswith('kishu=')][:2])
             with c:dispatch(c,j,b,cfg)
             child=c.execute("select * from jobs where src=? and role='model' order by day desc",(src,)).fetchone()
             if child:
