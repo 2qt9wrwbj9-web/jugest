@@ -1,3 +1,4 @@
+from routes import *
 from net import Http,ThreadPoolExecutor
 import re
 from slonavi_decode import decode_slona
@@ -14,6 +15,20 @@ def test(url):
         b=http(url)
         print(host,'received',len(b),re.findall('<title>(.*?)</title>',b.decode('utf8','replace'))[:1])
         if host=='slo-navi.com':print(host,len(decode_slona(b,url,'アビバ南足柄店','2026-11-18','11555')))
+        if host=='www.p-world.co.jp':
+            out,nxt,count=directory(b,clean(url),'神奈川県')
+            print('directory',len(out),count,nxt)
+        if host=='min-repo.com':
+            window=[(dt.date.today()-dt.timedelta(days=i)).isoformat() for i in range(1,9)]
+            plan=days('minrepo',b,clean(url),'ジアス大船',window)
+            print('days',plan,[(p.path,t) for _,p,t in published(b,clean(url)) if re.fullmatch('/[0-9]+/',p.path)][:3])
+            if plan:
+                day=max(plan);link=plan[day]
+                rows,kids=parse('minrepo',http(link),link,'ジアス大船',day,'whole')
+                print('minrepo targets',len(rows),len(kids))
+                for role,x in kids[:1]:
+                    rr,_=parse('minrepo',http(x),x,'ジアス大船',day,role)
+                    print('model',len(rr),rr[0])
         if host=='ana-slo.com':print(host,len(ana_html(b,'ジアス大船','2026-12-14')))
     except Exception as e:print(host,type(e).__name__,str(e)[:120])
-with ThreadPoolExecutor(4) as pool:list(pool.map(test,samples))
+with ThreadPoolExecutor(4) as pool:list(pool.map(test,[samples[i] for i in (0,2,4)]))

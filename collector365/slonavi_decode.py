@@ -8,8 +8,8 @@ def decode_slona(body,url,store,day,provider_id):
  require(u.scheme=='https' and u.hostname=='slo-navi.com' and not u.query and not u.fragment and not u.username and not u.password and u.port in (None,443),'URL origin')
  require(isinstance(provider_id,str) and re.fullmatch(r'[0-9]+',provider_id) and u.path==f'/data/{day}-{provider_id}/','store/day URL')
  d=dt.date.fromisoformat(day);doc=Doc(body)
- match=re.match(r'^(\d{4})/(\d{1,2})/(\d{1,2})\s+',doc.title)
- require(match and dt.date(*map(int,match.groups()))==d and store in doc.title,'store/day title')
+ match=re.match(r'^(\d{4})/(\d{1,2})/(\d{1,2})(?:\(([月火水木金土日])\))?\s+(.+?)(?:｜|$)',doc.title)
+ require(match and dt.date(*map(int,match.groups()[:3]))==d and (not match[4] or match[4]=='月火水木金土日'[d.weekday()]) and norm(match[5])==norm(store),'store/day title')
  need={'機種名','台番号','G数','差枚','BB','RB'}
  tables=[]
  for t in doc.tables:
