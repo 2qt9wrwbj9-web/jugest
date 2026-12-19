@@ -23,7 +23,7 @@ def request(url,cap):
         with req.build_opener(Strict).open(req.Request(url,headers={'User-Agent':UA}),timeout=15) as f:
             if f.status!=200:raise ValueError('partial')
             body=f.read(cap+1)
-            if not 0<len(body)<=cap:raise ValueError('body limit')
+            if not 0<len(body)<=cap:raise ValueError('body limit '+str(len(body)))
             return body
     except HTTPError as e:
         if e.code==429:
