@@ -27,6 +27,8 @@ def open_state(path):
     create index if not exists pending on archive(ack,due);
     create table if not exists observed(store,day,unit,src,role,model,games,bb,rb,diff,receipt,stamp,primary key(store,day,unit,src,role));
     create table if not exists rates(store,day,unit,rate,evidence,primary key(store,day,unit));
+    create index if not exists observations_by_receipt on observed(receipt);
+    create index if not exists archive_by_day on archive(store,day,ack);
     create table if not exists status(k primary key,v);
     create view if not exists eligible as
     with ranked as (select o.*,r.evidence,row_number() over(partition by o.store,o.day,o.unit order by
@@ -92,7 +94,16 @@ def dispatch(c,j,body,cfg):
             return 604800
         window=[(today()-dt.timedelta(days=i)).isoformat() for i in range(1,cfg.get('lookback',7)+1)]
         found=days(src,body,url,s['name'],window)
-        require(found,'no current links')
+        if not found:
+            if src=='slonavi':
+                history=days(src,body,url,s['name'],[(today()-dt.timedelta(days=i)).isoformat() for i in range(1,62)])
+                if history:
+                    stale=max(history)
+                    put(c,src,key,stale,'whole',history[stale])
+                    c.execute('insert or replace into status values(?,?)',('stale:'+src+':'+key,stale))
+                    return 86400
+            raise ValueError('no current links')
+        c.execute('delete from status where k=?',('stale:'+src+':'+key,))
         for d,x in sorted(found.items(),reverse=True):
             put(c,src,key,d,'day_index' if src=='slorepo' else 'whole',x)
         return 21600 if window[0] in found else 5400
@@ -102,7 +113,9 @@ def dispatch(c,j,body,cfg):
         return None
     rows,children=parse(src,body,url,s['name'],day,role)
     for sub,link in children:put(c,src,key,day,sub,link)
-    if role!='day_index':archive(c,j,body,rows)
+    if role!='day_index':
+        if rows:archive(c,j,body,rows)
+        else:raise ValueError('empty target set; not a receipt')
     # One delayed revision check after publication, then retire this URL.
     return 43200 if day==(today()-dt.timedelta(days=1)).isoformat() and dt.datetime.now(JST).hour<12 else None
 def envelope(c,a):
@@ -138,6 +151,15 @@ def step(c,cfg,http):
         if region not in cfg['regions']:
             with c:c.execute('update jobs set due=? where id=?',(now+86400,j['id']))
             return True
+        # Once an acknowledged whole report has all counters for its target units,
+        # avoid repeating the machine-by-machine crawl on secondary providers.
+        if j['day'] and src in ('minrepo','slorepo') and c.execute("""
+            select 1 from archive a join observed o on a.id=o.receipt
+            where a.store=? and a.day=? and a.ack=1 and a.src='anaslo' and a.role='whole'
+            group by a.id having count(*)=count(o.bb) and count(*)=count(o.rb)
+                and count(*)=count(o.games) and count(*)=count(o.diff)""",(key,j['day'])).fetchone():
+            with c:c.execute("update jobs set due=1e12,error='' where id=?",(j['id'],))
+            return True
         if role=='index' and ('/prefecture/' in url or (src=='slonavi' and '/hall/' not in url)):
             if not hasattr(http,'history'):http.history={}
             at,b=http.history.get(url,(0,None))
@@ -151,6 +173,8 @@ def step(c,cfg,http):
         err=type(e).__name__+' '+str(e)[:150]
         delay=min(86400,300*2**min(9,j['tries']))
         with c:
+            if role in ('model','unit','whole','day_index','report') and j['tries']>=5:
+                delay=86400*7
             if isinstance(e,Deferred):
                 delay=e.seconds
                 c.execute('insert or replace into cooldown values(?,?,?)',(src,now+delay,err))
@@ -162,6 +186,7 @@ def step(c,cfg,http):
     return True
 def health(c):
     return {k:c.execute(sql).fetchone()[0] for k,sql in {
+        'stale_indexes':"select count(*) from status where k like 'stale:%'",
         'stores':'select count(*) from stores','retry':"select count(*) from jobs where error!=''",
         'unconfirmed':'select count(*) from archive where ack=0','receipts':'select count(*) from archive where ack=1',
         'last_capture':'select max(stamp) from archive','eligible':'select count(*) from eligible',
@@ -178,7 +203,7 @@ def run(cfg):
             print(pack(stats),flush=True)
             with c:
                 c.execute("insert or replace into status values('heartbeat',?)",(time.time(),))
-                c.execute("delete from jobs where day!='' and day<? and due=1e12",((today()-dt.timedelta(days=cfg.get('lookback',7)+14)).isoformat(),))
+                c.execute("delete from jobs where day!='' and day<? and due=1e12",((today()-dt.timedelta(days=max(62,cfg.get('lookback',7)+14))).isoformat(),))
             next_status=time.time()+60
         busy=send(c,transmit)
         if pending<cfg.get('max_pending',2000000000):busy=step(c,cfg,http) or busy

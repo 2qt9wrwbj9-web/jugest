@@ -10,8 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - name: Run public read-only sample
+      - name: Calendar and rate regression
+        run: python3 collector365/test_calendar.py
+      - name: Public sample without production access
+        if: contains(github.event.head_commit.message, '[sample]')
         run: python3 collector365/check_live.py
