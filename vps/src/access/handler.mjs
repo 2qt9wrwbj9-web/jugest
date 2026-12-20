@@ -1,11 +1,11 @@
-import {randomBytes,createHmac} from 'node:crypto';
+import {randomBytes,createHash,createHmac} from 'node:crypto';
 import {isIP} from 'node:net';
 import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse} from '@simplewebauthn/server';
 import {createAccessStore,ACCESS_LIMITS} from './store.mjs';
 import {validateAccessConfig} from './config.mjs';
 
 export const ACCESS_COOKIES=Object.freeze({admin:'__Host-jugest_admin',viewer:'__Host-jugest_pia',ceremony:'__Host-jugest_ceremony'});
-const ACCESS_ROUTES=new Set(['admin/state','viewer/status','register/options','register/verify','login/options','login/verify','reauth/options','reauth/verify','viewer/redeem','viewer/logout','admin/logout','admin/invites','admin/enrollment'].map(route=>'/api/access/'+route));
+const ACCESS_ROUTES=new Set(['native/exchange','admin/state','viewer/status','register/options','register/verify','login/options','login/verify','reauth/options','reauth/verify','viewer/redeem','viewer/logout','admin/logout','admin/invites','admin/enrollment'].map(route=>'/api/access/'+route));
 const header=(req,name)=>String(req.headers?.[name]??'');
 export function ratePeerAddress(req,config){
   const direct=String(req.socket?.remoteAddress??'local');
@@ -47,6 +47,10 @@ export function canReadPiaRoute(parts,method){
 export function createAccessHandler({config}={}){
   config=validateAccessConfig(config);
   const now=config?.now??Date.now,rateSalt=randomBytes(32);
+  const pending=new Map(),tickets=new Map();
+  function prune(){
+    for(const map of [pending,tickets])for(const [id,item] of map)if(item.until<=now())map.delete(id);
+  }
   function authenticate(req){
     if(!config||header(req,'sec-fetch-site')==='cross-site')return null;
     let store;
@@ -59,6 +63,34 @@ export function createAccessHandler({config}={}){
     if(!['GET','HEAD','POST'].includes(method)){send(req,res,405,{ok:false,code:'method_not_allowed'},{allow:'GET, HEAD, POST'});return}
     const foreign=header(req,'sec-fetch-site')==='cross-site';
     if(foreign||(method==='POST'&&(header(req,'origin')!==config.origin||header(req,'x-jugest-access')!=='1'||!/^application\/json(?:\s*;|$)/i.test(header(req,'content-type'))))){send(req,res,403,{ok:false,code:'origin_denied'});return}
+    if(method==='GET'&&route==='/api/access/native'){
+      const nonce=randomBytes(18).toString('base64');
+      res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store','referrer-policy':'no-referrer',
+        'content-security-policy':"default-src 'none'; script-src 'nonce-"+nonce+"'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"});
+      res.end(`<!doctype html><html lang="ja"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JUGEST 管理者ログイン</title>
+<style>body{background:black;color:white;font:17px system-ui;margin:12vh 7vw}button{font:inherit;font-weight:bold;background:#edff00;border:0;border-radius:12px;padding:16px;width:100%}</style>
+<h1>JUGEST</h1><p>管理者としてアプリにログインします。</p><button id="login">パスキーで続ける</button><p id="msg" role="status"></p>
+<script nonce="${nonce}">
+const params=new URLSearchParams(location.hash.slice(1)),state=params.get('state'),nativeChallenge=params.get('challenge');
+const btn=document.querySelector('#login'),msg=document.querySelector('#msg');
+async function post(path,data){
+ const r=await fetch('/api/access/login/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Jugest-Access':'1'},body:JSON.stringify(data)});
+ if(!r.ok)throw Error();return r.json();
+}
+btn.onclick=async()=>{
+ btn.disabled=true;
+ try{
+  if(!/^[a-f0-9-]{36}$/i.test(state)||!nativeChallenge)throw Error();
+  const {options,flowId}=await post('options',{nativeChallenge});
+  const key=await navigator.credentials.get({publicKey:PublicKeyCredential.parseRequestOptionsFromJSON(options)});
+  const {code}=await post('verify',{flowId,response:key.toJSON(),nativeChallenge});
+  if(!code)throw Error();
+  msg.textContent='アプリに戻ります';
+  location.href='jugest-native://admin-callback?'+new URLSearchParams({code,state});
+ }catch{btn.disabled=false;msg.textContent='認証できませんでした。登録済みの管理者パスキーで再試行してください。'}
+};
+</script></html>`);return;
+    }
     const revoke=route.match(/^\/api\/access\/admin\/(invites|sessions|credentials)\/([a-f0-9-]{36})\/revoke$/);
     if(!ACCESS_ROUTES.has(route)&&!revoke){send(req,res,404,{ok:false,code:'not_found'});return}
     let store;
@@ -89,6 +121,16 @@ export function createAccessHandler({config}={}){
         send(req,res,429,{ok:false,code:'too_many_attempts'},{'retry-after':'300'});return;
       }
       const body=await jsonBody(req);
+      prune();
+      if(route==='/api/access/native/exchange'){
+        const ticket=tickets.get(body.code);
+        if(!ticket||typeof body.verifier!=='string'||!/^[a-zA-Z0-9_-]{43}$/.test(body.verifier)||
+          createHash('sha256').update(body.verifier).digest('base64url')!==ticket.challenge)throw new Error('invalid_authentication');
+        tickets.delete(body.code);
+        const admin=store.authenticateAdmin(ticket.token);
+        if(!admin)throw new Error('invalid_authentication');
+        send(req,res,200,{ok:true,expiresAt:admin.expiresAt},{'set-cookie':cookie(ACCESS_COOKIES.admin,ticket.token,(admin.expiresAt-now())/1000)});return;
+      }
       // Reading a body can await network input: do not retain pre-revocation authorization.
       if(adminRoute&&!requireAdmin())return;
       if(route==='/api/access/register/options'){
@@ -112,6 +154,10 @@ export function createAccessHandler({config}={}){
         if(reauth&&!credential)throw new Error('invalid_authentication');
         const options=await generateAuthenticationOptions({rpID:config.rpID,userVerification:'required',allowCredentials:reauth?[{id:credential.webauthn_id}]:[]});
         const ceremonyToken='JGC_'+randomBytes(32).toString('base64url'),flow=store.putChallenge({flow:reauth?'reauth':'login',challenge:options.challenge,ceremonyToken,sessionId:reauth?principal.id:null});
+        if(!reauth&&body.nativeChallenge!==undefined){
+          if(typeof body.nativeChallenge!=='string'||!/^[a-zA-Z0-9_-]{43}$/.test(body.nativeChallenge))throw new Error('invalid_authentication');
+          pending.set(flow.id,{challenge:body.nativeChallenge,until:now()+300000});
+        }
         send(req,res,200,{ok:true,flowId:flow.id,options},{'set-cookie':cookie(ACCESS_COOKIES.ceremony,ceremonyToken,300)});return;
       }
       if(route==='/api/access/login/verify'||route==='/api/access/reauth/verify'){
@@ -122,7 +168,15 @@ export function createAccessHandler({config}={}){
         if(body.response?.response?.userHandle&&body.response.response.userHandle!==store.userID())throw new Error('invalid_authentication');
         let result;try{result=await verifyAuthenticationResponse({response:body.response,expectedChallenge:flow.challenge,expectedOrigin:config.origin,expectedRPID:config.rpID,requireUserVerification:true,credential:{id:credential.webauthn_id,publicKey:new Uint8Array(credential.public_key),counter:credential.counter,transports:JSON.parse(credential.transports_json)}})}catch{throw new Error('invalid_authentication')}
         if(!result.verified||!result.authenticationInfo?.userVerified)throw new Error('invalid_authentication');
+        const native=pending.get(body.flowId);
+        pending.delete(body.flowId);
+        if(native?.challenge!==body.nativeChallenge)throw new Error('invalid_authentication');
         const session=store.completeAuthentication({credentialId:credential.id,newCounter:result.authenticationInfo.newCounter,sessionId:reauth?principal.id:null});
+        if(native){
+          const code=randomBytes(32).toString('base64url');
+          tickets.set(code,{token:session.token,challenge:native.challenge,until:now()+60000});
+          send(req,res,200,{ok:true,code},{'set-cookie':cookie(ACCESS_COOKIES.ceremony,'',0)});return;
+        }
         if(!reauth&&principal?.kind==='admin')store.revokeAdminSession(principal.id,credential.id);
         const cookies=[cookie(ACCESS_COOKIES.ceremony,'',0)];if(!reauth)cookies.push(cookie(ACCESS_COOKIES.admin,session.token,ACCESS_LIMITS.adminMs/1000));
         send(req,res,200,{ok:true,expiresAt:session.expiresAt},{'set-cookie':cookies});return;

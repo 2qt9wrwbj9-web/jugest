@@ -59,3 +59,30 @@ test('registration grant cannot be used from another ceremony cookie',async t=>{
   const response=await f.request('/api/access/register/verify',{cookie:'__Host-jugest_ceremony=wrong',body:{flowId:start.flowId,response:key.registration(start.options)}});
   assert.equal(response.status,400);assert.ok(f.store.lookupEnrollment(grant.token));
 });
+
+test('native login requires original verifier and rejects reuse',async t=>{
+  const f=await accessFixture(t),key=virtualCredential(),grant=f.store.issueEnrollment({kind:'additional',createdBy:f.admin.id}),start=await begin(f,'register',{token:grant.token});
+  assert.equal((await f.request('/api/access/register/verify',{cookie:start.cookie,body:{flowId:start.flowId,response:key.registration(start.options)}})).status,200);
+  const verifier='a'.repeat(43),nativeChallenge=(await import('node:crypto')).createHash('sha256').update(verifier).digest('base64url');
+  const login=await begin(f,'login',{nativeChallenge}),r=await f.request('/api/access/login/verify',{cookie:login.cookie,body:{flowId:login.flowId,response:key.assertion(login.options),nativeChallenge}});
+  assert.equal(r.status,200);assert.equal(cookies(r),'');
+  const {code}=await r.json();assert.equal(code.length,43);
+  const exchange=v=>f.request('/api/access/native/exchange',{body:{code,verifier:v}});
+  assert.equal((await exchange('b'.repeat(43))).status,400);
+  const ok=await exchange(verifier);assert.equal(ok.status,200);
+  assert.equal((await exchange(verifier)).status,400);
+  assert.equal((await (await f.request('/api/access/viewer/status',{cookie:cookies(ok)})).json()).kind,'admin');
+});
+
+test('collector list and daily data are admin-only for app sessions',async t=>{
+ const f=await accessFixture(t),db=(await import('../src/db.mjs')).openDatabase(f.canonicalDbPath);
+ db.prepare("UPDATE stores SET source_metadata_json=? WHERE id='private'").run(JSON.stringify({source:'collector365-v1',visibility:'private',ownerStoreList:true}));db.close();
+ const invite=f.store.issueInvite({createdBy:f.admin.id}),cookie='__Host-jugest_pia='+f.store.redeemInvite(invite.code).token;
+ assert.equal((await f.request('/api/access/native',{cookie:''})).status,200);
+ for(const isAdmin of [true,false]){
+   const opts=isAdmin?{}:{cookie};
+   const list=await (await f.request('/api/vps/stores',opts)).json();
+   assert.equal(list.stores.some(s=>s.id==='private'),isAdmin);
+   for(const suffix of ['','/2026-10-05'])assert.equal((await f.request('/api/vps/stores/private/days'+suffix,opts)).status,isAdmin?200:403);
+ }
+});

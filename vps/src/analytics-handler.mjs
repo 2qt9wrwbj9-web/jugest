@@ -18,7 +18,10 @@ const JUDGE_VERSION='external-juggler-browser-parity-v1';
 const JUGGLER_MACHINE_KEY_SET=new Set(JUGGLER_MACHINE_KEYS);
 function sendJson(req,res,status,payload,extra={}){const body=Buffer.from(JSON.stringify(payload));res.writeHead(status,{'content-type':'application/json; charset=utf-8','content-length':String(body.length),'cache-control':'no-store','x-content-type-options':'nosniff',...extra});if(String(req.method||'GET').toUpperCase()==='HEAD')res.end();else res.end(body)}
 function safeJson(text,fallback=null){try{return JSON.parse(text)}catch{return fallback}}
-function authorizedStore(db,storeId,channelId,piaOnly=false){const row=db.prepare('SELECT id,name,source_metadata_json,created_at,updated_at FROM stores WHERE id=?').get(storeId);if(!row)return {status:404,store:null};const metadata=storeMetadata(row.source_metadata_json);if(piaOnly?metadata.source!=='pia-public-ranking-top':!canAccessStoreMetadata(metadata,channelId))return {status:403,store:null};return {status:200,store:{id:row.id,name:row.name,createdAt:row.created_at,updatedAt:row.updated_at}}}
+function visibleInApp(metadata,admin){
+  return metadata.source==='pia-public-ranking-top'||(admin&&metadata.source==='collector365-v1'&&metadata.visibility==='private'&&metadata.ownerStoreList===true);
+}
+function authorizedStore(db,storeId,channelId,piaOnly=false,admin=false){const row=db.prepare('SELECT id,name,source_metadata_json,created_at,updated_at FROM stores WHERE id=?').get(storeId);if(!row)return {status:404,store:null};const metadata=storeMetadata(row.source_metadata_json);if(piaOnly?!visibleInApp(metadata,admin):!canAccessStoreMetadata(metadata,channelId))return {status:403,store:null};return {status:200,store:{id:row.id,name:row.name,createdAt:row.created_at,updatedAt:row.updated_at}}}
 function parseApiPath(pathname){let decoded;try{decoded=decodeURIComponent(pathname)}catch{return null}if(decoded.includes('\0')||decoded.includes('\\'))return null;return decoded.split('/').filter(Boolean)}
 function isJudgeMachinesRoute(parts){return !!parts&&parts.length===4&&parts[0]==='api'&&parts[1]==='vps'&&parts[2]==='judge'&&parts[3]==='machines'}
 function isAssistantKeyRoute(parts){return !!parts&&parts.length===3&&parts[0]==='api'&&parts[1]==='vps'&&parts[2]==='assistant-key'}
@@ -107,7 +110,7 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       }
       if(parts.length===3&&parts[2]==='stores'){
         const rows=db.prepare('SELECT id,name,source_metadata_json,created_at,updated_at FROM stores ORDER BY name,id').all();
-        const stores=rows.flatMap(row=>{const metadata=storeMetadata(row.source_metadata_json);if(piaOnly?metadata.source!=='pia-public-ranking-top':!canAccessStoreMetadata(metadata,auth.channelId))return [];const latest=db.prepare("SELECT MAX(business_date) AS latest,COUNT(*) AS days FROM store_days WHERE store_id=? AND quality_status='valid'").get(row.id);return [{id:row.id,name:row.name,latestDate:latest?.latest??null,dayCount:Number(latest?.days)||0,updatedAt:row.updated_at,source:String(metadata.source||''),visibility:metadata.visibility==='public'?'public':'private',...(!piaOnly&&metadata.ownerStoreList===true&&metadata.visibility==='private'?{ownerStoreList:true}:{})}]});
+        const stores=rows.flatMap(row=>{const metadata=storeMetadata(row.source_metadata_json);if(piaOnly?!visibleInApp(metadata,auth.kind==='admin'):!canAccessStoreMetadata(metadata,auth.channelId))return [];const latest=db.prepare("SELECT MAX(business_date) AS latest,COUNT(*) AS days FROM store_days WHERE store_id=? AND quality_status='valid'").get(row.id);return [{id:row.id,name:row.name,latestDate:latest?.latest??null,dayCount:Number(latest?.days)||0,updatedAt:row.updated_at,source:String(metadata.source||''),visibility:metadata.visibility==='public'?'public':'private',...(!piaOnly&&metadata.ownerStoreList===true&&metadata.visibility==='private'?{ownerStoreList:true}:{})}]});
         if(piaOnly){for(const o of observationStores(piaObservationDb,rootDir)){const existing=stores.find(s=>s.id===o.id);if(existing){existing.observationAvailable=true;existing.observation=o;}else stores.push({id:o.id,name:o.name,latestDate:null,dayCount:0,updatedAt:null,source:'pia-public-ranking-top',visibility:'public',observationOnly:true,observationAvailable:true,observation:o})}}
         sendJson(req,res,200,{ok:true,stores});return;
       }
@@ -117,7 +120,7 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
         const o=observationStores(piaObservationDb,rootDir).find(x=>x.id===storeId);
         if(o){sendJson(req,res,200,{ok:true,store:{id:o.id,name:o.name},days:[],observationOnly:true});return}
       }
-      const access=authorizedStore(db,storeId,auth.channelId,piaOnly);if(!access.store){sendJson(req,res,access.status,{ok:false,code:access.status===403?'forbidden':'store_not_found'});return}
+      const access=authorizedStore(db,storeId,auth.channelId,piaOnly,auth.kind==='admin');if(!access.store){sendJson(req,res,access.status,{ok:false,code:access.status===403?'forbidden':'store_not_found'});return}
       if(parts.length===5&&parts[4]==='days'){
         const limit=Math.min(366,Math.max(1,Math.trunc(Number(url.searchParams.get('limit'))||60)));
         const rows=db.prepare(`SELECT d.business_date,d.parser_version,d.quality_status,COUNT(m.machine_key) AS machine_count FROM store_days d LEFT JOIN machine_day_data m ON m.store_id=d.store_id AND m.business_date=d.business_date WHERE d.store_id=? AND d.quality_status='valid' GROUP BY d.store_id,d.business_date ORDER BY d.business_date DESC LIMIT ?`).all(storeId,limit).reverse();
