@@ -36,7 +36,11 @@
     variants: key => entries[key]?.variants.slice() ?? [],
     aliases: key => entries[key]?.aliases.slice() ?? [],
     token,
-    resolve: name => { const s=token(name); if(!s)return null; for(const [key,words] of matchers) if(words.some(word=>s.includes(word)))return key; return null; }
+    resolve: name => { const s=token(name); if(!s)return null;
+      // Some collector feeds omit the subtitle on format-specific labels.
+      if (/^(?:L|スマート沖スロ|スマスロ)ドラゴンハナハナ(?:-?(?:25|30)Φ?)?$/.test(s)) return 'dragon';
+      if (/^Sハナハナホウオウ-?(?:25|30)Φ?$/.test(s)) return 'houou';
+      for(const [key,words] of matchers) if(words.some(word=>s.includes(word)))return key; return null; }
   });
   root.JugestMachineNames = api;
 })(globalThis);
