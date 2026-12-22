@@ -8,6 +8,7 @@ import {createAnalyticsHandler} from './analytics-handler.mjs';
 import {createDeviceBackfillHandler} from './device-backfill-handler.mjs';
 import {createMcpHandler,judgeMachinesPublic} from './mcp-handler.mjs';
 import {createOAuthHandler} from './oauth-handler.mjs';
+import {createVpsSyncHandler} from './sync-handler.mjs';
 import {patchJugestIndexSource} from './ui-source-patch.mjs';
 import {createAccessHandler} from './access/handler.mjs';
 import {readAccessConfig,assertPrivateAccessPath} from './access/config.mjs';
@@ -78,7 +79,7 @@ async function resolveStaticFile(rootDir,segments){
   return {path:resolved,size:info.size,mtime:info.mtime};
 }
 
-export function createWebHandler({rootDir,relayDbPath=null,canonicalDbPath=null,rawRoot=null,pachinkoDbPath=null,enterCollectorBarrier=async()=>({ok:true,noCoordinator:true}),accessConfig=readAccessConfig()}={}){
+export function createWebHandler({rootDir,relayDbPath=null,canonicalDbPath=null,rawRoot=null,pachinkoDbPath=null,enterCollectorBarrier=async()=>({ok:true,noCoordinator:true}),syncCutoverEnabled=false,accessConfig=readAccessConfig()}={}){
   if(typeof rootDir!=='string'||!rootDir.trim())throw new TypeError('rootDir is required');
   if(typeof enterCollectorBarrier!=='function')throw new TypeError('enterCollectorBarrier must be a function');
   const absoluteRoot=path.resolve(rootDir);
@@ -92,6 +93,7 @@ export function createWebHandler({rootDir,relayDbPath=null,canonicalDbPath=null,
   const mcpHandler=typeof relayDbPath==='string'&&relayDbPath.trim()&&typeof canonicalDbPath==='string'&&canonicalDbPath.trim()
     ?createMcpHandler({rootDir:absoluteRoot,relayDbPath,canonicalDbPath})
     :null;
+  const syncHandler=typeof relayDbPath==='string'&&relayDbPath.trim()?createVpsSyncHandler({dbPath:relayDbPath}):null;
   const oauthHandler=typeof relayDbPath==='string'&&relayDbPath.trim()?createOAuthHandler({relayDbPath}):null;
   const backfillHandler=typeof relayDbPath==='string'&&relayDbPath.trim()&&typeof canonicalDbPath==='string'&&canonicalDbPath.trim()&&typeof rawRoot==='string'&&rawRoot.trim()
     ?createDeviceBackfillHandler({relayDbPath,canonicalDbPath,rawRoot})
@@ -123,6 +125,14 @@ export function createWebHandler({rootDir,relayDbPath=null,canonicalDbPath=null,
         return;
       }
       return await oauthHandler(req,res);
+    }
+    if(url.pathname==='/api/sync'){
+      // An empty store must never stand in for the legacy one before migration is verified.
+      if(!syncCutoverEnabled||!syncHandler){
+        send(res,503,JSON.stringify({ok:false,code:syncCutoverEnabled?'sync_storage_unavailable':'sync_migration_required',message:'以前の同期データを保護するため、保存先の切替確認が終わるまで端末同期を停止しているよ'}),{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});
+        return;
+      }
+      return await syncHandler(req,res);
     }
     if(url.pathname==='/api/relay'){
       if(!relayHandler){

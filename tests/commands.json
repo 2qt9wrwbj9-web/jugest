@@ -81,5 +81,6 @@
   "node tests/group-judge-regression.mjs",
   "node tests/group-judge-simulation.mjs",
   "node --test tests/group-my-juggler-vi.mjs",
-  "node tests/group-current-production-regression.mjs"
+  "node tests/group-current-production-regression.mjs",
+  "node --test tests/sync-client-safety.mjs"
 ]
