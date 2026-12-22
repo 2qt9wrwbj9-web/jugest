@@ -5,7 +5,7 @@ const DIMENSIONS=Object.freeze(['weekday','date_last_digit','machine_name','tabl
 
 function requiredText(value,name){const text=String(value??'').trim();if(!text)throw new TypeError(`${name} is required`);return text}
 function validDate(value,name){const text=requiredText(value,name);if(!/^\d{4}-\d{2}-\d{2}$/.test(text)||!Number.isFinite(Date.parse(`${text}T00:00:00Z`)))throw new TypeError(`${name} must be YYYY-MM-DD`);return text}
-function finiteOrNull(value){const n=Number(value);return Number.isFinite(n)?n:null}
+function finiteOrNull(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)?n:null}
 function machineName(machine){return String(machine?.sourceMachineName??machine?.machineName??machine?.machine??machine?.category??'unknown').trim()||'unknown'}
 function tableNo(machine,index){return String(machine?.tableNo??machine?.table_no??machine?.machineKey??machine?.machine_key??index).trim()}
 function weekday(date){return String(new Date(`${date}T00:00:00Z`).getUTCDay())}

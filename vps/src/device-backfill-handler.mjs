@@ -2,6 +2,7 @@ import {createHash,timingSafeEqual} from 'node:crypto';
 import {openDatabase} from './db.mjs';
 import {migrate} from './schema.mjs';
 import {createRelayStore} from './relay-store.mjs';
+import {readCollectorState} from '../../api/_collector-state-v3.js';
 import {ingestDeviceBackfillDay} from './ingest/device-backfill.mjs';
 
 const RELAY_STORE_NAME='juggler-relay-v1';
@@ -64,7 +65,9 @@ export function createDeviceBackfillHandler({relayDbPath,canonicalDbPath,rawRoot
     if(!days||days.length<1){sendJson(req,res,400,{ok:false,code:'days_required'});return}
     if(days.length>MAX_DAYS){sendJson(req,res,400,{ok:false,code:'batch_too_large',maxDays:MAX_DAYS});return}
 
-    const config=await auth.store.get(`ios-collector-config/${auth.channelId}`,{type:'json'});
+    // Collector v3 keeps current settings in its state snapshot; the old key is only a fallback.
+    const configKey=`ios-collector-config/${auth.channelId}`,snapshot=await readCollectorState(auth.store,auth.channelId);
+    const config=snapshot?snapshot.value.values[configKey]:await auth.store.get(configKey,{type:'json'});
     const targets=Array.isArray(config?.stores)?config.stores:[];
     const byShop=new Map(targets.filter(x=>x?.sourceStoreId&&x?.shop).map(x=>[canonicalShop(x.shop),x]));
     const db=openDatabase(canonicalDbPath);migrate(db);
@@ -80,7 +83,7 @@ export function createDeviceBackfillHandler({relayDbPath,canonicalDbPath,rawRoot
           const r=await ingestDeviceBackfillDay(db,{rawRoot,channelId:auth.channelId,sourceStoreId:target.sourceStoreId,shop:target.shop,date,day,nowIso:new Date().toISOString()});
           if(r.inserted)inserted++;else if(r.duplicate)duplicates++;else if(r.conflict)conflicts++;
           results.push({date,shop:target.shop,ok:true,inserted:r.inserted,duplicate:r.duplicate,conflict:r.conflict,storeId:target.sourceStoreId,machineCount:r.machineCount});
-        }catch(error){failed++;results.push({date,shop:target.shop,ok:false,code:'server_error',message:String(error?.message||error)})}
+        }catch(error){failed++;results.push({date,shop:target.shop,ok:false,code:error?.code==='store_owner_conflict'?error.code:'server_error',message:String(error?.message||error)})}
       }
     }finally{db.close()}
     sendJson(req,res,200,{ok:true,state:'PROCESSED',inserted,duplicates,conflicts,skipped,failed,results});

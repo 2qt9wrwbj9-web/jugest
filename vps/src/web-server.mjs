@@ -15,7 +15,7 @@ import {renderAccessPage} from './access/pages.mjs';
 import {assertPiaSharingOwnership} from './store-access.mjs';
 import {createPachinkoHandler} from './pachinko/handler.mjs';
 
-const BLOCKED_TOP_LEVEL=new Set(['.git','.github','vps','docs','tests','research','probes','data','static','raw','backup','backups']);
+const BLOCKED_TOP_LEVEL=new Set(['AGENTS.md','README.md','build.mjs','build-analysis-jitter-fix.mjs','build-store-analysis-view.mjs','api','scripts','payload','.git','.github','vps','docs','tests','research','probes','data','static','raw','backup','backups']);
 const BLOCKED_DATA_EXTENSION=/\.(?:json|jsonl|ndjson|csv|sqlite(?:-wal|-shm)?|sqlite3|db|bak|backup|gz|zip)$/i;
 const MIME_TYPES=new Map([
   ['.html','text/html; charset=utf-8'],

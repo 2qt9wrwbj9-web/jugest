@@ -1,6 +1,7 @@
 import {canonicalJson,hashCanonical} from '../canonical-json.mjs';
 import {requestStoreAnalysisRefresh} from '../analysis/refresh-state.mjs';
 import {archiveRawArtifact} from './raw-archive.mjs';
+import {assertStoreOwnership} from './store-ownership.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
 
@@ -39,6 +40,7 @@ export async function ingestCollectorDay(db,input={}){
   if(isoDate(day.date,'day.date')!==businessDate)throw new Error('day.date must match date');
   if(typeof input.rawText!=='string'||!input.rawText.trim())throw new TypeError('rawText is required');
 
+  assertStoreOwnership(db,{storeId,channelId,source});
   const artifact=await archiveRawArtifact({root:rawRoot,storeId,date:businessDate,rawText:input.rawText});
   const normalizedHash=hashCanonical(day);
   const extraMetadata=input.sourceMetadata&&typeof input.sourceMetadata==='object'&&!Array.isArray(input.sourceMetadata)?input.sourceMetadata:{};
@@ -53,6 +55,7 @@ export async function ingestCollectorDay(db,input={}){
 
   db.exec('BEGIN IMMEDIATE');
   try{
+    assertStoreOwnership(db,{storeId,channelId,source});
     db.prepare(`INSERT INTO stores(id,name,source_metadata_json,created_at,updated_at)
       VALUES(?,?,?,?,?)
       ON CONFLICT(id) DO UPDATE SET

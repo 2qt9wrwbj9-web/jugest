@@ -22,7 +22,7 @@ const MACHINE_ALIASES=JUGGLER_KEYS.map(key=>[key,SOURCE_LABELS[key],[NAME_REGIST
 const machineToken=NAME_REGISTRY.token;
 const ALIAS_TOKENS=MACHINE_ALIASES.map(([key,label,aliases])=>[key,label,aliases.map(machineToken)]);
 
-function finite(value){const n=Number(value);return Number.isFinite(n)?n:null}
+function finite(value){if(value===null||value===undefined||value==='')return null;const n=Number(value);return Number.isFinite(n)?n:null}
 function validDate(value){
   const text=String(value??'').trim();
   if(!/^\d{4}-\d{2}-\d{2}$/.test(text))return null;

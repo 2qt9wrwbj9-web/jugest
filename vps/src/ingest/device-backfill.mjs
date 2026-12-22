@@ -1,6 +1,7 @@
 import {canonicalJson,hashCanonical} from '../canonical-json.mjs';
 import {requestStoreAnalysisRefresh} from '../analysis/refresh-state.mjs';
 import {archiveRawArtifact} from './raw-archive.mjs';
+import {assertStoreOwnership} from './store-ownership.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
 const PARSER_VERSION='device-indexeddb-backfill-v1';
@@ -37,6 +38,7 @@ export async function ingestDeviceBackfillDay(db,input={}){
   if(!day||typeof day!=='object'||!Array.isArray(day.machines)||!day.machines.length)throw new TypeError('day.machines is required');
   if(isoDate(day.date,'day.date')!==businessDate)throw new Error('day.date must match date');
 
+  assertStoreOwnership(db,{storeId,channelId,source:PARSER_VERSION});
   const normalizedHash=hashCanonical(day);
   const previous=db.prepare('SELECT normalized_payload_hash,parser_version,raw_artifact_path FROM store_days WHERE store_id=? AND business_date=?').get(storeId,businessDate);
   if(previous){
@@ -67,6 +69,7 @@ export async function ingestDeviceBackfillDay(db,input={}){
 
   db.exec('BEGIN IMMEDIATE');
   try{
+    assertStoreOwnership(db,{storeId,channelId,source:PARSER_VERSION});
     const race=db.prepare('SELECT normalized_payload_hash,raw_artifact_path FROM store_days WHERE store_id=? AND business_date=?').get(storeId,businessDate);
     if(race){
       db.exec('COMMIT');

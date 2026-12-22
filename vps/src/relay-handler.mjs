@@ -1,9 +1,11 @@
 import {createRelayRuntime} from '../../api/_relay-web.js';
 import {runWebHandler} from '../../api/_node-web.js';
+import {readCollectorState} from '../../api/_collector-state-v3.js';
 import {markCollectorActivity} from './collector-activity.mjs';
 import {openDatabase} from './db.mjs';
 import {ingestCollectorDay} from './ingest/canonical-ingest.mjs';
 import {createRelayStore} from './relay-store.mjs';
+import {storeOwnershipConflict} from './ingest/store-ownership.mjs';
 import {migrate} from './schema.mjs';
 import {measureIngest} from './resource-telemetry.mjs';
 
@@ -29,12 +31,23 @@ async function readNodeBody(req){
   return Buffer.concat(chunks,size);
 }
 
-function relayAction(body){
-  if(!body)return '';
+function relayRequest(body){
+  if(!body)return {};
   try{
     const parsed=JSON.parse(Buffer.isBuffer(body)?body.toString('utf8'):String(body));
-    return String(parsed?.action||'');
-  }catch{return ''}
+    return parsed&&typeof parsed==='object'?parsed:{};
+  }catch{return {}}
+}
+function relayAction(body){return String(relayRequest(body).action||'')}
+
+// Pausing research is a privileged side effect: check the key before doing it.
+// The Relay runtime still performs its own authentication and sends the 401.
+async function collectorKeyValid(api,store,collectorKey){
+  const key=api.parseCollectorKey(collectorKey);
+  if(!key)return false;
+  const channelKey=`channel/${key.channelId}`,snapshot=await readCollectorState(store,key.channelId);
+  const channel=snapshot?snapshot.value.values[channelKey]:await store.get(channelKey,{type:'json'});
+  return Boolean(channel&&!channel.revokedAt&&api.secureMatch(key.senderToken,channel.senderHash));
 }
 
 function sendRelayError(res,error){
@@ -49,12 +62,15 @@ function findSavedCollectorDay(index,sourceStoreId,date){
   return null;
 }
 
-function installCanonicalPushHook(runtime,onCollectorSaved){
+function installCanonicalPushHook(runtime,onCollectorSaved,ownsStore=()=>true){
   if(typeof onCollectorSaved!=='function')return runtime;
   const api=runtime?.collectorApi;
   if(!api||typeof api.iosCollectorPushV2!=='function'||!api.actions)throw new Error('Relay Collector API hook surface is unavailable');
   const original=api.iosCollectorPushV2;
   const wrapped=async(req,store,body)=>{
+    const pre=api.parseCollectorKey(body?.collectorKey);
+    const preJob=pre&&body?.jobToken?await store.get(api.iosCollectorJobKey(pre.channelId,String(body.jobToken)),{type:'json'}):null;
+    if(preJob?.sourceStoreId&&!ownsStore({channelId:pre.channelId,storeId:preJob.sourceStoreId}))return api.fail(req,409,'この店舗は別の連携で管理されています','store_owner_conflict');
     const response=await original(req,store,body);
     if(response.status>=400)return response;
     let result;
@@ -89,18 +105,27 @@ function createCanonicalSavedHook({canonicalDbPath,rawRoot}){
   };
 }
 
+function createOwnershipCheck(canonicalDbPath){
+  if(!canonicalDbPath)return ()=>true;
+  return ({channelId,storeId})=>{
+    const db=openDatabase(canonicalDbPath);
+    try{migrate(db);return !storeOwnershipConflict(db,{storeId,channelId,source:'ana-slo-ios-relay'})}finally{db.close()}
+  };
+}
+
 export function createVpsRelayHandler({dbPath,canonicalDbPath=null,rawRoot=null,enterCollectorBarrier=async()=>({ok:true,noCoordinator:true})}={}){
   if(typeof dbPath!=='string'||!dbPath.trim())throw new TypeError('relay dbPath is required');
   if(typeof enterCollectorBarrier!=='function')throw new TypeError('enterCollectorBarrier must be a function');
   const onCollectorSaved=createCanonicalSavedHook({canonicalDbPath,rawRoot});
-  const runtime=installCanonicalPushHook(createRelayRuntime({createStore:(name,options={})=>createRelayStore(name,{dbPath,root:options.root||'jugest'})}),onCollectorSaved);
+  const runtime=installCanonicalPushHook(createRelayRuntime({createStore:(name,options={})=>createRelayStore(name,{dbPath,root:options.root||'jugest'})}),onCollectorSaved,createOwnershipCheck(canonicalDbPath));
+  const channelStore=createRelayStore('juggler-relay-v1',{dbPath,root:'jugest'});
   let activeCollectorPushes=0;
   return async function vpsRelayHandler(req,res){
     let collectorScoped=false;
     try{
       const body=await readNodeBody(req);
-      const action=relayAction(body);
-      if(canonicalDbPath&&COLLECTOR_PUSH_ACTIONS.has(action)){
+      const request=relayRequest(body),action=String(request.action||'');
+      if(canonicalDbPath&&COLLECTOR_PUSH_ACTIONS.has(action)&&await collectorKeyValid(runtime.collectorApi,channelStore,request.collectorKey)){
         activeCollectorPushes++;collectorScoped=true;
         markCollectorActivity({dbPath:canonicalDbPath});
         await enterCollectorBarrier();
