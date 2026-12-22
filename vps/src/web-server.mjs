@@ -256,9 +256,22 @@ export function createWebHandler({rootDir,relayDbPath=null,canonicalDbPath=null,
   };
 }
 
+// Defaults only: a route that sets its own stricter policy in writeHead still wins.
+// base-uri/object-src/frame-ancestors do not restrict the app's own inline scripts or bookmarklets.
+const SECURITY_HEADERS=Object.freeze({
+  'strict-transport-security':'max-age=2592000',
+  'content-security-policy':"frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
+  'x-frame-options':'DENY',
+  'x-content-type-options':'nosniff',
+  'referrer-policy':'strict-origin-when-cross-origin'
+});
+function parsableTarget(raw){try{new URL(raw||'/','http://127.0.0.1');return true}catch{return false}}
+
 export function createWebServer(options={}){
   const handler=createWebHandler(options);
   return http.createServer((req,res)=>{
+    for(const [name,value] of Object.entries(SECURITY_HEADERS))res.setHeader(name,value);
+    if(!parsableTarget(req.url)){send(res,400,'Bad Request\n',{'content-type':'text/plain; charset=utf-8','cache-control':'no-store'});return}
     Promise.resolve(handler(req,res)).catch(error=>{
       console.error(JSON.stringify({level:'error',event:'web_request_failed',message:String(error?.message??error)}));
       if(!res.headersSent)send(res,500,'Internal Server Error\n',{'content-type':'text/plain; charset=utf-8'});

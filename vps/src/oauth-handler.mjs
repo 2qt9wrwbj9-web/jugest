@@ -10,6 +10,8 @@ const RELAY_STORE_NAME='juggler-relay-v1';
 const CODE_TTL_MS=5*60*1000;
 const ACCESS_TTL_MS=60*60*1000;
 const REFRESH_TTL_MS=30*24*60*60*1000;
+// Registration is unauthenticated by protocol, and every success writes a permanent row.
+export const REGISTRATION_LIMITS=Object.freeze({windowMs:60*60*1000,perAddress:10,total:40,redirectUriLength:2048});
 
 function digest(value){return createHash('sha256').update(String(value||'')).digest('hex')}
 function randomToken(prefix,bytes=32){return `${prefix}${randomBytes(bytes).toString('base64url')}`}
@@ -102,15 +104,30 @@ function authorizationServerMetadata(){
 function registrationValid(body){
   if(!body||typeof body!=='object'||Array.isArray(body))return {ok:false,error:'invalid_client_metadata'};
   const redirects=body.redirect_uris;
-  if(!Array.isArray(redirects)||redirects.length<1||redirects.length>10||redirects.some(uri=>!trustedRedirectUri(uri)))return {ok:false,error:'invalid_redirect_uri'};
+  if(!Array.isArray(redirects)||redirects.length<1||redirects.length>10||redirects.some(uri=>String(uri).length>REGISTRATION_LIMITS.redirectUriLength||!trustedRedirectUri(uri)))return {ok:false,error:'invalid_redirect_uri'};
   if(body.token_endpoint_auth_method!=null&&body.token_endpoint_auth_method!=='none')return {ok:false,error:'invalid_client_metadata'};
   if(body.response_types!=null&&(!Array.isArray(body.response_types)||body.response_types.some(value=>value!=='code')))return {ok:false,error:'invalid_client_metadata'};
   if(body.grant_types!=null&&(!Array.isArray(body.grant_types)||body.grant_types.some(value=>!['authorization_code','refresh_token'].includes(value))))return {ok:false,error:'invalid_client_metadata'};
   return {ok:true,redirects:[...new Set(redirects.map(String))]};
 }
-async function registerClient(req,res,relayDbPath){
+function clientAddress(req){
+  // nginx is the only remote peer; trust its header only when the socket is loopback.
+  const direct=String(req.socket?.remoteAddress??'local'),forwarded=String(req.headers?.['x-real-ip']??'').trim();
+  return /^(?:127\.0\.0\.1|::1|::ffff:127\.0\.0\.1)$/.test(direct)&&forwarded&&forwarded.length<=64?forwarded:direct;
+}
+function createRegistrationLimiter({now=Date.now,limits=REGISTRATION_LIMITS}={}){
+  let recent=[];
+  return req=>{
+    const at=now(),address=clientAddress(req);
+    recent=recent.filter(entry=>entry.at>at-limits.windowMs);
+    if(recent.length>=limits.total||recent.filter(entry=>entry.address===address).length>=limits.perAddress)return false;
+    recent.push({at,address});return true;
+  };
+}
+async function registerClient(req,res,relayDbPath,admit){
   let body;try{body=JSON.parse(await readBody(req))}catch(error){oauthError(res,error?.code==='body_too_large'?413:400,'invalid_client_metadata','Invalid registration request');return}
   const valid=registrationValid(body);if(!valid.ok){oauthError(res,400,valid.error);return}
+  if(!admit(req)){sendJson(res,429,{error:'temporarily_unavailable',error_description:'Too many registrations'},{'retry-after':'3600'});return}
   const store=oauthStore(relayDbPath),issuedAt=Math.floor(Date.now()/1000);
   const {token:clientId}=await persistUnique(store,'client-id',()=>({}),{tokenPrefix:'jugest_client_',bytes:24});
   await store.delete(`client-id/${digest(clientId)}`);
@@ -193,8 +210,9 @@ export async function authenticateOAuthAccessToken(token,{relayDbPath}={}){
   }
   return {channelId:record.channelId,clientId:record.clientId,scope:record.scope};
 }
-export function createOAuthHandler({relayDbPath}={}){
+export function createOAuthHandler({relayDbPath,now=Date.now,registrationLimits=REGISTRATION_LIMITS}={}){
   if(typeof relayDbPath!=='string'||!relayDbPath.trim())throw new TypeError('relayDbPath is required');
+  const admitRegistration=createRegistrationLimiter({now,limits:registrationLimits});
   return async function jugestOAuthHandler(req,res){
     const url=new URL(req.url||'/','http://127.0.0.1'),method=String(req.method||'GET').toUpperCase();
     if(url.pathname==='/.well-known/oauth-protected-resource'){
@@ -205,7 +223,7 @@ export function createOAuthHandler({relayDbPath}={}){
       if(method!=='GET'&&method!=='HEAD'){sendRaw(res,405,'Method Not Allowed\n',{'content-type':'text/plain; charset=utf-8','allow':'GET, HEAD'});return}
       sendJson(res,200,authorizationServerMetadata());return;
     }
-    if(url.pathname==='/oauth/register'){if(method!=='POST'){sendRaw(res,405,'Method Not Allowed\n',{'content-type':'text/plain; charset=utf-8','allow':'POST'});return}return await registerClient(req,res,relayDbPath)}
+    if(url.pathname==='/oauth/register'){if(method!=='POST'){sendRaw(res,405,'Method Not Allowed\n',{'content-type':'text/plain; charset=utf-8','allow':'POST'});return}return await registerClient(req,res,relayDbPath,admitRegistration)}
     if(url.pathname==='/oauth/authorize')return await authorize(req,res,url,relayDbPath);
     if(url.pathname==='/oauth/token')return await tokenEndpoint(req,res,relayDbPath);
     sendRaw(res,404,'Not Found\n',{'content-type':'text/plain; charset=utf-8'});
