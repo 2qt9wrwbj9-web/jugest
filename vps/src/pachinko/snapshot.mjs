@@ -19,6 +19,11 @@ export function pachinkoScope(options={}){
   if(!Array.isArray(keys)||keys.length===0||new Set(keys).size!==keys.length||keys.some(key=>!MODELS.some(model=>model.key===key)))throw new Error('invalid_pachinko_model_scope');
   return MODELS.filter(model=>keys.includes(model.key)).map(model=>model.key);
 }
+// One withdrawn or renamed model must not stop the models that are still listed.
+export function presentPachinkoModelKeys(payload){
+  const present=new Set((Array.isArray(payload?.ranking)?payload.ranking:[]).map(row=>identifyPachinkoModel(row)?.key).filter(Boolean));
+  return MODELS.filter(model=>present.has(model.key)).map(model=>model.key);
+}
 export function pachinkoMachineIdentity(raw){
   const model=identifyPachinkoModel(raw),id=pachinkoInteger(raw?.store_machine_id),no=pachinkoInteger(raw?.machine_no);
   if(!model||id===null||id<=0||no===null||no<=0)return null;

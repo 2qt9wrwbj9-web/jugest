@@ -4,7 +4,8 @@ import path from 'node:path';
 import {gzipSync} from 'node:zlib';
 import {openPachinkoDatabase,migratePachinko} from './schema.mjs';
 import {importPachinkoSnapshot} from './store.mjs';
-import {validatePachinkoSnapshot} from './snapshot.mjs';
+import {validatePachinkoSnapshot,presentPachinkoModelKeys} from './snapshot.mjs';
+import {MODELS} from './models.mjs';
 
 export const PACHINKO_ENDPOINT='https://piagroupapp.com/api/stores/getRankingTop';
 export const PACHINKO_COLLECTOR_ID='pia:35-p';
@@ -47,9 +48,12 @@ export async function fetchPachinkoSnapshot({fetchImpl=fetch,timeoutMs=20_000,ar
   const rawText=await response.text();
   if(archiveRoot)await archivePachinkoRaw({archiveRoot,rawText,observedAt,kind:'http-success'});
   let payload;try{payload=JSON.parse(rawText)}catch{throw new Error('pachinko_non_json_response')}
-  const meta=validatePachinkoSnapshot(payload,{maxRows:20000});
+  // Validation still throws when no target model is listed at all.
+  const present=presentPachinkoModelKeys(payload),scopeModelKeys=present.length?present:MODELS.map(model=>model.key);
+  const missingModelKeys=MODELS.map(model=>model.key).filter(key=>!scopeModelKeys.includes(key));
+  const meta=validatePachinkoSnapshot(payload,{maxRows:20000,scopeModelKeys});
   if(archiveRoot)await archivePachinkoRaw({archiveRoot,rawText,observedAt,kind:'validated-public-pia',metadata:{server_date:meta.serverDate,server_time:meta.serverTime,row_count:meta.rowCount,machine_count:meta.machineCount,source:'pia-public-ranking-top',request:{machine_type:'P',store_id:'35',limit:'20000'}}});
-  return {rawText,payload,meta};
+  return {rawText,payload,meta,scopeModelKeys,missingModelKeys};
 }
 
 export function shouldAttemptPachinkoCollection(db,{now=new Date(),retryMs=30*60*1000,windowStartMinutes=30,windowEndMinutes=360}={}){
@@ -66,10 +70,15 @@ export async function collectPachinkoOnce(db,{archiveRoot,fetchImpl=fetch,timeou
   const observedAt=now.toISOString();writeState(db,{last_attempt_at:observedAt,updated_at:observedAt});
   try{
     const fetched=await fetchPachinkoSnapshot({fetchImpl,timeoutMs,archiveRoot,observedAt});
-    const result=importPachinkoSnapshot(db,{payload:fetched.payload,rawText:fetched.rawText,observedAt,collectorVersion:PACHINKO_COLLECTOR_VERSION,bootstrapWindowEdges:true,provenance:{source:'pia-public-ranking-top',visibility:'public',endpoint:PACHINKO_ENDPOINT,publicStoreId:35,request:{machine_type:'P',store_id:'35',limit:'20000'}}});
-    if(result.collectionReady)writeState(db,{last_success_at:observedAt,last_error:null,last_collected_server_date:fetched.meta.serverDate,updated_at:observedAt});
+    const result=importPachinkoSnapshot(db,{payload:fetched.payload,rawText:fetched.rawText,observedAt,collectorVersion:PACHINKO_COLLECTOR_VERSION,bootstrapWindowEdges:true,provenance:{...(fetched.missingModelKeys.length?{scopeModelKeys:fetched.scopeModelKeys}:{}),source:'pia-public-ranking-top',visibility:'public',endpoint:PACHINKO_ENDPOINT,publicStoreId:35,request:{machine_type:'P',store_id:'35',limit:'20000'}}});
+    // A model that was still listed yesterday may only be missing for a moment,
+    // so keep retrying today. After that its absence is recorded, not retried.
+    const missing=fetched.missingModelKeys,yesterday=new Date(Date.parse(`${fetched.meta.serverDate}T00:00:00Z`)-86400000).toISOString().slice(0,10);
+    const justVanished=missing.some(key=>(db.prepare('SELECT server_date FROM p_model_anchors WHERE model_key=?').get(key)?.server_date??'')>=yesterday);
+    const presentReady=result.diagnostics.modelResults.every(model=>model.ready),missingNote=missing.length?`missing_target_models:${missing.join(',')}`:null;
+    if(presentReady)writeState(db,{last_success_at:observedAt,last_error:missingNote,...(justVanished?{}:{last_collected_server_date:fetched.meta.serverDate}),updated_at:observedAt});
     else writeState(db,{last_error:`not_ready:${result.status}`,updated_at:observedAt});
-    return {...result,serverDate:fetched.meta.serverDate,serverTime:fetched.meta.serverTime,rowCount:fetched.meta.rowCount,machineCount:fetched.meta.machineCount};
+    return {...result,missingModelKeys:missing,serverDate:fetched.meta.serverDate,serverTime:fetched.meta.serverTime,rowCount:fetched.meta.rowCount,machineCount:fetched.meta.machineCount};
   }catch(error){writeState(db,{last_error:String(error?.message||error),updated_at:observedAt});throw error}
 }
 

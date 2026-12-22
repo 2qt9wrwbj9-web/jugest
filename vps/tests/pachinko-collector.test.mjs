@@ -82,3 +82,26 @@ test('web runtime keeps P collector OFF by default and starts/stops it only when
 test('pachinko config defaults collector OFF, keeps 30-minute retry minimum and rejects DB collisions',()=>{
   const cfg=readPachinkoConfig({}, {canonicalDbPath:'/tmp/jugest.sqlite',relayDbPath:'/tmp/relay.sqlite',rootDir:'/srv/jugest'});assert.equal(cfg.collectorEnabled,false);assert.equal(cfg.retryMs,30*60*1000);assert.throws(()=>readPachinkoConfig({JUGEST_PACHINKO_RETRY_MS:'60000'},{canonicalDbPath:'/tmp/jugest.sqlite'}));assert.throws(()=>readPachinkoConfig({JUGEST_PACHINKO_DB:'/tmp/jugest.sqlite'},{canonicalDbPath:'/tmp/jugest.sqlite'}),/collision/);assert.throws(()=>readPachinkoConfig({JUGEST_PACHINKO_RAW_ROOT:'/srv/jugest/pachinko-raw'},{canonicalDbPath:'/tmp/jugest.sqlite',rootDir:'/srv/jugest'}),/collision/);
 });
+
+test('a withdrawn model does not stop the remaining models and is reported',async t=>{
+  const dir=await mkdtemp(path.join(tmpdir(),'pachinko-withdrawn-'));t.after(()=>rm(dir,{recursive:true,force:true}));
+  const db=openPachinkoDatabase(path.join(dir,'p.sqlite'));migratePachinko(db);const f=await latest();
+  const without=(date,drop)=>JSON.stringify({...f.payload,server_date_time:{date,time:'00:30:00'},ranking:f.payload.ranking.filter(row=>!drop(identifyPachinkoModel(row)?.key))});
+  const collect=(text,now)=>collectPachinkoOnce(db,{archiveRoot:path.join(dir,'raw'),now:new Date(now),fetchImpl:async()=>response(text)});
+  const state=()=>db.prepare('SELECT * FROM p_collector_state').get(),gone=key=>key==='TOKYO_GHOUL_399';
+  try{
+    await collect(f.text,'2026-10-07T14:43:44Z');
+    const first=await collect(without('2026-10-08',gone),'2026-10-07T15:31:00Z');
+    assert.deepEqual(first.missingModelKeys,['TOKYO_GHOUL_399']);
+    assert.equal(state().last_collected_server_date,'2026-10-07','a first disappearance is retried the same day');
+
+    const later=await collect(without('2026-10-10',gone),'2026-10-09T15:31:00Z');
+    assert.deepEqual(later.diagnostics.scopeModelKeys,['OUMI5_SPECIAL_ALTA','TOKYO_GHOUL_999']);
+    assert.equal(state().last_collected_server_date,'2026-10-10');
+    assert.equal(state().last_error,'missing_target_models:TOKYO_GHOUL_399');
+
+    const back=await collect(JSON.stringify({...f.payload,server_date_time:{date:'2026-10-12',time:'00:30:00'}}),'2026-10-11T15:31:00Z');
+    assert.deepEqual(back.missingModelKeys,[]);assert.equal(state().last_error,null);
+    await assert.rejects(()=>collect(without('2026-10-13',Boolean),'2026-10-12T15:31:00Z'),/pachinko_missing_target_model/);
+  }finally{db.close()}
+});
