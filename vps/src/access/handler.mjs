@@ -3,9 +3,10 @@ import {isIP} from 'node:net';
 import {generateRegistrationOptions,verifyRegistrationResponse,generateAuthenticationOptions,verifyAuthenticationResponse} from '@simplewebauthn/server';
 import {createAccessStore,ACCESS_LIMITS} from './store.mjs';
 import {validateAccessConfig} from './config.mjs';
+import {DEVICE_KEY,deviceMessage,devicePoint,deviceKeyId,deviceSigned} from './device-key.mjs';
 
 export const ACCESS_COOKIES=Object.freeze({admin:'__Host-jugest_admin',viewer:'__Host-jugest_pia',ceremony:'__Host-jugest_ceremony'});
-const ACCESS_ROUTES=new Set(['native/exchange','admin/state','viewer/status','register/options','register/verify','login/options','login/verify','reauth/options','reauth/verify','viewer/redeem','viewer/logout','admin/logout','admin/invites','admin/enrollment'].map(route=>'/api/access/'+route));
+const ACCESS_ROUTES=new Set(['native/exchange','admin/state','viewer/status','register/options','register/verify','login/options','login/verify','reauth/options','reauth/verify','viewer/redeem','viewer/logout','admin/logout','admin/invites','admin/enrollment','device/register','device/options','device/verify'].map(route=>'/api/access/'+route));
 const header=(req,name)=>String(req.headers?.[name]??'');
 export function ratePeerAddress(req,config){
   const direct=String(req.socket?.remoteAddress??'local');
@@ -107,7 +108,7 @@ btn.onclick=async()=>{
       }
       if(adminRoute&&!requireAdmin())return;
       if(method==='GET'||method==='HEAD'){
-        if(route==='/api/access/admin/state'){send(req,res,200,{ok:true,admin:{name:principal.name,authenticatedAt:principal.authenticatedAt,expiresAt:principal.expiresAt},...store.listState()});return}
+        if(route==='/api/access/admin/state'){send(req,res,200,{ok:true,admin:{name:principal.name,credentialId:principal.credentialId,authenticatedAt:principal.authenticatedAt,expiresAt:principal.expiresAt},...store.listState()});return}
         if(route==='/api/access/viewer/status'){
           if(!principal){send(req,res,401,{ok:false,code:'authentication_required'});return}
           const extra=principal.kind==='pia-viewer'?{'set-cookie':viewerCookie(cookieToken(req,ACCESS_COOKIES.viewer),principal.expiresAt,now())}:{};
@@ -135,7 +136,7 @@ btn.onclick=async()=>{
       if(adminRoute&&!requireAdmin())return;
       if(route==='/api/access/register/options'){
         const grant=store.lookupEnrollment(body.token);if(!grant)throw new Error('invalid_enrollment');
-        const options=await generateRegistrationOptions({rpName:'JUGEST 管理者',rpID:config.rpID,userName:'JUGEST管理者',userID:Buffer.from(store.userID(),'base64url'),attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'},supportedAlgorithmIDs:[-7,-257],excludeCredentials:store.db.prepare('SELECT webauthn_id id FROM admin_credentials').all()});
+        const options=await generateRegistrationOptions({rpName:'JUGEST 管理者',rpID:config.rpID,userName:'JUGEST管理者',userID:Buffer.from(store.userID(),'base64url'),attestationType:'none',authenticatorSelection:{residentKey:'required',userVerification:'required'},supportedAlgorithmIDs:[-7,-257],excludeCredentials:store.db.prepare('SELECT webauthn_id id FROM admin_credentials WHERE device_type!=?').all(DEVICE_KEY)});
         const ceremonyToken='JGC_'+randomBytes(32).toString('base64url');
         const flow=store.putChallenge({flow:'register',challenge:options.challenge,ceremonyToken,enrollmentId:grant.id,name:body.name??'管理者端末'});
         send(req,res,200,{ok:true,flowId:flow.id,options},{'set-cookie':cookie(ACCESS_COOKIES.ceremony,ceremonyToken,300)});return;
@@ -150,7 +151,7 @@ btn.onclick=async()=>{
       }
       if(route==='/api/access/login/options'||route==='/api/access/reauth/options'){
         const reauth=route.includes('/reauth/');
-        const credential=reauth?store.db.prepare('SELECT webauthn_id FROM admin_credentials WHERE id=? AND revoked_at IS NULL').get(principal.credentialId):null;
+        const credential=reauth?store.db.prepare('SELECT webauthn_id FROM admin_credentials WHERE id=? AND revoked_at IS NULL AND device_type!=?').get(principal.credentialId,DEVICE_KEY):null;
         if(reauth&&!credential)throw new Error('invalid_authentication');
         const options=await generateAuthenticationOptions({rpID:config.rpID,userVerification:'required',allowCredentials:reauth?[{id:credential.webauthn_id}]:[]});
         const ceremonyToken='JGC_'+randomBytes(32).toString('base64url'),flow=store.putChallenge({flow:reauth?'reauth':'login',challenge:options.challenge,ceremonyToken,sessionId:reauth?principal.id:null});
@@ -164,7 +165,7 @@ btn.onclick=async()=>{
         const reauth=route.includes('/reauth/'),flow=store.claimChallenge({id:body.flowId??'',flow:reauth?'reauth':'login',ceremonyToken:cookieToken(req,ACCESS_COOKIES.ceremony)});
         if(!flow||(reauth&&flow.session_id!==principal.id))throw new Error('invalid_authentication');
         const credential=store.getCredential(body.response?.id??'');
-        if(!credential||credential.revoked_at!=null||(reauth&&credential.id!==principal.credentialId))throw new Error('invalid_authentication');
+        if(!credential||credential.revoked_at!=null||credential.device_type===DEVICE_KEY||(reauth&&credential.id!==principal.credentialId))throw new Error('invalid_authentication');
         if(body.response?.response?.userHandle&&body.response.response.userHandle!==store.userID())throw new Error('invalid_authentication');
         let result;try{result=await verifyAuthenticationResponse({response:body.response,expectedChallenge:flow.challenge,expectedOrigin:config.origin,expectedRPID:config.rpID,requireUserVerification:true,credential:{id:credential.webauthn_id,publicKey:new Uint8Array(credential.public_key),counter:credential.counter,transports:JSON.parse(credential.transports_json)}})}catch{throw new Error('invalid_authentication')}
         if(!result.verified||!result.authenticationInfo?.userVerified)throw new Error('invalid_authentication');
@@ -180,6 +181,34 @@ btn.onclick=async()=>{
         if(!reauth&&principal?.kind==='admin')store.revokeAdminSession(principal.id,credential.id);
         const cookies=[cookie(ACCESS_COOKIES.ceremony,'',0)];if(!reauth)cookies.push(cookie(ACCESS_COOKIES.admin,session.token,ACCESS_LIMITS.adminMs/1000));
         send(req,res,200,{ok:true,expiresAt:session.expiresAt},{'set-cookie':cookies});return;
+      }
+      if(route==='/api/access/device/register'){
+        // Either a recently confirmed administrator adds this iPhone, or it brings a one-time registration code.
+        const raw=devicePoint(body.publicKey);
+        if(!raw||!deviceSigned(raw,deviceMessage('register',config.origin,body.publicKey),body.signature))throw new Error('invalid_authentication');
+        let grant;
+        if(body.token!==undefined){grant=store.lookupEnrollment(body.token);if(!grant)throw new Error('invalid_enrollment')}
+        else{if(!requireAdmin())return;grant=store.issueEnrollment({kind:'additional',createdBy:principal.credentialId})}
+        const keyId=deviceKeyId(raw);if(store.getCredential(keyId))throw new Error('invalid_authentication');
+        const credential=store.registerCredential({enrollmentId:grant.id,name:body.name??'iPhone',credential:{webauthnId:keyId,publicKey:raw,counter:0,transports:[],deviceType:DEVICE_KEY,backedUp:false}});
+        const session=store.issueAdminSession(credential.id);
+        if(principal?.kind==='admin')store.revokeAdminSession(principal.id,credential.id);
+        send(req,res,200,{ok:true,keyId,expiresAt:session.expiresAt},{'set-cookie':cookie(ACCESS_COOKIES.admin,session.token,ACCESS_LIMITS.adminMs/1000)});return;
+      }
+      if(route==='/api/access/device/options'||route==='/api/access/device/verify'){
+        const reauth=body.reauth===true,kind=reauth?'reauth':'login',credential=store.getCredential(body.keyId??'');
+        if(!credential||credential.revoked_at!=null||credential.device_type!==DEVICE_KEY)throw new Error('invalid_authentication');
+        if(reauth&&(principal?.kind!=='admin'||principal.credentialId!==credential.id))throw new Error('invalid_authentication');
+        if(route.endsWith('/options')){
+          const challenge=randomBytes(32).toString('base64url'),ceremony='JGC_'+randomBytes(32).toString('base64url');
+          const flow=store.putChallenge({flow:kind,challenge,ceremonyToken:ceremony,sessionId:reauth?principal.id:null});
+          send(req,res,200,{ok:true,flowId:flow.id,challenge,ceremony});return;
+        }
+        const flow=store.claimChallenge({id:body.flowId??'',flow:kind,ceremonyToken:body.ceremony??''});
+        if(!flow||(reauth&&flow.session_id!==principal.id)||!deviceSigned(credential.public_key,deviceMessage(kind,config.origin,flow.id,flow.challenge),body.signature))throw new Error('invalid_authentication');
+        const session=store.completeAuthentication({credentialId:credential.id,newCounter:credential.counter+1,sessionId:reauth?principal.id:null});
+        if(!reauth&&principal?.kind==='admin')store.revokeAdminSession(principal.id,credential.id);
+        send(req,res,200,{ok:true,expiresAt:session.expiresAt},reauth?{}:{'set-cookie':cookie(ACCESS_COOKIES.admin,session.token,ACCESS_LIMITS.adminMs/1000)});return;
       }
       if(route==='/api/access/viewer/redeem'){
         const session=store.redeemInvite(body.code);
