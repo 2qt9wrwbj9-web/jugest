@@ -11,7 +11,7 @@ import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
 import {authenticateReceiver,authenticateAssistantRead,assistantReadKeyStatus,rotateAssistantReadKey,revokeAssistantReadKey} from './assistant-read-key.mjs';
 import {observationStores,observationDetail} from './pia-observations.mjs';
 import {canReadPiaRoute} from './access/handler.mjs';
-import {createPicksReader,sendPicks} from './picks.mjs';
+import {createPicksReader,createPastPicksReader,isPicksDay,sendPicks} from './picks.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
 const STORE_READ_VERSION='store-read-v1';
@@ -66,7 +66,7 @@ function auditStoreRead(db,storeId,payload){
   }catch{return payload}
 }
 
-export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,resourceStatusBuilder=buildResourceStatus,authenticatePia=()=>null,piaObservationDb=process.env.JUGEST_PIA_OBSERVATION_DB,readPicks=createPicksReader()}={}){
+export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,resourceStatusBuilder=buildResourceStatus,authenticatePia=()=>null,piaObservationDb=process.env.JUGEST_PIA_OBSERVATION_DB,readPicks=createPicksReader(),readPastPicks=createPastPicksReader()}={}){
   if(typeof relayDbPath!=='string'||!relayDbPath.trim())throw new TypeError('relayDbPath is required');
   if(typeof canonicalDbPath!=='string'||!canonicalDbPath.trim())throw new TypeError('canonicalDbPath is required');
   if(typeof resourceStatusBuilder!=='function')throw new TypeError('resourceStatusBuilder must be a function');
@@ -91,6 +91,10 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
     if(parts.length===3&&parts[2]==='picks'){
       if(auth.kind!=='admin'){sendJson(req,res,403,{ok:false,code:'admin_required'});return}
       await sendPicks(req,res,readPicks);return;
+    }
+    if(parts.length===4&&parts[2]==='picks'&&isPicksDay(parts[3])){
+      if(auth.kind!=='admin'){sendJson(req,res,403,{ok:false,code:'admin_required'});return}
+      await sendPicks(req,res,()=>readPastPicks(parts[3]),404);return;
     }
     if(piaOnly&&!canReadPiaRoute(parts,method)){sendJson(req,res,403,{ok:false,code:'pia_view_scope_denied'});return}
     if(auth.authType==='assistant-read'&&!assistantReadRouteAllowed(parts,method)){sendJson(req,res,403,{ok:false,code:'assistant_read_scope_denied'});return}

@@ -4,7 +4,9 @@ import {mkdtempSync,rmSync,writeFileSync,renameSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {accessFixture} from './helpers/access-fixture.mjs';
-import {createPicksReader} from '../src/picks.mjs';
+import {gzipSync} from 'node:zlib';
+import {mkdirSync} from 'node:fs';
+import {createPicksReader,createPastPicksReader,sendPicks} from '../src/picks.mjs';
 
 const good=(version,rows=[{no:'1'}])=>JSON.stringify({ok:true,schemaVersion:1,date:'2026-12-23',version,rows});
 function place(t){
@@ -37,4 +39,36 @@ test('a missing or damaged list is unavailable and a replaced one is picked up',
 test('an unavailable list answers 503, not an empty success',async t=>{
   place(t);const f=await accessFixture(t),r=await f.request('/api/vps/picks');
   assert.equal(r.status,503);assert.equal((await r.json()).code,'picks_unavailable');
+});
+
+const past=(date,version='p1',rows=[{no:'1',result:{diff:120}}])=>JSON.stringify({ok:true,schemaVersion:1,date,version,rows});
+function placeDay(p,day,text,raw=false){const dir=path.join(path.dirname(p.file),'days');mkdirSync(dir,{recursive:true});const f=path.join(dir,day+'.json.gz');writeFileSync(f+'.new',raw?text:gzipSync(text));renameSync(f+'.new',f);return f}
+
+test('a finished day is delivered to the administrator only, compressed or not',async t=>{
+  const p=place(t);p.put(good('v1'));placeDay(p,'2026-12-23',past('2026-12-23'));
+  const f=await accessFixture(t),invite=f.store.issueInvite({createdBy:f.admin.id}),session=f.store.redeemInvite(invite.code);
+  const admin=await f.request('/api/vps/picks/2026-12-23');assert.equal(admin.status,200);assert.equal(admin.headers.get('cache-control'),'no-store');
+  const body=await admin.json();assert.equal(body.date,'2026-12-23');assert.equal(body.rows[0].result.diff,120);
+  assert.equal(admin.headers.get('content-encoding'),'gzip');
+  const read=createPastPicksReader({dir:path.join(path.dirname(p.file),'days')}),sent={};
+  await sendPicks({method:'GET',headers:{'accept-encoding':'identity'}},{writeHead(status,headers){Object.assign(sent,{status,headers})},end(body){sent.body=body}},()=>read('2026-12-23'),404);
+  assert.equal(sent.status,200);assert.equal(sent.headers['content-encoding'],undefined);assert.equal(JSON.parse(sent.body).version,'p1');
+  assert.equal((await f.request('/api/vps/picks/2026-12-23',{cookie:''})).status,401);
+  assert.equal((await f.request('/api/vps/picks/2026-12-23',{cookie:'__Host-jugest_pia='+session.token})).status,403);
+  assert.equal((await fetch(f.base+'/api/vps/picks/2026-12-23',{headers:f.owner})).status,403);
+  const none=await f.request('/api/vps/picks/2026-12-22');assert.equal(none.status,404);assert.equal((await none.json()).code,'picks_unavailable');
+  for(const bad of ['2026-12-2','..%2Fcurrent','2026-12-23.json','20261223'])assert.notEqual((await f.request('/api/vps/picks/'+bad)).status,200,bad);
+  assert.equal((await (await f.request('/api/vps/picks')).json()).version,'v1');
+});
+
+test('damaged or mislabelled days are unavailable and a rescored day is picked up',async t=>{
+  const p=place(t),dir=path.join(path.dirname(p.file),'days'),read=createPastPicksReader({dir,keep:2});
+  assert.equal(await read('2026-12-23'),null);assert.equal(await read('../current'),null);assert.equal(await read(undefined),null);
+  placeDay(p,'2026-12-23','not gzip',true);assert.equal(await read('2026-12-23'),null);
+  placeDay(p,'2026-12-23',past('2026-12-20'));assert.equal(await read('2026-12-23'),null);
+  placeDay(p,'2026-12-23',past('2026-12-23','p1',[]));assert.equal(await read('2026-12-23'),null);
+  placeDay(p,'2026-12-23',past('2026-12-23','bomb',['x'.repeat(17*1024*1024)]));assert.equal(await read('2026-12-23'),null);
+  placeDay(p,'2026-12-23',past('2026-12-23'));assert.equal((await read('2026-12-23')).version,'p1');
+  placeDay(p,'2026-12-23',past('2026-12-23','p2-rescored'));assert.equal((await read('2026-12-23')).version,'p2-rescored');
+  for(const day of ['2026-12-20','2026-12-21','2026-12-22']){placeDay(p,day,past(day));assert.equal((await read(day)).date,day)}
 });
