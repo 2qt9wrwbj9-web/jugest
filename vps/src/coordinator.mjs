@@ -4,7 +4,7 @@ import {canAdmit,deriveHeapLimitMiB,estimateLeaseMiB,selectEmergencyVictims,upda
 import {claimNextJob,completeJob,deferJob,failJob,getJob,heartbeatJob,markJobRunning,peekNextJob} from './queue.mjs';
 import {spawnJobChild} from './child-runner.mjs';
 import {persistTaskMetric} from './analysis/task-metrics.mjs';
-import {cancelRetiredJobs} from './retired-jobs.mjs';
+import {cancelRetiredJobs,purgeRetiredData} from './retired-jobs.mjs';
 
 const SYNTHETIC_WORKER=new URL('./jobs/synthetic.mjs',import.meta.url);
 const DAILY_ANALYSIS_WORKER=new URL('./jobs/daily-analysis.mjs',import.meta.url);
@@ -67,6 +67,7 @@ export class Coordinator{
     this._emergencyLatched=false;
     this._belowPauseSinceMs=null;
     this._retiredJobsCancelled=false;
+    this._retiredDataPurged=false;
   }
 
   get runningCount(){return this.running.size;}
@@ -255,8 +256,13 @@ export class Coordinator{
   _runningResearchCount(){return [...this.running.values()].filter(entry=>RESEARCH_JOB_TYPES.has(entry.job?.type)&&!entry.finished&&!entry.cancelled).length}
 
   _cancelRetired(at){
-    if(this._retiredJobsCancelled)return;
+    if(this._retiredDataPurged)return;
     try{
+      if(this._retiredJobsCancelled){
+        const step=purgeRetiredData(this.db);
+        if(step.done){this._retiredDataPurged=true;console.log(JSON.stringify({level:'info',event:'retired_data_purged'}))}
+        return;
+      }
       cancelRetiredJobs(this.db,{nowIso:at});
       this._retiredJobsCancelled=true;
     }catch(error){
