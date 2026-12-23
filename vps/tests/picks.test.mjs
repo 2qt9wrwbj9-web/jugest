@@ -79,3 +79,13 @@ test('damaged or mislabelled days are unavailable and a rescored day is picked u
   placeDay(p,'2026-12-23',past('2026-12-23','p2-rescored'));assert.equal((await read('2026-12-23')).version,'p2-rescored');
   for(const day of ['2026-12-20','2026-12-21','2026-12-22']){placeDay(p,day,past(day));assert.equal((await read(day)).date,day)}
 });
+
+test('the arrival status is small, for readers only, and never a guess',async t=>{
+  const p=place(t),file=path.join(path.dirname(p.file),'status.json'),f=await accessFixture(t);
+  assert.equal((await f.request('/api/vps/picks/status')).status,503);
+  writeFileSync(file,'{"ok":true}');assert.equal((await f.request('/api/vps/picks/status')).status,503);
+  writeFileSync(file,JSON.stringify({ok:true,day:'2026-12-23',arrived:216,expected:401}));
+  const r=await f.request('/api/vps/picks/status');assert.equal(r.status,200);assert.equal((await r.json()).arrived,216);
+  assert.equal((await f.request('/api/vps/picks/status',{cookie:''})).status,401);
+  assert.equal((await fetch(f.base+'/api/vps/picks/status',{headers:f.owner})).status,403);
+});

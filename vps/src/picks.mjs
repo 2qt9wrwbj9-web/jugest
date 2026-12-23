@@ -52,6 +52,14 @@ export function createPastPicksReader({dir=path.join(path.dirname(process.env.JU
   };
 }
 
+// How much of the last finished day has arrived, and which version of that day carries it. A few hundred bytes, so the app can ask often.
+export async function readPicksStatus(){
+  try{
+    const text=await readFile(path.join(path.dirname(process.env.JUGEST_PICKS_FILE||DEFAULT_PICKS_FILE),'status.json'),'utf8'),v=JSON.parse(text);
+    return text.length<=4096&&v?.ok===true&&DAY.test(v.day??'')?v:null;
+  }catch{return null}
+}
+
 export const isPicksDay=day=>typeof day==='string'&&DAY.test(day);
 
 export async function sendPicks(req,res,readPicks,missing=503){

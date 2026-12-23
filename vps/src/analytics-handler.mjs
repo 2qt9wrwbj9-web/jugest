@@ -10,7 +10,8 @@ import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
 import {authenticateReceiver,authenticateAssistantRead,assistantReadKeyStatus,rotateAssistantReadKey,revokeAssistantReadKey} from './assistant-read-key.mjs';
 import {observationStores,observationDetail} from './pia-observations.mjs';
 import {canReadPiaRoute} from './access/handler.mjs';
-import {createPicksReader,createPastPicksReader,isPicksDay,sendPicks} from './picks.mjs';
+import {readStoreTwins,storeTwins} from './store-twins.mjs';
+import {createPicksReader,createPastPicksReader,isPicksDay,readPicksStatus,sendPicks} from './picks.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
 const STORE_READ_VERSION='store-read-v1';
@@ -92,6 +93,10 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
       await sendPicks(req,res,readPicks);return;
     }
+    if(parts.length===4&&parts[2]==='picks'&&parts[3]==='status'){
+      if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
+      const status=await readPicksStatus();sendJson(req,res,status?200:503,status??{ok:false,code:'picks_unavailable'});return;
+    }
     if(parts.length===4&&parts[2]==='picks'&&isPicksDay(parts[3])){
       if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
       await sendPicks(req,res,()=>readPastPicks(parts[3]),404);return;
@@ -119,12 +124,15 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       }
       if(parts.length===3&&parts[2]==='stores'){
         const rows=db.prepare('SELECT id,name,source_metadata_json,created_at,updated_at FROM stores ORDER BY name,id').all();
-        const stores=rows.flatMap(row=>{const metadata=storeMetadata(row.source_metadata_json);if(piaOnly?!visibleInApp(metadata,piaOnly):!canAccessStoreMetadata(metadata,auth.channelId))return [];const latest=db.prepare("SELECT MAX(business_date) AS latest,COUNT(*) AS days FROM store_days WHERE store_id=? AND quality_status='valid'").get(row.id);return [{id:row.id,name:row.name,latestDate:latest?.latest??null,dayCount:Number(latest?.days)||0,updatedAt:row.updated_at,source:String(metadata.source||''),visibility:metadata.visibility==='public'?'public':'private',...(!piaOnly&&metadata.ownerStoreList===true&&metadata.visibility==='private'?{ownerStoreList:true}:{})}]});
+        const twins=storeTwins(rows);
+        const stores=rows.flatMap(row=>{if(twins.isEarlier(row.id))return [];const earlier=twins.earlier(row.id),metadata=storeMetadata(row.source_metadata_json);if(piaOnly?!visibleInApp(metadata,piaOnly):!canAccessStoreMetadata(metadata,auth.channelId))return [];const ids=[row.id,...earlier.map(e=>e.id)],latest=db.prepare(`SELECT MAX(business_date) AS latest,COUNT(DISTINCT business_date) AS days FROM store_days WHERE store_id IN (${ids.map(()=>'?').join(',')}) AND quality_status='valid'`).get(...ids);return [{id:row.id,name:earlier[0]?.name??row.name,latestDate:latest?.latest??null,dayCount:Number(latest?.days)||0,updatedAt:row.updated_at,source:String(metadata.source||''),visibility:metadata.visibility==='public'?'public':'private',...(!piaOnly&&metadata.ownerStoreList===true&&metadata.visibility==='private'?{ownerStoreList:true}:{})}]});
         if(piaOnly){for(const o of observationStores(piaObservationDb,rootDir)){const existing=stores.find(s=>s.id===o.id);if(existing){existing.observationAvailable=true;existing.observation=o;}else stores.push({id:o.id,name:o.name,latestDate:null,dayCount:0,updatedAt:null,source:'pia-public-ranking-top',visibility:'public',observationOnly:true,observationAvailable:true,observation:o})}}
         sendJson(req,res,200,{ok:true,stores});return;
       }
       if(parts[2]!=='stores'||parts.length<4){sendJson(req,res,404,{ok:false,code:'not_found'});return}
-      const storeId=parts[3];
+      // Only the day history joins the two IDs of one store. Stored analysis stays under the ID it was made for.
+      const twins=parts[4]==='days'?readStoreTwins(db):null,storeId=twins?twins.mainId(parts[3]):parts[3];
+      const dayIds=twins?[storeId,...twins.earlier(storeId).map(e=>e.id)]:[storeId],marks=dayIds.map(()=>'?').join(',');
       if(piaOnly&&parts.length===5&&parts[4]==='days'&&!db.prepare('SELECT 1 FROM stores WHERE id=?').get(storeId)){
         const o=observationStores(piaObservationDb,rootDir).find(x=>x.id===storeId);
         if(o){sendJson(req,res,200,{ok:true,store:{id:o.id,name:o.name},days:[],observationOnly:true});return}
@@ -132,7 +140,9 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       const access=authorizedStore(db,storeId,auth.channelId,piaOnly,piaOnly);if(!access.store){sendJson(req,res,access.status,{ok:false,code:access.status===403?'forbidden':'store_not_found'});return}
       if(parts.length===5&&parts[4]==='days'){
         const limit=Math.min(366,Math.max(1,Math.trunc(Number(url.searchParams.get('limit'))||60)));
-        const rows=db.prepare(`SELECT d.business_date,d.parser_version,d.quality_status,COUNT(m.machine_key) AS machine_count FROM store_days d LEFT JOIN machine_day_data m ON m.store_id=d.store_id AND m.business_date=d.business_date WHERE d.store_id=? AND d.quality_status='valid' GROUP BY d.store_id,d.business_date ORDER BY d.business_date DESC LIMIT ?`).all(storeId,limit).reverse();
+        const all=db.prepare(`SELECT d.store_id,d.business_date,d.parser_version,d.quality_status,COUNT(m.machine_key) AS machine_count FROM store_days d LEFT JOIN machine_day_data m ON m.store_id=d.store_id AND m.business_date=d.business_date WHERE d.store_id IN (${marks}) AND d.quality_status='valid' GROUP BY d.store_id,d.business_date ORDER BY d.business_date DESC LIMIT ?`).all(...dayIds,limit*dayIds.length);
+        const best=new Map();for(const row of all){const seen=best.get(row.business_date);if(!seen||row.machine_count>seen.machine_count||(row.machine_count===seen.machine_count&&row.store_id===storeId))best.set(row.business_date,row)}
+        const rows=[...best.values()].slice(0,limit).reverse();
         sendJson(req,res,200,{ok:true,store:access.store,days:rows.map(row=>({date:row.business_date,parserVersion:row.parser_version||'',qualityStatus:row.quality_status,machineCount:Number(row.machine_count)||0}))});return;
       }
       if(parts.length===5&&parts[4]==='legacy-plan'){
@@ -151,8 +161,8 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       }
       if(parts.length===6&&parts[4]==='days'){
         const date=parts[5];if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){sendJson(req,res,400,{ok:false,code:'bad_date'});return}
-        const day=db.prepare("SELECT business_date,parser_version,quality_status FROM store_days WHERE store_id=? AND business_date=? AND quality_status='valid'").get(storeId,date);if(!day){sendJson(req,res,404,{ok:false,code:'day_not_found'});return}
-        const machines=db.prepare('SELECT payload_json FROM machine_day_data WHERE store_id=? AND business_date=? ORDER BY machine_key').all(storeId,date).map(row=>safeJson(row.payload_json,null)).filter(Boolean);sendJson(req,res,200,{ok:true,store:access.store,day:{date:day.business_date,parserVersion:day.parser_version||'',qualityStatus:day.quality_status,machines}});return;
+        const day=db.prepare(`SELECT store_id,business_date,parser_version,quality_status FROM store_days d WHERE store_id IN (${marks}) AND business_date=? AND quality_status='valid' ORDER BY (SELECT COUNT(*) FROM machine_day_data m WHERE m.store_id=d.store_id AND m.business_date=d.business_date) DESC,store_id=? DESC LIMIT 1`).get(...dayIds,date,storeId);if(!day){sendJson(req,res,404,{ok:false,code:'day_not_found'});return}
+        const machines=db.prepare('SELECT payload_json FROM machine_day_data WHERE store_id=? AND business_date=? ORDER BY machine_key').all(day.store_id,date).map(row=>safeJson(row.payload_json,null)).filter(Boolean);sendJson(req,res,200,{ok:true,store:access.store,day:{date:day.business_date,parserVersion:day.parser_version||'',qualityStatus:day.quality_status,machines}});return;
       }
       if(parts.length===6&&parts[4]==='analysis'&&parts[5]==='default'){
         const row=db.prepare(`SELECT business_date,payload_json,payload_hash,updated_at FROM client_snapshots WHERE store_id=? AND snapshot_type='store-analysis-default' AND version=?`).get(storeId,ANALYSIS_VERSION);sendJson(req,res,200,{ok:true,store:access.store,analysis:row?safeJson(row.payload_json,null):null,businessDate:row?.business_date??null,payloadHash:row?.payload_hash??null,updatedAt:row?.updated_at??null});return;
