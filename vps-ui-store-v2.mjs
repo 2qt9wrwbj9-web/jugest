@@ -34,7 +34,7 @@ function header(shop,kind,o){const s=collectorStatus(o),name=shop==='PIA大船1'
 }
 function subnav(kind){
  if(kind==='trend')return `<nav class="sv2-subnav" aria-label="店舗傾向の種類"><button type="button" data-action="store-trend" class="${app.state.screen==='trend'?'active':''}">台番傾向</button><button type="button" data-action="store-analysis" class="${app.state.screen==='analysis'?'active':''}">投入パターン</button></nav>`;
- if(kind==='verify')return `<nav class="sv2-subnav" aria-label="予測検証の種類"><button type="button" data-action="store-model" class="${app.state.screen==='model'?'active':''}">LIVE成績</button><button type="button" data-action="store-replay" class="${app.state.screen==='replay'?'active':''}">過去検証</button></nav>`;
+ if(kind==='verify')return `<nav class="sv2-subnav" aria-label="予測検証の種類"><button type="button" data-action="store-model" class="active">LIVE成績</button></nav>`;
  return '';
 }
 function latestSummary(shop,o){
@@ -58,7 +58,7 @@ function overview(screen,shop,o){
  card('今日の作戦',app.state.planDate||'',plan,'store-plan','予測を開く')+
  card('前回の台番傾向',t?'計算済み':'未計算',trend,'store-trend','傾向を見る')+
  `<div class="sv2-collector"><div><b>${s.warn?'△':'✓'} ${esc(s.label)}</b><small>${esc(s.description)}</small></div><button type="button" class="sv2-inline-action" data-action="data-collector">取得管理 →</button></div>`+
- card('その他の分析','詳細画面へ',`<div class="sv2-mini-grid"><button type="button" class="sv2-inline-action" data-action="store-analysis">店舗解析 →</button><button type="button" class="sv2-inline-action" data-action="store-replay">リプレイ →</button><button type="button" class="sv2-inline-action" data-action="store-model">モデル性能 →</button></div>`);
+ card('その他の分析','詳細画面へ',`<div class="sv2-mini-grid"><button type="button" class="sv2-inline-action" data-action="store-analysis">店舗解析 →</button><button type="button" class="sv2-inline-action" data-action="store-model">モデル性能 →</button></div>`);
 }
 // Mobile comparison uses labels already supplied by the store summary; no judgement is run here.
 const machineMetric=(record,label)=>record.metrics.find(metric=>metric.label===label)?.value||'—';
@@ -97,28 +97,26 @@ function machineTable(screen){
  list._sv2MachineRecords=records;
  list.dataset.sv2Table='1';
 }
-function verificationMode(){return app?.state?.screen==='replay'?'historical':'live'}
 function loadVerification(screen,shop,{force=false}={}){
  const node=screen.querySelector('[data-sv2-verification-content]');if(!node)return;
- const id=++verificationSequence,mode=verificationMode();
+ const id=++verificationSequence;
  if(!force){
   const cached=verificationReader.peek(shop);
-  if(cached){node.innerHTML=renderVerificationResults(cached,mode);return}
+  if(cached){node.innerHTML=renderVerificationResults(cached);return}
  }
  node.innerHTML='<div class="sv2-verify-message"><b>保存済みの結果を読み込み中…</b><span>端末内で予測や再計算は実行しません。</span></div>';
  void verificationReader.read(shop,{force}).then(comparison=>{
-  if(id!==verificationSequence||!screen.isConnected||app?.state?.activeStore!==shop||verificationMode()!==mode)return;
-  node.innerHTML=renderVerificationResults(comparison,mode);
+  if(id!==verificationSequence||!screen.isConnected||app?.state?.activeStore!==shop)return;
+  node.innerHTML=renderVerificationResults(comparison);
  }).catch(error=>{
-  if(id!==verificationSequence||!screen.isConnected||app?.state?.activeStore!==shop||verificationMode()!==mode)return;
+  if(id!==verificationSequence||!screen.isConnected||app?.state?.activeStore!==shop)return;
   node.innerHTML=errorMessage(error);
  });
 }
 function verificationScreen(screen,shop,o){
  screen.dataset.sv2Attached='1';screen.classList.add('sv2-workspace','sv2-verify');
- const mode=verificationMode();
  screen.innerHTML=header(shop,'verify',o)+subnav('verify')+
-  '<div class="sv2-section-title"><b>'+(mode==='live'?'予測の答え合わせ':'過去の朝を検証')+'</b><small>保存済み店舗データ</small></div>'+
+  '<div class="sv2-section-title"><b>予測の答え合わせ</b><small>保存済み店舗データ</small></div>'+
   '<div class="sv2-verify-toolbar"><span>自動で蓄積した予測・採点を表示</span><button type="button" data-sv2-verify-refresh>再取得 ↻</button></div>'+
   '<div data-sv2-verification-content aria-live="polite"></div>';
  loadVerification(screen,shop);
@@ -232,7 +230,7 @@ function compact(screen,kind,shop,o){
  screen.dataset.sv2Attached='1';screen.classList.add('sv2-workspace','sv2-'+kind);
  for(const key of ['.back-row','.kicker','.store-title','.store-meta'])screen.querySelector(':scope > '+key)?.remove();
  screen.querySelector(':scope > .segmented[aria-label="店舗内ナビ"]')?.remove();
- const label=kind==='data'?'全台データ':kind==='trend'?(app.state.screen==='analysis'?'投入パターン':'台番別の投入傾向'):kind==='plan'?'今日の作戦':(app.state.screen==='model'?'予測の答え合わせ':'過去の朝を再現');
+ const label=kind==='data'?'全台データ':kind==='trend'?(app.state.screen==='analysis'?'投入パターン':'台番別の投入傾向'):kind==='plan'?'今日の作戦':'予測の答え合わせ';
  const meta=kind==='data'?'既存ヒートマップを維持':kind==='trend'?'実データと観測日数から評価':kind==='plan'?'既存エンジンで計算':'予測結果を検証';
  screen.insertAdjacentHTML('afterbegin',header(shop,kind,o)+subnav(kind)+`<div class="sv2-section-title"><b>${label}</b><small>${meta}</small></div>`);
  if(kind==='plan'){const controls=screen.querySelector('.plan-controls');if(controls){const wrap=document.createElement('details');wrap.className='sv2-plan-settings';if(!app.state.planResult||app.state.planResult.error)wrap.open=true;wrap.innerHTML='<summary>対象日・抽選番号・並び人数を設定</summary>';controls.before(wrap);wrap.append(controls)}}

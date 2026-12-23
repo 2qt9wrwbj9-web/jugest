@@ -41,10 +41,11 @@ test('store v2 CSS is scoped to slot store, with five tabs and a dense machine c
  const css=readFileSync(new URL('../../vps-ui-store-v2.css',import.meta.url),'utf8');
  for(const term of ['.sv2-workspace','.sv2-tabs','grid-template-columns:repeat(5,minmax(0,1fr))','.sv2-machine-table-scroll','.sv2-machine-table th:first-child','.sv2-plan-settings','@media(max-width:359px)'])assert.ok(css.includes(term),term);
  const js=readFileSync(new URL('../../vps-ui-store-v2.mjs',import.meta.url),'utf8');
- for(const term of ['pachinko-store-overview','pachinko-data-screen','app?._pachinkoStoreSelected','data-analysis-run','data-action="store-analysis"','data-action="store-replay"','data-action="store-model"']) {
+ for(const term of ['pachinko-store-overview','pachinko-data-screen','app?._pachinkoStoreSelected','data-analysis-run','data-action="store-analysis"','data-action="store-model"']) {
   if(term==='data-analysis-run')continue; // Existing legacy screen's action is preserved, not duplicated.
   assert.ok(js.includes(term),term)
  }
  assert.ok(!js.includes('ensureExternalJudged'),'no implicit heavy judgement');
+ assert.ok(!js.includes('過去検証')&&!js.includes('data-action="store-replay"'),'retired walk-forward view has no entrance');
 });
 

@@ -4,7 +4,6 @@ import {runExistingStoreAnalysis} from './runtime-adapter.mjs';
 import {getAnalysisRefreshState,requestStoreAnalysisRefresh} from './refresh-state.mjs';
 import {requestStoreFeatureRefresh} from './feature-refresh-state.mjs';
 import {requestShadowPrediction} from './shadow-refresh-state.mjs';
-import {requestHistoricalComparisonRefresh} from './historical-refresh-state.mjs';
 import {scoreAvailableComparisonDays} from './comparison-refresh.mjs';
 import {deriveStoreMachineCount} from './task-metrics.mjs';
 import {advanceFormalLiveTrialDay} from '../research/pre-v2/formal-daily-loop.mjs';
@@ -144,19 +143,11 @@ export async function executeDailyAnalysis({db,job,rootDir,analysisRunner=runExi
     console.error('[jugest-daily-analysis] PRE shadow score refresh failed',error);
   }
 
-  let historicalRefresh={run:null,job:null,reason:null};
-  try{
-    historicalRefresh=requestHistoricalComparisonRefresh(db,{storeId,nowIso:at});
-  }catch(error){
-    console.error('[jugest-daily-analysis] historical comparison refresh failed',error);
-  }
-
   return {
     status,storeId,businessDate:latest,dayCount:loaded.days.length,rowCount,
     storeMachineCount:machineScale.count,machineCountMethod:machineScale.method,
     targetGeneration,inputHash,outputHash,
     followupJobId:followupJob?.id??null,featureJobId:featureJob?.id??null,shadowJobId:shadowJob?.id??null,
-    historicalJobId:historicalRefresh?.job?.id??null,
     comparisonScored:Number(comparisonRefresh?.scored)||0,comparisonExcluded:Number(comparisonRefresh?.excluded)||0,
     formalTrialReason:String(formalTrial?.reason??'not_run'),
     formalScoredTargetDate:formalTrial?.scoredTargetDate??null,

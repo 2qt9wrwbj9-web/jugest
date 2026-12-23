@@ -4,7 +4,6 @@ import {openDatabase} from './db.mjs';
 import {migrate} from './schema.mjs';
 import {loadStoreDays} from './analysis/store-data.mjs';
 import {buildComparisonSummary} from './research/live-comparison.mjs';
-import {buildHistoricalComparisonSummary} from './research/historical-summary.mjs';
 import {enrichStoredStoreReadPayload,getActiveStoreModel} from './research/store-read-output.mjs';
 import {JUGGLER_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
 import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
@@ -71,7 +70,7 @@ const TOOL_DEFS=Object.freeze([
   }),
   securedTool({
     name:'get_store_comparison',title:'Get prediction comparison',
-    description:'Read PRE/legacy live and historical comparison metrics for an authorized store. This evaluates prediction systems and is not a current-machine setting posterior.',
+    description:'Read PRE/legacy live comparison metrics for an authorized store. This evaluates prediction systems and is not a current-machine setting posterior.',
     inputSchema:{type:'object',additionalProperties:false,properties:{storeId:{type:'string',minLength:1},limit:{type:'integer',minimum:1,maximum:366,default:90}},required:['storeId']},annotations:{readOnlyHint:true,openWorldHint:false}
   })
 ]);
@@ -218,7 +217,7 @@ async function runTool(name,args,{rootDir,channelId,canonicalDbPath,modern}){
     }
     if(name==='get_store_comparison'){
       const limit=Math.min(366,Math.max(1,Math.trunc(Number(args?.limit)||90)));
-      const live=buildComparisonSummary(db,{storeId,limit}),comparison={...live,historical:buildHistoricalComparisonSummary(db,{storeId,limit})};
+      const comparison=buildComparisonSummary(db,{storeId,limit});
       return toolResult({ok:true,store:access.store,limit,comparison},{modern});
     }
     return null;

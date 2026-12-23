@@ -4,7 +4,6 @@ import {buildResourceStatus} from './resource-telemetry.mjs';
 import {loadStoreDays} from './analysis/store-data.mjs';
 import {runExistingLegacyStorePlan} from './analysis/runtime-adapter.mjs';
 import {buildComparisonSummary} from './research/live-comparison.mjs';
-import {buildHistoricalComparisonSummary} from './research/historical-summary.mjs';
 import {enrichStoredStoreReadPayload,getActiveStoreModel} from './research/store-read-output.mjs';
 import {JUGGLER_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
 import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
@@ -168,8 +167,7 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       }
       if(parts.length===6&&parts[4]==='research'&&parts[5]==='comparison'){
         const limit=Math.min(366,Math.max(1,Math.trunc(Number(url.searchParams.get('limit'))||90)));
-        const live=buildComparisonSummary(db,{storeId,limit});
-        const comparison={...live,historical:buildHistoricalComparisonSummary(db,{storeId,limit})};
+        const comparison=buildComparisonSummary(db,{storeId,limit});
         sendJson(req,res,200,{ok:true,store:access.store,limit,comparison});return;
       }
       if(parts.length===5&&parts[4]==='status'){

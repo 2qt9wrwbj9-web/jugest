@@ -42,7 +42,7 @@ test('recent Collector activity preempts running historical research and blocks 
   const f=dbFixture();
   let collectorActive=false;
   try{
-    const job=enqueueJob(f.db,{type:'HISTORICAL_COMPARE',priority:80,idempotencyKey:'hist-1',payload:{storeId:'s1',runId:1,targetDate:'2026-09-01'},sizeClass:'large',estimatedLeaseMiB:256,maxAttempts:3,createdAtIso:'2026-09-14T00:00:00.000Z'});
+    const job=enqueueJob(f.db,{type:'SHADOW_PREDICT',priority:80,idempotencyKey:'hist-1',payload:{storeId:'s1',runId:1,targetDate:'2026-09-01'},sizeClass:'large',estimatedLeaseMiB:256,maxAttempts:3,createdAtIso:'2026-09-14T00:00:00.000Z'});
     const sp=fakeSpawner();
     const policy=loadResourcePolicy({maxAnalysisChildren:1});
     const coordinator=new CollectorAwareCoordinator({db:f.db,memoryReader:async()=>snapshot(),spawnChild:sp.spawn,owner:'test',policy,clock:()=>new Date('2026-09-14T00:00:10.000Z'),collectorActivityReader:()=>collectorActive});
@@ -65,7 +65,7 @@ test('recent Collector activity preempts running historical research and blocks 
 test('explicit Collector barrier waits for research exit and blocks a queued research admission immediately',async()=>{
   const f=dbFixture();
   try{
-    const first=enqueueJob(f.db,{type:'HISTORICAL_COMPARE',priority:80,idempotencyKey:'hist-barrier-1',payload:{storeId:'s1',runId:1,targetDate:'2026-09-01'},sizeClass:'large',estimatedLeaseMiB:256,maxAttempts:3,createdAtIso:'2026-09-14T00:00:00.000Z'});
+    const first=enqueueJob(f.db,{type:'SHADOW_PREDICT',priority:80,idempotencyKey:'hist-barrier-1',payload:{storeId:'s1',runId:1,targetDate:'2026-09-01'},sizeClass:'large',estimatedLeaseMiB:256,maxAttempts:3,createdAtIso:'2026-09-14T00:00:00.000Z'});
     enqueueJob(f.db,{type:'SHADOW_PREDICT',priority:81,idempotencyKey:'shadow-barrier-2',payload:{storeId:'s1'},sizeClass:'large',estimatedLeaseMiB:256,maxAttempts:3,createdAtIso:'2026-09-14T00:00:01.000Z'});
     const sp=deferredSpawner();
     const coordinator=new CollectorAwareCoordinator({db:f.db,memoryReader:async()=>snapshot(),spawnChild:sp.spawn,owner:'barrier-test',policy:loadResourcePolicy({maxAnalysisChildren:1}),clock:()=>new Date('2026-09-14T00:00:10.000Z'),collectorActivityReader:()=>false});

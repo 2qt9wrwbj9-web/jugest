@@ -21,7 +21,7 @@ For みんレポ/min-repo and similar pachislot data-site screenshots, route rea
 - Ask whether store analysis is current, pending, or unavailable → `get_store_status`
 - Ask for bounded analysis audit/history → `get_store_analysis_history`
 - Ask for active PRE/store-read prediction → `get_store_prediction`
-- Ask for PRE/current accuracy, legacy comparison, or historical walk-forward evaluation → `get_store_comparison`
+- Ask for PRE/current accuracy or legacy comparison → `get_store_comparison`
 
 ## Current-machine judgement safety
 

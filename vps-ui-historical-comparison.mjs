@@ -4,7 +4,6 @@ let app=null;
 let root=null;
 let observer=null;
 let scheduled=false;
-let comparisonMode='live';
 let comparisonData=null;
 let comparisonShop='';
 let comparisonBusy=false;
@@ -43,17 +42,12 @@ function storeSelectorHtml(){
   if(!names.length)return '<div class="vps-message">店舗を登録するとここで切り替えられます。</div>';
   return `<label class="vps-compare-store"><span>比較する店舗</span><select data-vps-comparison-store>${names.map(name=>`<option value="${esc(name)}" ${name===current?'selected':''}>${esc(name)}</option>`).join('')}</select></label>`;
 }
-function tabsHtml(){return `<div class="vps-compare-tabs"><button type="button" class="vps-compare-tab" data-vps-comparison-mode="live" aria-selected="${comparisonMode==='live'}">LIVE</button><button type="button" class="vps-compare-tab" data-vps-comparison-mode="historical" aria-selected="${comparisonMode==='historical'}">過去検証</button></div>`}
 function metricRows(summary){const pre=summary?.newEngine||{},cur=summary?.currentEngine||{};return `<tr><td>Top1 lift</td><td>${fmtNumber(pre.top1?.lift)}</td><td>${fmtNumber(cur.top1?.lift)}</td></tr><tr><td>Top3 lift</td><td>${fmtNumber(pre.top3?.lift)}</td><td>${fmtNumber(cur.top3?.lift)}</td></tr><tr><td>Top5 lift</td><td>${fmtNumber(pre.top5?.lift)}</td><td>${fmtNumber(cur.top5?.lift)}</td></tr><tr><td>順位相関</td><td>${fmtNumber(pre.rankCorrelation,3)}</td><td>${fmtNumber(cur.rankCorrelation,3)}</td></tr><tr><td>Coverage</td><td>${fmtPct(pre.coverage)}</td><td>${fmtPct(cur.coverage)}</td></tr>`}
 function hitRateRows(summary){const pre=summary?.newEngine?.hitRates||{},cur=summary?.currentEngine?.hitRates||{};return `<tr><td>Top1</td><td>${fmtHit(pre.top1)}</td><td>${fmtHit(cur.top1)}</td></tr><tr><td>Top3</td><td>${fmtHit(pre.top3)}</td><td>${fmtHit(cur.top3)}</td></tr><tr><td>Top5</td><td>${fmtHit(pre.top5)}</td><td>${fmtHit(cur.top5)}</td></tr>`}
 function pendingTarget(live){return (Array.isArray(live?.rows)?live.rows:[]).find(row=>row?.excludedReason==='unscored'&&row?.predictions?.pre_research&&row?.predictions?.current_shadow)?.targetDate||''}
 function liveDayHtml(row){
   const pre=row?.scores?.pre_research,cur=row?.scores?.current_shadow,debug={outcomeInputHash:pre?.outcomeInputHash??cur?.outcomeInputHash??null,preModelFingerprint:row?.predictions?.pre_research?.modelFingerprint??null,preSourceFrontierDate:row?.predictions?.pre_research?.sourceFrontierDate??null,currentEngineVersion:row?.predictions?.current_shadow?.engineVersion??null,currentSourceFrontierDate:row?.predictions?.current_shadow?.sourceFrontierDate??null};
   const quality=row?.excludedReason?'—':`新版 ${fmtNumber(pre?.metrics?.quality)} / 現行 ${fmtNumber(cur?.metrics?.quality)}`;
-  return `<div class="vps-compare-day"><div class="vps-compare-day-head"><span>${esc(row?.targetDate||'')}</span><span>${esc(row?.excludedReason?'未採点':winnerLabel(row?.winner))}</span></div><div class="vps-compare-day-meta">${esc(row?.excludedReason?`除外: ${row.excludedReason}`:quality)}</div><details class="vps-compare-debug"><summary>監査情報</summary><code>${esc(JSON.stringify(debug,null,2))}</code></details></div>`;
-}
-function historicalDayHtml(row){
-  const quality=row?.excludedReason?'—':`新版 ${fmtNumber(row?.preMetrics?.quality)} / 現行 ${fmtNumber(row?.currentMetrics?.quality)}`,debug={outcomeInputHash:row?.outcomeInputHash??null,preFingerprint:row?.preFingerprint??null,preFeatureVersion:row?.preFeatureVersion??null,preFrontierDate:row?.preFrontierDate??null,scorerVersion:row?.scorerVersion??null};
   return `<div class="vps-compare-day"><div class="vps-compare-day-head"><span>${esc(row?.targetDate||'')}</span><span>${esc(row?.excludedReason?'未採点':winnerLabel(row?.winner))}</span></div><div class="vps-compare-day-meta">${esc(row?.excludedReason?`除外: ${row.excludedReason}`:quality)}</div><details class="vps-compare-debug"><summary>監査情報</summary><code>${esc(JSON.stringify(debug,null,2))}</code></details></div>`;
 }
 function liveHtml(){
@@ -65,16 +59,9 @@ function liveHtml(){
   const recent=Array.isArray(live.rows)?live.rows.slice(0,10):[];
   return `<section class="vps-historical-card"><span class="vps-status">営業日前に保存した予測の比較</span><h2>${esc(comparisonShop||'選択中の店舗')}</h2><p>PRE導入後に実際に固定した新版予測と現行版予測を、後から取得した同一の実績で比較しています。</p><div class="vps-compare-grid"><div class="vps-compare-kpi"><small>採点日数</small><strong>${Number(live.days)||0}</strong></div><div class="vps-compare-kpi"><small>新版勝ち</small><strong>${Number(live.newWins)||0}</strong></div><div class="vps-compare-kpi"><small>現行勝ち</small><strong>${Number(live.currentWins)||0}</strong></div><div class="vps-compare-kpi"><small>引き分け</small><strong>${Number(live.ties)||0}</strong></div></div><h3>実的中率</h3><table class="vps-compare-table"><thead><tr><th>対象</th><th>新版</th><th>現行版</th></tr></thead><tbody>${hitRateRows(live)}</tbody></table><div class="vps-message">直近30日の評価点の差（新版−現行版） <span class="vps-compare-delta">${fmtSigned(live.recent30?.delta)}</span>（＋なら新版優勢）</div><table class="vps-compare-table"><thead><tr><th>分析指標</th><th>新版</th><th>現行版</th></tr></thead><tbody>${metricRows(live)}</tbody></table><div class="vps-actions"><button type="button" data-vps-historical-refresh>更新</button></div></section><section class="vps-historical-card"><h2>直近日別</h2><div class="vps-compare-days">${recent.map(liveDayHtml).join('')}</div></section>`;
 }
-function historicalHtml(){
-  const historical=comparisonData?.historical;
-  if(!historical)return '<section class="vps-historical-card"><div class="vps-compare-empty"><b>過去検証を準備中</b><span>過去の各営業日について、その前日までのデータだけで予測を再現しています。</span></div></section>';
-  const processed=Number(historical.processed)||0,total=Number(historical.totalCandidates)||0,progress=total?Math.min(1,processed/total):1,recent=Array.isArray(historical.rows)?historical.rows.slice(0,10):[];
-  const pending=historical.refreshPending?'<div class="vps-refresh-pending">新しいデータあり・完了後に再検証予定</div>':'';
-  return `<section class="vps-historical-card"><span class="vps-status">過去データでの再現検証</span><h2>${esc(comparisonShop||'選択中の店舗')}</h2><p>各対象日の前日以前だけを使い、新版PREと現行版を時系列で再現した過去検証。営業日前に保存した実際の予測とは別に集計します。</p>${pending}<div class="vps-historical-progress"><progress max="1" value="${progress}"></progress><b>${processed}/${total}</b></div><div class="vps-compare-grid"><div class="vps-compare-kpi"><small>採点日数</small><strong>${Number(historical.scored)||0}</strong></div><div class="vps-compare-kpi"><small>新版勝ち</small><strong>${Number(historical.newWins)||0}</strong></div><div class="vps-compare-kpi"><small>現行勝ち</small><strong>${Number(historical.currentWins)||0}</strong></div><div class="vps-compare-kpi"><small>除外</small><strong>${Number(historical.excluded)||0}</strong></div></div><h3>実的中率</h3><table class="vps-compare-table"><thead><tr><th>対象</th><th>新版</th><th>現行版</th></tr></thead><tbody>${hitRateRows(historical)}</tbody></table><div class="vps-message">直近30日の評価点の差（新版−現行版） <span class="vps-compare-delta">${fmtSigned(historical.recent30?.delta)}</span>（＋なら新版優勢）</div><table class="vps-compare-table"><thead><tr><th>分析指標</th><th>新版</th><th>現行版</th></tr></thead><tbody>${metricRows(historical)}</tbody></table><div class="vps-actions"><button type="button" data-vps-historical-refresh>更新</button></div></section><section class="vps-historical-card"><h2>直近日別</h2><p class="vps-walk-forward-note">snapshot ${esc(historical.snapshotFirstDate||'—')} → ${esc(historical.snapshotLastDate||'—')} / 次: ${esc(historical.nextTargetDate||'完了')}</p><div class="vps-compare-days">${recent.length?recent.map(historicalDayHtml).join(''):'<div class="vps-compare-empty">まだ処理済みの日付がありません。</div>'}</div></section>`;
-}
 function overlayHtml(){
-  const body=comparisonBusy?'<section class="vps-historical-card"><div class="vps-compare-empty"><b>比較データを読み込み中…</b><span>保存された比較結果を読み込んでいます。</span></div></section>':comparisonError?`<section class="vps-historical-card"><h2 class="vps-error">読み込みエラー</h2><p>${esc(comparisonError)}</p><div class="vps-actions"><button type="button" data-vps-historical-refresh>再読み込み</button></div></section>`:comparisonMode==='historical'?historicalHtml():liveHtml();
-  return `<div class="vps-historical-shell" data-vps-historical-shell><div class="vps-historical-wrap"><button type="button" class="vps-historical-back" data-vps-historical-back>‹ 設定</button><div class="vps-historical-kicker">PRE VALIDATION</div><h1>PRE版 精度比較</h1>${storeSelectorHtml()}${tabsHtml()}${body}</div></div>`;
+  const body=comparisonBusy?'<section class="vps-historical-card"><div class="vps-compare-empty"><b>比較データを読み込み中…</b><span>保存された比較結果を読み込んでいます。</span></div></section>':comparisonError?`<section class="vps-historical-card"><h2 class="vps-error">読み込みエラー</h2><p>${esc(comparisonError)}</p><div class="vps-actions"><button type="button" data-vps-historical-refresh>再読み込み</button></div></section>`:liveHtml();
+  return `<div class="vps-historical-shell" data-vps-historical-shell><div class="vps-historical-wrap"><button type="button" class="vps-historical-back" data-vps-historical-back>‹ 設定</button><div class="vps-historical-kicker">PRE VALIDATION</div><h1>PRE版 精度比較</h1>${storeSelectorHtml()}${body}</div></div>`;
 }
 function renderOverlay(){
   ensureStyle();let host=document.querySelector('[data-vps-historical-shell]');const html=overlayHtml();
@@ -100,8 +87,7 @@ function reconcile(){
   renderOverlay();void loadComparison(false);
 }
 function onDocumentClick(event){
-  const button=event.target?.closest?.('[data-vps-comparison-mode],[data-vps-historical-refresh],[data-vps-historical-back]');if(!button)return;
-  if(button.matches('[data-vps-comparison-mode]')){comparisonMode=button.dataset.vpsComparisonMode==='historical'?'historical':'live';renderOverlay();return}
+  const button=event.target?.closest?.('[data-vps-historical-refresh],[data-vps-historical-back]');if(!button)return;
   if(button.matches('[data-vps-historical-refresh]')){comparisonData=null;void loadComparison(true);return}
   if(button.matches('[data-vps-historical-back]')){root?.querySelector('[data-vps-settings-back]')?.click();removeOverlay()}
 }
@@ -119,4 +105,4 @@ function attach(candidate){
 function boot(){const candidate=document.querySelector('jugest-app');if(attach(candidate))return;globalThis.setTimeout(boot,50)}
 document.addEventListener('click',onDocumentClick,true);document.addEventListener('change',onDocumentChange,true);boot();
 
-export const __test={pendingTarget,liveHtml,historicalHtml,comparisonMode,storeNames,reconcileAnalysisChip,hitRateRows,fmtHit};
+export const __test={pendingTarget,liveHtml,storeNames,reconcileAnalysisChip,hitRateRows,fmtHit};
