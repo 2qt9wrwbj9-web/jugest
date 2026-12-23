@@ -16,13 +16,19 @@ function place(t){
   return {file,put(text){writeFileSync(file+'.new',text);renameSync(file+'.new',file)}};
 }
 
-test('only the administrator receives the list',async t=>{
+test('the administrator and invited viewers receive the list, nobody else does',async t=>{
   const p=place(t);p.put(good('v1'));
   const f=await accessFixture(t),invite=f.store.issueInvite({createdBy:f.admin.id}),session=f.store.redeemInvite(invite.code);
   const admin=await f.request('/api/vps/picks');assert.equal(admin.status,200);assert.equal(admin.headers.get('cache-control'),'no-store');
   assert.equal((await admin.json()).version,'v1');
   assert.equal((await f.request('/api/vps/picks',{cookie:''})).status,401);
-  assert.equal((await f.request('/api/vps/picks',{cookie:'__Host-jugest_pia='+session.token})).status,403);
+  const viewer={cookie:'__Host-jugest_pia='+session.token};
+  assert.equal((await (await f.request('/api/vps/picks',viewer)).json()).version,'v1');
+  const status=await (await f.request('/api/access/viewer/status',viewer)).json();assert.equal(status.kind,'pia-viewer');assert.equal(status.reads,'all');
+  // Reading is all a viewer gets.
+  for(const [route,body] of [['/api/access/admin/state'],['/api/access/admin/invites',{label:'x'}],['/api/vps/assistant-key'],['/api/vps/system/resources'],['/api/vps/judge/machines',{machines:[]}]])
+    assert.equal((await f.request(route,{...viewer,...(body?{body}:{})})).status,403,route);
+  assert.equal((await f.request('/api/vps/picks',{...viewer,body:{}})).status,405);
   assert.equal((await fetch(f.base+'/api/vps/picks',{headers:f.owner})).status,403);
   assert.equal((await f.request('/api/vps/picks/other')).status,403);
 });
@@ -44,7 +50,7 @@ test('an unavailable list answers 503, not an empty success',async t=>{
 const past=(date,version='p1',rows=[{no:'1',result:{diff:120}}])=>JSON.stringify({ok:true,schemaVersion:1,date,version,rows});
 function placeDay(p,day,text,raw=false){const dir=path.join(path.dirname(p.file),'days');mkdirSync(dir,{recursive:true});const f=path.join(dir,day+'.json.gz');writeFileSync(f+'.new',raw?text:gzipSync(text));renameSync(f+'.new',f);return f}
 
-test('a finished day is delivered to the administrator only, compressed or not',async t=>{
+test('a finished day is delivered to the administrator and viewers, compressed or not',async t=>{
   const p=place(t);p.put(good('v1'));placeDay(p,'2026-12-23',past('2026-12-23'));
   const f=await accessFixture(t),invite=f.store.issueInvite({createdBy:f.admin.id}),session=f.store.redeemInvite(invite.code);
   const admin=await f.request('/api/vps/picks/2026-12-23');assert.equal(admin.status,200);assert.equal(admin.headers.get('cache-control'),'no-store');
@@ -54,7 +60,8 @@ test('a finished day is delivered to the administrator only, compressed or not',
   await sendPicks({method:'GET',headers:{'accept-encoding':'identity'}},{writeHead(status,headers){Object.assign(sent,{status,headers})},end(body){sent.body=body}},()=>read('2026-12-23'),404);
   assert.equal(sent.status,200);assert.equal(sent.headers['content-encoding'],undefined);assert.equal(JSON.parse(sent.body).version,'p1');
   assert.equal((await f.request('/api/vps/picks/2026-12-23',{cookie:''})).status,401);
-  assert.equal((await f.request('/api/vps/picks/2026-12-23',{cookie:'__Host-jugest_pia='+session.token})).status,403);
+  const viewer={cookie:'__Host-jugest_pia='+session.token};assert.equal((await f.request('/api/vps/picks/2026-12-23',viewer)).status,200);
+  f.store.revokeViewerSession(session.id,f.admin.id);for(const route of ['/api/vps/picks','/api/vps/picks/2026-12-23','/api/vps/stores'])assert.equal((await f.request(route,viewer)).status,401,route);
   assert.equal((await fetch(f.base+'/api/vps/picks/2026-12-23',{headers:f.owner})).status,403);
   const none=await f.request('/api/vps/picks/2026-12-22');assert.equal(none.status,404);assert.equal((await none.json()).code,'picks_unavailable');
   for(const bad of ['2026-12-2','..%2Fcurrent','2026-12-23.json','20261223'])assert.notEqual((await f.request('/api/vps/picks/'+bad)).status,200,bad);

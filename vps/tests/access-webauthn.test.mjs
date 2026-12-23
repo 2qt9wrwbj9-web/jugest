@@ -74,7 +74,7 @@ test('native login requires original verifier and rejects reuse',async t=>{
   assert.equal((await (await f.request('/api/access/viewer/status',{cookie:cookies(ok)})).json()).kind,'admin');
 });
 
-test('collector list and daily data are admin-only for app sessions',async t=>{
+test('collector list and daily data are readable by the administrator and invited viewers, and by nobody else',async t=>{
  const f=await accessFixture(t),db=(await import('../src/db.mjs')).openDatabase(f.canonicalDbPath);
  db.prepare("UPDATE stores SET source_metadata_json=? WHERE id='private'").run(JSON.stringify({source:'collector365-v1',visibility:'private',ownerStoreList:true}));db.close();
  const invite=f.store.issueInvite({createdBy:f.admin.id}),cookie='__Host-jugest_pia='+f.store.redeemInvite(invite.code).token;
@@ -82,7 +82,14 @@ test('collector list and daily data are admin-only for app sessions',async t=>{
  for(const isAdmin of [true,false]){
    const opts=isAdmin?{}:{cookie};
    const list=await (await f.request('/api/vps/stores',opts)).json();
-   assert.equal(list.stores.some(s=>s.id==='private'),isAdmin);
-   for(const suffix of ['','/2026-10-05'])assert.equal((await f.request('/api/vps/stores/private/days'+suffix,opts)).status,isAdmin?200:403);
+   assert.equal(list.stores.some(s=>s.id==='private'),true);
+   for(const suffix of ['','/2026-10-05']){
+     assert.equal((await f.request('/api/vps/stores/private/days'+suffix,opts)).status,200);
+     assert.equal((await f.request('/api/vps/stores/private/days'+suffix,{cookie:''})).status,401);
+   }
  }
+ // A store outside the shared list stays hidden from both.
+ const edit=(await import('../src/db.mjs')).openDatabase(f.canonicalDbPath);
+ edit.prepare("UPDATE stores SET source_metadata_json=? WHERE id='private'").run(JSON.stringify({source:'collector365-v1',visibility:'private',ownerStoreList:false}));edit.close();
+ for(const opts of [{},{cookie}])assert.equal((await f.request('/api/vps/stores/private/days',opts)).status,403);
 });

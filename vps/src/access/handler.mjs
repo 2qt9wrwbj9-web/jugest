@@ -111,7 +111,7 @@ btn.onclick=async()=>{
         if(route==='/api/access/viewer/status'){
           if(!principal){send(req,res,401,{ok:false,code:'authentication_required'});return}
           const extra=principal.kind==='pia-viewer'?{'set-cookie':viewerCookie(cookieToken(req,ACCESS_COOKIES.viewer),principal.expiresAt,now())}:{};
-          send(req,res,200,{ok:true,kind:principal.kind,scope:'pia:view',label:principal.label??principal.name,expiresAt:principal.expiresAt,serverTime:now()},extra);return;
+          send(req,res,200,{ok:true,kind:principal.kind,scope:'pia:view',reads:'all',label:principal.label??principal.name,expiresAt:principal.expiresAt,serverTime:now()},extra);return;
         }
         send(req,res,404,{ok:false,code:'not_found'});return;
       }
