@@ -9,6 +9,7 @@ import {createDeviceBackfillHandler} from './device-backfill-handler.mjs';
 import {createMcpHandler,judgeMachinesPublic} from './mcp-handler.mjs';
 import {createOAuthHandler} from './oauth-handler.mjs';
 import {createVpsSyncHandler} from './sync-handler.mjs';
+import {createSourceSurveyHandler} from './source-survey-handler.mjs';
 import {patchJugestIndexSource} from './ui-source-patch.mjs';
 import {createAccessHandler} from './access/handler.mjs';
 import {readAccessConfig,assertPrivateAccessPath} from './access/config.mjs';
@@ -101,9 +102,11 @@ export function createWebHandler({rootDir,relayDbPath=null,canonicalDbPath=null,
   const pachinkoHandler=typeof pachinkoDbPath==='string'&&pachinkoDbPath.trim()
     ?createPachinkoHandler({dbPath:pachinkoDbPath,relayDbPath,authenticatePia:access.authenticate})
     :null;
+  const surveyHandler=access.config&&typeof relayDbPath==='string'&&relayDbPath.trim()?createSourceSurveyHandler({dbPath:relayDbPath,authenticate:access.authenticate,origin:access.config.origin}):null;
   return async function jugestWebHandler(req,res){
     const url=new URL(req.url||'/','http://127.0.0.1');
     if(url.pathname==='/api/access'||url.pathname.startsWith('/api/access/'))return await access.handle(req,res);
+    if(url.pathname==='/api/source-survey'&&surveyHandler)return await surveyHandler(req,res);
     if(url.pathname==='/api/pachinko'||url.pathname.startsWith('/api/pachinko/')){
       if(!pachinkoHandler){send(res,503,JSON.stringify({ok:false,code:'pachinko_preparation_required'}),{'content-type':'application/json; charset=utf-8','cache-control':'no-store'});return}
       return await pachinkoHandler(req,res);
