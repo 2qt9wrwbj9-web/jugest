@@ -101,3 +101,22 @@ test('judge API caps batch size and does not make other analytics routes writabl
     assert.equal(storesPost.headers.get('allow'),'GET, HEAD');
   }finally{await f.close()}
 });
+
+test('judge API judges every Hanahana machine with the same model as the app',async()=>{
+  await import('../../hanahana-judge.js');
+  const f=await fixture();
+  try{
+    const keys=['houou','king','dragon','star','newkingv'];
+    const response=await fetch(`${f.base}/api/vps/judge/machines`,{method:'POST',headers:f.auth,body:JSON.stringify({machines:keys.flatMap(machine=>[
+      {tableNo:'1',machine,games:6000,bb:23,rb:15,diff:400},{tableNo:'2',machine,games:6000,bb:23,rb:15}
+    ])})});
+    const body=await response.json();
+    assert.equal(response.status,200);
+    keys.forEach((machine,i)=>[400,null].forEach((diff,j)=>{
+      const row=body.machines[i*2+j],model=globalThis.HanaJudge.numericJudge(machine,{G:6000,bb:23,rb:15,diff,style:'unknown'});
+      assert.equal(row.ok,true);assert.equal(row.smallRole,'bell');assert.equal(row.method,diff===null?'bonus-only':'reverse-bell');
+      close(row.expectedSetting,model.metrics.expectedSetting);close(row.p4,model.metrics.p4);close(row.p6,model.metrics.pTop);
+      assert.equal(row.topSetting,machine==='newkingv'?'V':undefined);
+    }));
+  }finally{await f.close()}
+});

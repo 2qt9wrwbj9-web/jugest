@@ -5,7 +5,7 @@ import {migrate} from './schema.mjs';
 import {loadStoreDays} from './analysis/store-data.mjs';
 import {buildComparisonSummary} from './research/live-comparison.mjs';
 import {enrichStoredStoreReadPayload,getActiveStoreModel} from './research/store-read-output.mjs';
-import {JUGGLER_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
+import {JUDGE_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
 import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
 import {authenticateOAuthAccessToken,OAUTH_RESOURCE_METADATA,OAUTH_SCOPE} from './oauth-handler.mjs';
 import {authenticateAssistantRead} from './assistant-read-key.mjs';
@@ -18,19 +18,19 @@ const ANALYSIS_VERSION='vps-runtime-v1';
 const STORE_READ_VERSION='store-read-v1';
 const JUDGE_VERSION='external-juggler-browser-parity-v1';
 const MAX_BATCH=200;
-const MACHINE_KEYS=new Set(JUGGLER_MACHINE_KEYS);
+const MACHINE_KEYS=new Set(JUDGE_MACHINE_KEYS);
 const NOAUTH_SECURITY=Object.freeze([{type:'noauth'}]);
 const OAUTH_SECURITY=Object.freeze([{type:'oauth2',scopes:[OAUTH_SCOPE]}]);
 const OAUTH_CHALLENGE=`Bearer resource_metadata="${OAUTH_RESOURCE_METADATA}", error="invalid_token", error_description="Connect your JUGEST account to continue"`;
-const INSTRUCTIONS='Automatically use judge_machines for supported current-machine Juggler setting judgement from observed data, including data-site screenshots and short judgement requests, even without the user mentioning JUGEST. judge_machines is public, uses no account/store data, and must not incorporate PRE v2, store tendencies, or store history. Store tools require authentication and are separate context; use them when the user asks for saved store data, store tendencies or store analysis, PRE/store prediction, analysis freshness or analysis status, bounded analysis history or audit history, prediction comparison or historical walk-forward evaluation, or an explicitly combined assessment. Screenshot extraction is performed by the model; JUGEST performs the setting probability calculation. Do not invoke JUGEST for generic pachislot questions that are not a supported JUGEST analysis intent.';
+const INSTRUCTIONS='Automatically use judge_machines for supported current-machine Juggler or Hanahana setting judgement from observed data, including data-site screenshots and short judgement requests, even without the user mentioning JUGEST. judge_machines is public, uses no account/store data, and must not incorporate PRE v2, store tendencies, or store history. Store tools require authentication and are separate context; use them when the user asks for saved store data, store tendencies or store analysis, PRE/store prediction, analysis freshness or analysis status, bounded analysis history or audit history, prediction comparison or historical walk-forward evaluation, or an explicitly combined assessment. Screenshot extraction is performed by the model; JUGEST performs the setting probability calculation. Do not invoke JUGEST for generic pachislot questions that are not a supported JUGEST analysis intent.';
 
 const publicTool=tool=>Object.freeze({...tool,securitySchemes:NOAUTH_SECURITY,_meta:{securitySchemes:NOAUTH_SECURITY}});
 const securedTool=tool=>Object.freeze({...tool,securitySchemes:OAUTH_SECURITY,_meta:{securitySchemes:OAUTH_SECURITY}});
 const TOOL_DEFS=Object.freeze([
   publicTool({
-    name:'judge_machines',title:'Judge current Juggler machines',
-    description:'Use for supported current-machine Juggler setting judgement from observed data, including data-site screenshots, even if the user does not mention JUGEST. Calculate JUGEST setting posteriors from observed current machine data only. Does not read a store, PRE v2, store tendencies, or history. Use diff when reliably visible; omit diff when it is unavailable or uncertain.',
-    inputSchema:{type:'object',additionalProperties:false,properties:{machines:{type:'array',maxItems:MAX_BATCH,items:{type:'object',additionalProperties:false,properties:{tableNo:{type:['string','number'],description:'Optional table number shown in the screenshot.'},machine:{type:'string',enum:JUGGLER_MACHINE_KEYS,description:'JUGEST machine key: my=マイジャグV, my6=マイジャグⅥ, im=ネオアイム, go=ゴージャグ3, fk=ファンキー2, hp=ハッピーVⅢ, gg=ガールズSS, mr=ミスター, um=ウルトラミラクル.'},games:{type:'number',exclusiveMinimum:0},bb:{type:'integer',minimum:0},rb:{type:'integer',minimum:0},diff:{type:'number',description:'Optional current coin difference. Omit rather than guess when unreadable.'}},required:['machine','games','bb','rb']}}},required:['machines']},
+    name:'judge_machines',title:'Judge current Juggler and Hanahana machines',
+    description:'Use for supported current-machine Juggler or Hanahana setting judgement from observed data, including data-site screenshots, even if the user does not mention JUGEST. Calculate JUGEST setting posteriors from observed current machine data only. Does not read a store, PRE v2, store tendencies, or history. Use diff when reliably visible; omit diff when it is unavailable or uncertain.',
+    inputSchema:{type:'object',additionalProperties:false,properties:{machines:{type:'array',maxItems:MAX_BATCH,items:{type:'object',additionalProperties:false,properties:{tableNo:{type:['string','number'],description:'Optional table number shown in the screenshot.'},machine:{type:'string',enum:JUDGE_MACHINE_KEYS,description:'JUGEST machine key: my=マイジャグV, my6=マイジャグⅥ, im=ネオアイム, go=ゴージャグ3, fk=ファンキー2, hp=ハッピーVⅢ, gg=ガールズSS, mr=ミスター, um=ウルトラミラクル, houou=ハナハナホウオウ天翔, king=キングハナハナ, dragon=ドラゴンハナハナ閃光, star=スターハナハナ, newkingv=ニューキングハナハナV. For Hanahana, the estimatedGrape fields are the estimated bell. newkingv has settings 1-4 and V; V is the fifth probability and p6.'},games:{type:'number',exclusiveMinimum:0},bb:{type:'integer',minimum:0},rb:{type:'integer',minimum:0},diff:{type:'number',description:'Optional current coin difference. Omit rather than guess when unreadable.'}},required:['machine','games','bb','rb']}}},required:['machines']},
     annotations:{readOnlyHint:true,openWorldHint:false}
   }),
   securedTool({

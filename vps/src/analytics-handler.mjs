@@ -5,7 +5,7 @@ import {loadStoreDays} from './analysis/store-data.mjs';
 import {runExistingLegacyStorePlan} from './analysis/runtime-adapter.mjs';
 import {buildComparisonSummary} from './research/live-comparison.mjs';
 import {enrichStoredStoreReadPayload,getActiveStoreModel} from './research/store-read-output.mjs';
-import {JUGGLER_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
+import {JUDGE_MACHINE_KEYS,judgeJugglerExternal} from './judge/juggler-external-judge.mjs';
 import {canAccessStoreMetadata,storeMetadata} from './store-access.mjs';
 import {authenticateReceiver,authenticateAssistantRead,assistantReadKeyStatus,rotateAssistantReadKey,revokeAssistantReadKey} from './assistant-read-key.mjs';
 import {observationStores,observationDetail} from './pia-observations.mjs';
@@ -16,7 +16,7 @@ import {createPicksReader,createPastPicksReader,isPicksDay,readPicksStatus,sendP
 const ANALYSIS_VERSION='vps-runtime-v1';
 const STORE_READ_VERSION='store-read-v1';
 const JUDGE_VERSION='external-juggler-browser-parity-v1';
-const JUGGLER_MACHINE_KEY_SET=new Set(JUGGLER_MACHINE_KEYS);
+const JUDGE_MACHINE_KEY_SET=new Set(JUDGE_MACHINE_KEYS);
 function sendJson(req,res,status,payload,extra={}){const body=Buffer.from(JSON.stringify(payload));res.writeHead(status,{'content-type':'application/json; charset=utf-8','content-length':String(body.length),'cache-control':'no-store','x-content-type-options':'nosniff',...extra});if(String(req.method||'GET').toUpperCase()==='HEAD')res.end();else res.end(body)}
 function safeJson(text,fallback=null){try{return JSON.parse(text)}catch{return fallback}}
 // An invited viewer reads the same stores and candidate lists as the administrator. Changing anything stays with the administrator.
@@ -46,7 +46,7 @@ async function judgeInputRow(raw,index,rootDir){
   const tableNo=String(raw?.tableNo??'').trim().slice(0,80),base={ok:false,index,tableNo};
   if(!raw||typeof raw!=='object'||Array.isArray(raw))return {...base,code:'bad_machine_row'};
   const machine=String(raw.machine??'').trim();
-  if(!JUGGLER_MACHINE_KEY_SET.has(machine))return {...base,machine,code:'unsupported_machine'};
+  if(!JUDGE_MACHINE_KEY_SET.has(machine))return {...base,machine,code:'unsupported_machine'};
   const games=finiteNumber(raw.games);if(games==null||games<=0)return {...base,machine,code:'bad_games'};
   const bb=raw.bb==null?0:finiteNumber(raw.bb),rb=raw.rb==null?0:finiteNumber(raw.rb);
   if(bb==null||rb==null||!Number.isInteger(bb)||!Number.isInteger(rb)||bb<0||rb<0)return {...base,machine,code:'bad_bonus_count'};
