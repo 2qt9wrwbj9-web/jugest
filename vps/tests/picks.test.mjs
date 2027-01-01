@@ -89,3 +89,31 @@ test('the arrival status is small, for readers only, and never a guess',async t=
   assert.equal((await f.request('/api/vps/picks/status',{cookie:''})).status,401);
   assert.equal((await fetch(f.base+'/api/vps/picks/status',{headers:f.owner})).status,403);
 });
+
+// The administrator's own copy: same version or not at all, and never for a viewer.
+function owner(p,name,text){const f=path.join(path.dirname(p.file),'owner',name);mkdirSync(path.dirname(f),{recursive:true});writeFileSync(f+'.new',text);renameSync(f+'.new',f);return f}
+const secret=[{no:'1',previous:[7777,31,29,4321]}];
+
+test('only the administrator gets the full copy, in either order of asking',async t=>{
+  const p=place(t);p.put(good('v1'));owner(p,'current.json',good('v1',secret));placeDay(p,'2026-12-23',past('2026-12-23'));owner(p,'days/2026-12-23.json.gz',gzipSync(past('2026-12-23','p1',secret)));
+  const f=await accessFixture(t),invite=f.store.issueInvite({createdBy:f.admin.id}),session=f.store.redeemInvite(invite.code),viewer={cookie:'__Host-jugest_pia='+session.token};
+  for(let i=0;i<3;i++)for(const route of ['/api/vps/picks','/api/vps/picks/2026-12-23']){
+    const mine=await (await f.request(route)).text(),theirs=await f.request(route,viewer),text=await theirs.text();
+    assert.match(mine,/7777/,route);assert.equal(theirs.status,200);assert.doesNotMatch(text,/7777|4321/,route);assert.equal(theirs.headers.get('cache-control'),'no-store');
+  }
+  // Both many at once: no answer may be mixed up.
+  const all=await Promise.all(Array.from({length:40},async(_,i)=>[i%2,await (await f.request('/api/vps/picks',i%2?viewer:{})).text()]));
+  for(const [isViewer,text] of all)assert.equal(/7777/.test(text),!isViewer);
+  for(const route of ['/api/vps/picks/owner','/api/vps/picks/owner/current.json','/api/vps/picks/owner%2Fcurrent','/srv/jugest-picks/owner/current.json'])assert.notEqual((await f.request(route,viewer)).status,200,route);
+});
+
+test('a missing, damaged or left-behind full copy falls back to the common one',async t=>{
+  const p=place(t);p.put(good('v1'));placeDay(p,'2026-12-23',past('2026-12-23'));const f=await accessFixture(t),read=async route=>(await (await f.request(route)).text());
+  assert.doesNotMatch(await read('/api/vps/picks'),/7777/);
+  for(const bad of ['','{',good('v0',secret),good('v1',[]),good('v1',secret).replace('2026-12-23','2026-12-22')]){owner(p,'current.json',bad);const text=await read('/api/vps/picks');assert.equal(JSON.parse(text).version,'v1',bad);assert.doesNotMatch(text,/7777/)}
+  owner(p,'current.json',good('v1',secret));assert.match(await read('/api/vps/picks'),/7777/);
+  owner(p,'days/2026-12-23.json.gz','not gzip');assert.doesNotMatch(await read('/api/vps/picks/2026-12-23'),/7777/);
+  owner(p,'current.json',good('v2',secret));assert.equal(JSON.parse(await read('/api/vps/picks')).version,'v1');       // the full copy is put down first
+  p.put(good('v2'));assert.match(await read('/api/vps/picks'),/7777/);
+  rmSync(p.file);assert.equal((await f.request('/api/vps/picks')).status,503);       // without the common copy there is no list for anyone
+});

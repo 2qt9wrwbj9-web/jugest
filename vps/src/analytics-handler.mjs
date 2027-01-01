@@ -11,7 +11,7 @@ import {authenticateReceiver,authenticateAssistantRead,assistantReadKeyStatus,ro
 import {observationStores,observationDetail} from './pia-observations.mjs';
 import {canReadPiaRoute} from './access/handler.mjs';
 import {readStoreTwins,storeTwins} from './store-twins.mjs';
-import {createPicksReader,createPastPicksReader,isPicksDay,readPicksStatus,sendPicks} from './picks.mjs';
+import {createPicksReader,createPastPicksReader,createOwnerPicksReader,createOwnerPastPicksReader,preferOwner,isPicksDay,readPicksStatus,sendPicks} from './picks.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
 const STORE_READ_VERSION='store-read-v1';
@@ -67,7 +67,8 @@ function auditStoreRead(db,storeId,payload){
   }catch{return payload}
 }
 
-export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,resourceStatusBuilder=buildResourceStatus,authenticatePia=()=>null,piaObservationDb=process.env.JUGEST_PIA_OBSERVATION_DB,readPicks=createPicksReader(),readPastPicks=createPastPicksReader()}={}){
+export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,resourceStatusBuilder=buildResourceStatus,authenticatePia=()=>null,piaObservationDb=process.env.JUGEST_PIA_OBSERVATION_DB,readPicks=createPicksReader(),readPastPicks=createPastPicksReader(),readOwnerPicks=createOwnerPicksReader(),readOwnerPastPicks=createOwnerPastPicksReader()}={}){
+  const adminPicks=preferOwner(readOwnerPicks,readPicks),adminPastPicks=preferOwner(readOwnerPastPicks,readPastPicks);
   if(typeof relayDbPath!=='string'||!relayDbPath.trim())throw new TypeError('relayDbPath is required');
   if(typeof canonicalDbPath!=='string'||!canonicalDbPath.trim())throw new TypeError('canonicalDbPath is required');
   if(typeof resourceStatusBuilder!=='function')throw new TypeError('resourceStatusBuilder must be a function');
@@ -91,7 +92,7 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
     const piaOnly=auth.kind==='admin'||auth.kind==='pia-viewer';
     if(parts.length===3&&parts[2]==='picks'){
       if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
-      await sendPicks(req,res,readPicks);return;
+      await sendPicks(req,res,auth.kind==='admin'?adminPicks:readPicks);return;
     }
     if(parts.length===4&&parts[2]==='picks'&&parts[3]==='status'){
       if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
@@ -99,7 +100,7 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
     }
     if(parts.length===4&&parts[2]==='picks'&&isPicksDay(parts[3])){
       if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
-      await sendPicks(req,res,()=>readPastPicks(parts[3]),404);return;
+      await sendPicks(req,res,()=>(auth.kind==='admin'?adminPastPicks:readPastPicks)(parts[3]),404);return;
     }
     if(piaOnly&&!canReadPiaRoute(parts,method)){sendJson(req,res,403,{ok:false,code:'pia_view_scope_denied'});return}
     if(auth.authType==='assistant-read'&&!assistantReadRouteAllowed(parts,method)){sendJson(req,res,403,{ok:false,code:'assistant_read_scope_denied'});return}

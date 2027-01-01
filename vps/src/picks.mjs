@@ -4,6 +4,7 @@ import {promisify} from 'node:util';
 import path from 'node:path';
 
 export const DEFAULT_PICKS_FILE='/srv/jugest-picks/current.json';
+const picksFolder=()=>path.dirname(process.env.JUGEST_PICKS_FILE||DEFAULT_PICKS_FILE);
 const MAX_BYTES=16*1024*1024;
 const DAY=/^\d{4}-\d{2}-\d{2}$/;
 const MAX_DAY_GZIP=4*1024*1024;
@@ -51,6 +52,15 @@ export function createPastPicksReader({dir=path.join(path.dirname(process.env.JU
     return value;
   };
 }
+
+// The administrator may have a more detailed copy. It is used only while it is the same version as the copy everyone gets:
+// missing, damaged or left behind, the administrator reads the common copy too. Nobody else is ever given it.
+export const createOwnerPicksReader=()=>createPicksReader({file:path.join(picksFolder(),'owner','current.json')});
+export const createOwnerPastPicksReader=()=>createPastPicksReader({dir:path.join(picksFolder(),'owner','days')});
+export const preferOwner=(readOwner,readCommon)=>async day=>{
+  const own=await readOwner(day).catch(()=>null),common=await readCommon(day);
+  return own&&common&&own.date===common.date&&own.version===common.version?own:common;
+};
 
 // How much of the last finished day has arrived, and which version of that day carries it. A few hundred bytes, so the app can ask often.
 export async function readPicksStatus(){
