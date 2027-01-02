@@ -12,6 +12,7 @@ import {observationStores,observationDetail} from './pia-observations.mjs';
 import {canReadPiaRoute} from './access/handler.mjs';
 import {readStoreTwins,storeTwins} from './store-twins.mjs';
 import {createPicksReader,createPastPicksReader,createOwnerPicksReader,createOwnerPastPicksReader,preferOwner,isPicksDay,readPicksStatus,sendPicks} from './picks.mjs';
+import {askReader} from './ask.mjs';
 
 const ANALYSIS_VERSION='vps-runtime-v1';
 const STORE_READ_VERSION='store-read-v1';
@@ -84,12 +85,22 @@ export function createAnalyticsHandler({rootDir,relayDbPath,canonicalDbPath,reso
       if(method==='POST'){sendJson(req,res,200,{ok:true,...await rotateAssistantReadKey(relayDbPath,owner.channelId)});return}
       sendJson(req,res,200,{ok:true,...await revokeAssistantReadKey(relayDbPath,owner.channelId)});return;
     }
-    const judgeRoute=isJudgeMachinesRoute(parts);
-    if(judgeRoute){if(method!=='POST'){sendJson(req,res,405,{ok:false,code:'method_not_allowed'},{allow:'POST'});return}}
+    const judgeRoute=isJudgeMachinesRoute(parts),askRoute=parts.length===3&&parts[2]==='ask';
+    if(judgeRoute||askRoute){if(method!=='POST'){sendJson(req,res,405,{ok:false,code:'method_not_allowed'},{allow:'POST'});return}}
     else if(method!=='GET'&&method!=='HEAD'){sendJson(req,res,405,{ok:false,code:'method_not_allowed'},{allow:'GET, HEAD'});return}
     const auth=await authenticateReceiver(req,relayDbPath)||await authenticateAssistantRead(req,relayDbPath)||authenticatePia(req);
     if(!auth){sendJson(req,res,401,{ok:false,code:'unauthorized'});return}
     const piaOnly=auth.kind==='admin'||auth.kind==='pia-viewer';
+    if(askRoute){
+      // The administrator only. Nothing is written, and the same header as the other first-party posts is required.
+      if(auth.kind!=='admin'){sendJson(req,res,403,{ok:false,code:'administrator_required'});return}
+      if(req.headers['x-jugest-access']!=='1'){sendJson(req,res,403,{ok:false,code:'origin_denied'});return}
+      let body;try{body=await readJsonBody(req,{maxBytes:60000})}catch(error){const tooLarge=error?.code==='body_too_large';sendJson(req,res,tooLarge?413:400,{ok:false,code:tooLarge?'body_too_large':'bad_json'});return}
+      if(!body||typeof body!=='object'||Array.isArray(body)){sendJson(req,res,400,{ok:false,code:'bad_json'});return}
+      const got=await askReader(body);
+      if(!got){sendJson(req,res,503,{ok:false,code:'ask_unavailable'});return}
+      sendJson(req,res,got.status===200?200:got.status===429?429:400,got.status===200?{ok:true,...got.answer}:{ok:false,code:got.status===429?'ask_limit':'ask_refused'});return;
+    }
     if(parts.length===3&&parts[2]==='picks'){
       if(!piaOnly){sendJson(req,res,403,{ok:false,code:'reader_required'});return}
       await sendPicks(req,res,auth.kind==='admin'?adminPicks:readPicks);return;
