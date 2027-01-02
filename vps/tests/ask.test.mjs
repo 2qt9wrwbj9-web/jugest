@@ -32,9 +32,8 @@ test('only the administrator can ask, and the answer comes back unchanged',async
 });
 
 test('no reader, a refused question and a broken or oversized answer are all failures, never an empty success',async t=>{
-  const f=await accessFixture(t);
-  assert.equal((await f.request('/api/vps/ask',{body:{sql:'x'}})).status,503);
-  let next=reply(429,{error:'x'});await reader(t,res=>next(res));
+  let next=reply(429,{error:'x'});const {file}=await reader(t,res=>next(res)),f=await accessFixture(t);
+  process.env.JUGEST_ASK_SOCKET=file+'.none';assert.equal((await f.request('/api/vps/ask',{body:{sql:'x'}})).status,503);process.env.JUGEST_ASK_SOCKET=file;
   assert.equal((await f.request('/api/vps/ask',{body:{sql:'x'}})).status,429);
   next=reply(400,{error:'x'});assert.equal((await f.request('/api/vps/ask',{body:{sql:'x'}})).status,400);
   next=res=>res.end('{');assert.equal((await f.request('/api/vps/ask',{body:{sql:'x'}})).status,503);
